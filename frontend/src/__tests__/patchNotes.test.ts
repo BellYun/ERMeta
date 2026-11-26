@@ -32,15 +32,15 @@ import {
 import { buildHomeMetaView, DEFAULT_HOME_TIER, type HomeMetaStatRow } from "@/lib/homeMetaShared";
 
 describe("character patch history", () => {
-  it("keeps versions above 12.7 out of the public catalog and character history", () => {
+  it("keeps versions above 13.2 out of the public catalog and character history", () => {
     const lastPatchNote = getCharacterPatchHistory(5)[0];
-    PATCH_NOTES.push({ ...lastPatchNote, patch: "13.0" }, { ...lastPatchNote, patch: "12.10" });
+    PATCH_NOTES.push({ ...lastPatchNote, patch: "13.3" }, { ...lastPatchNote, patch: "14.0" });
 
     try {
-      expect(getAllPatchVersions()[0]).toBe("12.7");
-      expect(getVisibleStatsPatchVersions()[0]).toBe("12.7");
-      expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("13.0");
-      expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("12.10");
+      expect(getAllPatchVersions()[0]).toBe("13.2");
+      expect(getVisibleStatsPatchVersions()[0]).toBe("13.2");
+      expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("13.3");
+      expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("14.0");
     } finally {
       PATCH_NOTES.splice(-2);
     }
@@ -233,11 +233,9 @@ describe("12.3 patch notes", () => {
 
 describe("12.4 patch notes", () => {
   it("12.4와 12.3 이력을 유지한다", () => {
-    expect(
-      getAllPatchVersions()
-        .filter((version) => version !== "12.7" && version !== "12.6")
-        .slice(1, 3)
-    ).toEqual(["12.4", "12.3"]);
+    const versions = getAllPatchVersions();
+    const index = versions.indexOf("12.4");
+    expect(versions.slice(index, index + 2)).toEqual(["12.4", "12.3"]);
     expect(getStatsPatchVersions()).toContain("12.4");
     expect(getStatsPatchVersions()).toContain("12.3");
   });
@@ -508,10 +506,10 @@ describe("12.6 publication", () => {
 
 describe("12.7 publication", () => {
   it("publishes the official Lumia Island roster and weapon scopes", () => {
-    expect(getAllPatchVersions()[0]).toBe("12.7");
+    expect(getAllPatchVersions()).toContain("12.7");
     expect(getNotesByPatch("12.7")).toHaveLength(26);
-    expect(getStatsPatchVersions()[0]).toBe("12.7");
-    expect(getVisibleStatsPatchVersions()[0]).toBe("12.7");
+    expect(getStatsPatchVersions()).toContain("12.7");
+    expect(getVisibleStatsPatchVersions()).toContain("12.7");
     expect(getCharacterPatchNote(2, "12.7")?.changes[0].weaponMasteryCode).toBe(10);
     expect(getCharacterPatchNote(84, "12.7")?.changes[0].weaponMasteryCode).toBe(18);
     expect(getCharacterPatchNote(66, "12.7")?.changes.map((change) => change.changeType)).toEqual([
@@ -558,5 +556,45 @@ describe("12.7 publication", () => {
         (item) => expected.get(`${item.characterCode}:${item.weaponCode}`) !== item.currentTier
       )
     ).toEqual([]);
+  });
+});
+
+describe("13.0–13.2 patch notes", () => {
+  it("publishes the preseason notes while excluding 13.0 from stats", () => {
+    expect(getAllPatchVersions().slice(0, 4)).toEqual(["13.2", "13.1", "13.0", "12.7"]);
+    expect(getStatsPatchVersions().slice(0, 3)).toEqual(["13.2", "13.1", "12.7"]);
+    expect(getVisibleStatsPatchVersions()).not.toContain("13.0");
+    expect(getCharacterPatchHistory(22).slice(0, 2).map((note) => note.patch)).toEqual([
+      "13.2",
+      "13.0",
+    ]);
+  });
+
+  it.each([
+    ["13.0", 7, 11, 7, 4, 0],
+    ["13.1", 9, 11, 6, 5, 0],
+    ["13.2", 34, 60, 39, 18, 3],
+  ])(
+    "preserves the official %s Lumia Island balance changes",
+    (patch, characterCount, totalChanges, buffs, nerfs, reworks) => {
+      expect(getPatchSummary(patch)).toEqual({
+        patch,
+        characterCount,
+        totalChanges,
+        buffs,
+        nerfs,
+        reworks,
+      });
+    }
+  );
+
+  it("keeps weapon-specific changes scoped to the affected weapon", () => {
+    expect(
+      getCharacterPatchNote(81, "13.0")?.changes.map((change) => change.weaponMasteryCode)
+    ).toEqual([9, undefined]);
+    expect(getCharacterPatchNote(5, "13.1")?.changes[0].weaponMasteryCode).toBe(6);
+    expect(
+      getCharacterPatchNote(84, "13.2")?.changes.map((change) => change.weaponMasteryCode)
+    ).toEqual([undefined, 18, 18]);
   });
 });

@@ -5,7 +5,7 @@ import {
   HOME_BASE_TIERS,
   HOME_META_TARGET_PATCH,
 } from "@/lib/homeMetaShared";
-import { MAX_PUBLIC_PATCH_VERSION } from "@/lib/publicPatchVersion";
+import { comparePatchVersionsDescending, MAX_PUBLIC_PATCH_VERSION } from "@/lib/publicPatchVersion";
 import { seasonSnapshot } from "@/lib/seasonSnapshot";
 import { readSnapshotStatRows } from "@/lib/server/seasonSnapshot";
 
@@ -20,7 +20,9 @@ async function fetchPatches(): Promise<string[]> {
     0
   );
   return filterReadyStatsPatchVersions(
-    Array.from(new Set([...getVisibleStatsPatchVersions(), ...patches])),
+    Array.from(new Set([...getVisibleStatsPatchVersions(), ...patches]))
+      .filter((patch) => seasonSnapshot.statsPatches.includes(patch))
+      .sort(comparePatchVersionsDescending),
     collectedGames
   );
 }

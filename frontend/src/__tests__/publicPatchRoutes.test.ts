@@ -2,10 +2,17 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as getHomeStats } from "@/app/api/meta/home-stats/route";
 import { GET as getPatchHistory } from "@/app/api/patches/history/route";
+import { getPatches } from "@/lib/getPatches";
 
 const from = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase", () => ({ createServerClient: () => ({ from }) }));
-vi.mock("@/lib/getPatches", () => ({ getPatches: async () => ["12.7", "12.6"] }));
+vi.mock("next/cache", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/cache")>()),
+  unstable_cache: (fn: unknown) => fn,
+}));
+vi.mock("@/lib/server/seasonSnapshot", () => ({
+  readSnapshotStatRows: async () => [{ tier: "DIAMOND", totalGames: 6_250 }],
+}));
 
 function query(data: unknown[]) {
   return Object.assign(Promise.resolve({ data, error: null }), {
@@ -27,16 +34,16 @@ describe("GET /api/patches/history", () => {
   it("applies the limit after removing newer patches and keeps the public patch date", async () => {
     from.mockReturnValue(
       query([
-        { version: "13.0", startDate: "2026-11-12" },
+        { version: "13.3", startDate: "2026-12-03" },
+        { version: "13.2", startDate: "2026-11-26" },
         { version: "12.7", startDate: "2026-10-29" },
-        { version: "12.6", startDate: "2026-10-15" },
       ])
     );
 
     const response = await getPatchHistory(
       new NextRequest("http://localhost/api/patches/history?limit=1")
     );
-    expect(await response.json()).toEqual({ patches: ["12.7"], latestStartDate: "2026-10-29" });
+    expect(await response.json()).toEqual({ patches: ["13.2"], latestStartDate: "2026-11-26" });
     expect(from).toHaveBeenCalledTimes(1);
   });
 
@@ -45,8 +52,8 @@ describe("GET /api/patches/history", () => {
       .mockReturnValueOnce(query([]))
       .mockReturnValueOnce(
         query([
-          { patchVersion: "13.0" },
-          { patchVersion: "12.10" },
+          { patchVersion: "13.3" },
+          { patchVersion: "14.0" },
           { patchVersion: "12.7" },
           { patchVersion: "12.6" },
         ])
@@ -57,13 +64,22 @@ describe("GET /api/patches/history", () => {
   });
 });
 
+it("only offers stats patches with locally available snapshots", async () => {
+  const patches = await getPatches();
+
+  expect(patches.slice(0, 3)).toEqual(["12.7", "12.6", "12.5"]);
+  expect(patches).not.toContain("13.0");
+  expect(patches).not.toContain("13.1");
+  expect(patches).not.toContain("13.2");
+});
+
 describe("GET /api/meta/home-stats with Nest enabled", () => {
   beforeEach(() => {
     vi.stubEnv("USE_NEST_API", "true");
     vi.stubEnv("NEST_API_BASE_URL", "https://nest.example");
   });
 
-  it("passes the public default to Nest when the request omits the patch", async () => {
+  it("passes the latest available stats patch to Nest when the request omits the patch", async () => {
     const fetchUpstream = vi.fn().mockResolvedValue(Response.json({ patchVersion: "12.7" }));
     vi.stubGlobal("fetch", fetchUpstream);
 
@@ -78,7 +94,7 @@ describe("GET /api/meta/home-stats with Nest enabled", () => {
     vi.stubGlobal("fetch", fetchUpstream);
 
     const response = await getHomeStats(
-      new NextRequest("http://localhost/api/meta/home-stats?patchVersion=13.0")
+      new NextRequest("http://localhost/api/meta/home-stats?patchVersion=13.3")
     );
 
     expect(response.status).toBe(400);
