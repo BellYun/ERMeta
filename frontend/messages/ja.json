@@ -8,7 +8,15 @@
     "seasonRecapTitle": "シーズン11リキャップ公開",
     "seasonRecapBody": "パッチ別の主要RP編成とシーズン全体のメタ推移を確認できます。",
     "seasonRecapCta": "開く",
-    "serverMigrationNotice": "シーズン13のアップデートに向けて、サーバーを移行しています。プレシーズン中は情報の提供を休止します。",
+    "seasonDataCollectionNoticeBadge": "お知らせ",
+    "seasonDataCollectionNotice": "サービス改善のお知らせ — 11月27日に既存機能を提供予定・新分析機能も順次追加",
+    "seasonDataCollectionNoticeDetail": "サービス改善作業のため、最近のアップデートが遅れておりました。お待ちいただいた皆さまに感謝申し上げます。以下のスケジュールで順次アップデート予定です。",
+    "seasonDataCollectionNoticeItem1Badge": "11月27日予定",
+    "seasonDataCollectionNoticeItem1Body": "従来の主要機能を順次提供予定",
+    "seasonDataCollectionNoticeItem2Badge": "今後予定",
+    "seasonDataCollectionNoticeItem2Body": "パッチノート分析、3人編成データ分析の高度化など新機能を追加予定",
+    "seasonDataCollectionNoticeMore": "詳しく見る",
+    "seasonDataCollectionNoticeLess": "閉じる",
     "openMenu": "メニューを開く",
     "closeMenu": "メニューを閉じる",
     "mobileMenu": "モバイルメニュー",
@@ -376,6 +384,12 @@
     "detailAnalysis": "詳細分析を開く"
   },
   "characterPicker": {
+    "withWeapons": {
+      "searchAria": "実験体または武器を検索",
+      "placeholder": "実験体または武器を検索...",
+      "listAria": "実験体と武器の検索結果",
+      "noResults": "一致する実験体または武器がありません。"
+    },
     "searchAria": "キャラクターを検索",
     "placeholder": "キャラクターを検索",
     "listAria": "キャラクター一覧",
@@ -1076,6 +1090,30 @@
     }
   },
   "patchHome": {
+    "intelligence": {
+      "compositionCta": "3人構成分析を開く",
+      "tierOne": "ティア1",
+      "scope": "ダイヤモンド以上",
+      "kicker": "Meta Intelligence & In-depth Analysis",
+      "impactBasis": "パッチ{patch} · ダイヤモンド以上 · 予想対象の平均RP変化上位・下位",
+      "title": "パッチ{patch} メタ分析",
+      "description": "パッチの変化、実験体のビルド、チームの3人構成を一つの場所で分析。",
+      "rankingBasis": "実験体・武器ごとの総合スコア基準",
+      "topPicks": "パッチ{patch} · ティア1メタピック",
+      "topPicksBody": "上位ピックの特性・スキル・装備を確認",
+      "impactTitle": "パッチの影響・上昇と下降",
+      "impactNote": "{previous} → {current} · 比較可能な平均RPの変化に基づきます。パッチ変更のみの効果を示すものではありません。",
+      "movement": {
+        "up": "上昇ピック ↗",
+        "down": "下降ピック ↘",
+        "flat": "現在の指標"
+      },
+      "compositionTitle": "おすすめ3人構成",
+      "compositionBasis": "{ally1} + {ally2} を含むおすすめ",
+      "compositionRank": "おすすめ構成 {rank}",
+      "openComposition": "おすすめ構成 {rank} を分析",
+      "compositionEmpty": "現在の条件に合う構成データがありません。構成分析で味方を選択してください。"
+    },
     "patchImpactTitle": "12.4パッチ影響 · 事前分析",
     "patchImpactBody": "実験体35人と装備・特性・システムの変更を整理しました。実測データは集計後に別途確認します。",
     "patchImpactLink": "12.4分析を見る",

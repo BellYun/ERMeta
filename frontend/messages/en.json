@@ -7,7 +7,15 @@
     "seasonRecapTitle": "Season 11 recap is live",
     "seasonRecapBody": "Review per-patch top RP comps and the full season meta flow in one place.",
     "seasonRecapCta": "Open recap",
-    "serverMigrationNotice": "We’re migrating our servers for the Season 13 update. Information will be unavailable during the preseason.",
+    "seasonDataCollectionNoticeBadge": "Notice",
+    "seasonDataCollectionNotice": "Service upgrade update — Existing features return Nov 27, with new analysis tools coming soon",
+    "seasonDataCollectionNoticeDetail": "Recent updates were delayed while we focused on upgrading our platform. Thank you for your patience—here is what is rolling out next.",
+    "seasonDataCollectionNoticeItem1Badge": "Nov 27",
+    "seasonDataCollectionNoticeItem1Body": "Existing core features scheduled to return",
+    "seasonDataCollectionNoticeItem2Badge": "Coming soon",
+    "seasonDataCollectionNoticeItem2Body": "Patch note analysis, enhanced 3-player team comp data analysis, and more",
+    "seasonDataCollectionNoticeMore": "Details",
+    "seasonDataCollectionNoticeLess": "Close",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "mobileMenu": "Mobile menu",
@@ -338,6 +346,12 @@
     }
   },
   "characterPicker": {
+    "withWeapons": {
+      "searchAria": "Search characters or weapons",
+      "placeholder": "Search characters or weapons...",
+      "listAria": "Character and weapon search results",
+      "noResults": "No matching characters or weapons found."
+    },
     "searchAria": "Search characters",
     "placeholder": "Search characters (Korean initials supported)",
     "listAria": "Character list",
@@ -1085,6 +1099,30 @@
     }
   },
   "patchHome": {
+    "intelligence": {
+      "compositionCta": "Open trio analyzer",
+      "tierOne": "Tier 1",
+      "scope": "Diamond+",
+      "kicker": "Meta Intelligence & In-depth Analysis",
+      "impactBasis": "Patch {patch} · Diamond+ · Largest RP shifts among forecast picks",
+      "title": "Patch {patch} Meta Analysis",
+      "description": "Read patch shifts, examine character builds, and plan your team’s three-player composition.",
+      "rankingBasis": "Composite scores by character and weapon",
+      "topPicks": "Patch {patch} · Tier 1 Meta Picks",
+      "topPicksBody": "Explore traits, skills, and equipment for leading picks",
+      "impactTitle": "Patch Impact · Rising & Falling",
+      "impactNote": "{previous} → {current} · Ranked by comparable average RP changes. These shifts do not isolate the effect of the patch.",
+      "movement": {
+        "up": "Rising ↗",
+        "down": "Falling ↘",
+        "flat": "Current stats"
+      },
+      "compositionTitle": "Recommended Trios",
+      "compositionBasis": "Recommended with {ally1} + {ally2}",
+      "compositionRank": "Recommended trio {rank}",
+      "openComposition": "Analyze recommended trio {rank}",
+      "compositionEmpty": "No composition data is available for these conditions. Choose allies in Composition Studio."
+    },
     "patchImpactTitle": "Patch 12.4 · pre-patch outlook",
     "patchImpactBody": "Explore 35 character changes plus equipment, trait, and system updates. Observed stats are tracked separately.",
     "patchImpactLink": "View 12.4 analysis",
