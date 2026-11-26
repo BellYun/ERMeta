@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronRight, Loader2, Sparkles } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 import { TierBadge } from "@/components/features/TierBadge";
+import { WeaponIcon } from "@/components/ui/WeaponIcon";
+import bestTraits121 from "@/data/character-best-traits-12-1.json";
 import { Link } from "@/i18n/navigation";
 import { analytics, type CandidateAnalysisMode } from "@/lib/analytics";
 import type { CompositionAffinityEvidence } from "@/lib/characterAffinityComposition";
@@ -13,23 +15,31 @@ import {
   buildTrioCompositionInsight,
   getCachedTrioCompositionInsight,
   getCompositionInsightCacheKey,
-  type CompositionMemberDuty,
   type TrioCompositionInsight,
 } from "@/lib/synergyComposition";
 import { assignComboTier, COMBO_TIER_WEIGHTS, PERFORMANCE_TIER_MIN_GAMES } from "@/lib/tierScoring";
 import { groupTrioCoreVariants } from "@/lib/trioWeaponGrouping";
 import { cn } from "@/lib/utils";
 import { getWeaponGroupImageUrl } from "@/lib/weaponMap";
+import { CompositionAnalysisPanel } from "./CompositionAnalysisPanel";
 import {
   scheduleCompositionAnalysisIdle,
   takeCompletedSpeculation,
   type CompositionAnalysisMembers,
 } from "./speculativeCompositionAnalysis";
 import { TraitIcon } from "./TraitIcon";
+import {
+  RankDistributionBar,
+  TrioDetailCollectingNotice,
+  TrioPowerCurveChart,
+} from "./TrioPerformanceCharts";
+import chartStyles from "./TrioPerformanceCharts.module.css";
 import type { TrioWeaponResult } from "./types";
 import { useTapGuard } from "./useTapGuard";
 
 const CANDIDATE_ANALYSIS_MEASURE = "ermeta-synergy-candidate-click-to-analysis-ready";
+export const ENABLE_COMPOSITION_ANALYSIS = false;
+const characterBestTraits: Partial<Record<string, number>> = bestTraits121;
 let analysisInteractionSequence = 0;
 
 function useDeferredCompositionInsight(
@@ -37,21 +47,20 @@ function useDeferredCompositionInsight(
   affinityEvidence: CompositionAffinityEvidence | undefined,
   active: boolean
 ) {
-  const members = React.useMemo(() => getGroupCompositionAnalysisMembers(group), [group]);
-  const insightKey = getCompositionInsightCacheKey(members, affinityEvidence);
-  const suppliedInsight = affinityEvidence ? null : (group.compositionInsight ?? null);
-  const cachedInsight = getCachedTrioCompositionInsight(members, affinityEvidence);
+  const members = React.useMemo(
+    () => (active ? getGroupCompositionAnalysisMembers(group) : null),
+    [active, group]
+  );
+  const insightKey = members ? getCompositionInsightCacheKey(members, affinityEvidence) : null;
+  const suppliedInsight = members && !affinityEvidence ? group.compositionInsight : null;
+  const cachedInsight = members && getCachedTrioCompositionInsight(members, affinityEvidence);
   const [computed, setComputed] = React.useState<{
     key: string;
     insight: TrioCompositionInsight;
-  } | null>(() => (suppliedInsight ? { key: insightKey, insight: suppliedInsight } : null));
+  } | null>(null);
 
   React.useEffect(() => {
-    if (suppliedInsight) {
-      setComputed({ key: insightKey, insight: suppliedInsight });
-      return;
-    }
-    if (!active || cachedInsight) return;
+    if (!members || insightKey === null || suppliedInsight || cachedInsight) return;
 
     let cancelled = false;
     const cancelIdle = scheduleCompositionAnalysisIdle(() => {
@@ -64,20 +73,7 @@ function useDeferredCompositionInsight(
       cancelled = true;
       cancelIdle();
     };
-  }, [
-    active,
-    cachedInsight,
-    group.character1,
-    group.weaponType1,
-    group.character2,
-    group.weaponType2,
-    group.character3,
-    group.weaponType3,
-    affinityEvidence,
-    insightKey,
-    members,
-    suppliedInsight,
-  ]);
+  }, [affinityEvidence, cachedInsight, insightKey, members, suppliedInsight]);
 
   if (suppliedInsight) return suppliedInsight;
   if (cachedInsight) return cachedInsight;
@@ -96,6 +92,8 @@ export interface GroupedCombo {
   winRate: number;
   averageRP: number;
   averageRank: number;
+  rankCounts?: number[] | null;
+  dayKills?: number[] | null;
   compositionInsight?: TrioCompositionInsight | null;
   /** Level 2 (펼침): 특성별 브레이크다운 */
   traitVariants: TrioWeaponResult[];
@@ -139,6 +137,12 @@ function getCoreForMember(m: OrderedMember, v: TrioWeaponResult): number | null 
   if (m.char === v.character1) return v.mainCore1;
   if (m.char === v.character2) return v.mainCore2;
   return v.mainCore3;
+}
+
+function getWeaponForMember(m: OrderedMember, v: TrioWeaponResult): number {
+  if (m.char === v.character1) return v.weaponType1;
+  if (m.char === v.character2) return v.weaponType2;
+  return v.weaponType3;
 }
 
 function hasCoreData(v: TrioWeaponResult): boolean {
@@ -193,70 +197,18 @@ function ComboWeaponCardImpl({
   const t = useTranslations("synergyComboCard");
   const weaponSelectionT = useTranslations("weaponAllySelector");
   const [showTraits, setShowTraits] = React.useState(false);
-  const compositionMembers = getGroupCompositionAnalysisMembers(group);
-  const compositionCacheKey = getCompositionInsightCacheKey(compositionMembers, affinityEvidence);
-  const compositionInsight = useDeferredCompositionInsight(group, affinityEvidence, showTraits);
-  const compositionAnalysisTitle = t.has("composition.title")
-    ? t("composition.title")
-    : `${t("composition.rolesLabel")} · ${t("composition.powerSpikeLabel")}`;
+  const compositionInsight = useDeferredCompositionInsight(
+    group,
+    affinityEvidence,
+    ENABLE_COMPOSITION_ANALYSIS && showTraits
+  );
   const [showAllVariants, setShowAllVariants] = React.useState(false);
   const [loadedTraitVariants, setLoadedTraitVariants] = React.useState<TrioWeaponResult[] | null>(
     null
   );
-  const [isTraitsLoading, setIsTraitsLoading] = React.useState(false);
   const ordered = React.useMemo(
     () => getOrderedMembers(group, selectedCharCodes),
     [group, selectedCharCodes]
-  );
-  const combatDoctrine = compositionInsight?.combatDoctrine;
-  const successfulPrototype = affinityEvidence?.prototype;
-  const doctrineFeatureLabels = combatDoctrine
-    ? [
-        t(
-          `composition.combatDoctrine.features.damageDelivery.${combatDoctrine.features.damageDelivery}`
-        ),
-        t(
-          `composition.combatDoctrine.features.accessMethod.${combatDoctrine.features.accessMethod}`
-        ),
-        t(
-          `composition.combatDoctrine.features.frontlineStructure.${combatDoctrine.features.frontlineStructure}`
-        ),
-      ]
-    : [];
-  const doctrineRows = combatDoctrine
-    ? [
-        {
-          label: t("composition.combatDoctrine.labels.winCondition"),
-          text: t(`composition.combatDoctrine.statements.${combatDoctrine.winCondition}`),
-        },
-        {
-          label: t("composition.combatDoctrine.labels.opening"),
-          text: t(`composition.combatDoctrine.statements.${combatDoctrine.opening}`),
-        },
-        {
-          label: t("composition.combatDoctrine.labels.failure"),
-          text: t(`composition.combatDoctrine.statements.${combatDoctrine.failure}`),
-        },
-      ]
-    : [];
-  const orderedMemberDuties = combatDoctrine
-    ? ordered
-        .map(({ char, weapon }) =>
-          combatDoctrine.memberDuties.find(
-            (duty) => duty.character === char && duty.weapon === weapon
-          )
-        )
-        .filter((duty): duty is CompositionMemberDuty => Boolean(duty))
-    : [];
-  const affinityMemberByKey = React.useMemo(
-    () =>
-      new Map(
-        (affinityEvidence?.members ?? []).map((member) => [
-          `${member.characterCode}_${member.weapon}`,
-          member,
-        ])
-      ),
-    [affinityEvidence?.members]
   );
   const isSmallSample = group.totalGames < PERFORMANCE_TIER_MIN_GAMES;
   const tier = isSmallSample
@@ -267,51 +219,75 @@ function ComboWeaponCardImpl({
         averageRP: group.averageRP,
       });
   const tierWeightDescription = `${t("rp")} ${COMBO_TIER_WEIGHTS.averageRP * 100}% · ${t("averageRank")} ${COMBO_TIER_WEIGHTS.survival * 100}% · ${t("winRate")} ${COMBO_TIER_WEIGHTS.winRate * 100}%`;
-  const groupHasCoreData = React.useMemo(
-    () => group.traitVariants.some(hasCoreData),
-    [group.traitVariants]
+  const traitMembers = React.useMemo(() => {
+    if (!showTraits || ordered.every(({ weapon }) => weapon > 0)) return ordered;
+
+    // 무기 통합 카드는 표본이 가장 많은 원본 행의 무기로 대표 특성을 찾는다.
+    const mostPlayed = group.traitVariants.reduce<TrioWeaponResult | undefined>(
+      (best, row) => (!best || row.totalGames > best.totalGames ? row : best),
+      undefined
+    );
+    return mostPlayed
+      ? ordered.map((member) => ({
+          ...member,
+          weapon: member.weapon || getWeaponForMember(member, mostPlayed),
+        }))
+      : ordered;
+  }, [group.traitVariants, ordered, showTraits]);
+  const shouldLoadTraitVariants = Boolean(
+    showTraits &&
+    loadTraitVariants &&
+    loadedTraitVariants === null &&
+    !group.traitVariants.some(hasCoreData)
   );
 
   React.useEffect(() => {
-    if (!showTraits || !loadTraitVariants || loadedTraitVariants !== null || groupHasCoreData) {
-      return;
-    }
+    if (!loadTraitVariants || !shouldLoadTraitVariants) return;
 
     const controller = new AbortController();
-    setIsTraitsLoading(true);
     loadTraitVariants(group, controller.signal)
       .then((rows) => {
-        setLoadedTraitVariants(rows);
+        if (!controller.signal.aborted) setLoadedTraitVariants(rows);
       })
       .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (
+          controller.signal.aborted ||
+          (error instanceof DOMException && error.name === "AbortError")
+        ) {
+          return;
+        }
         setLoadedTraitVariants(group.traitVariants);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setIsTraitsLoading(false);
       });
 
     return () => controller.abort();
-  }, [group, groupHasCoreData, loadTraitVariants, loadedTraitVariants, showTraits]);
+  }, [group, loadTraitVariants, shouldLoadTraitVariants]);
 
   const traitVariants = loadedTraitVariants ?? group.traitVariants;
-  // 상위 10개까지 잘라두고, 초기 펼침에서는 상위 3개만 노출하여 첫 커밋 비용을 줄임.
-  // 나머지는 "더보기" 로 유저 의도 있을 때만 mount (TraitIcon n×3 서브트리가 무거워서 INP 주요 기여자).
-  const sortedVariants = React.useMemo(
-    () =>
-      groupTrioCoreVariants(traitVariants)
-        .sort((a, b) => b.averageRP - a.averageRP)
-        .slice(0, 10),
-    [traitVariants]
-  );
+  const SMALL_SAMPLE_VARIANT_GAMES = 3;
+  // 4판 이상 주류 특성 조합을 우선 노출하고, 3판 이하 소표본은 "더보기"로 내림.
+  const sortedVariants = React.useMemo(() => {
+    if (!showTraits) return [];
+    const grouped = groupTrioCoreVariants(traitVariants);
+    const meaningful = grouped
+      .filter((v) => v.totalGames > SMALL_SAMPLE_VARIANT_GAMES)
+      .sort((a, b) => b.averageRP - a.averageRP);
+    const smallSample = grouped
+      .filter((v) => v.totalGames <= SMALL_SAMPLE_VARIANT_GAMES)
+      .sort((a, b) => b.totalGames - a.totalGames || b.averageRP - a.averageRP);
+    return [...meaningful, ...smallSample].slice(0, 10);
+  }, [showTraits, traitVariants]);
   const INITIAL_VARIANTS = 3;
-  const isInitialTraitFetch = isTraitsLoading && loadedTraitVariants === null && !groupHasCoreData;
-  const visibleVariants = isInitialTraitFetch
-    ? []
-    : showAllVariants
-      ? sortedVariants
-      : sortedVariants.slice(0, INITIAL_VARIANTS);
-  const hasMoreVariants = sortedVariants.length > INITIAL_VARIANTS;
+  const meaningfulVariantCount = sortedVariants.filter(
+    (v) => v.totalGames > SMALL_SAMPLE_VARIANT_GAMES
+  ).length;
+  const initialVariantCount =
+    meaningfulVariantCount > 0
+      ? Math.min(INITIAL_VARIANTS, meaningfulVariantCount)
+      : Math.min(1, sortedVariants.length);
+  const visibleVariants = showAllVariants
+    ? sortedVariants
+    : sortedVariants.slice(0, initialVariantCount);
+  const hasMoreVariants = sortedVariants.length > initialVariantCount;
 
   // pointer 단계로 토글해 onClick frame 까지 밀리는 커밋을 앞당김
   // (.omc/touch-delay-jscontention-2026-04-15.md — 실측 병목은 Safari dispatch 가 아닌 커밋 비용).
@@ -323,9 +299,14 @@ function ComboWeaponCardImpl({
   } | null>(null);
 
   const toggleTraits = () => {
-    if (!showTraits) {
+    if (ENABLE_COMPOSITION_ANALYSIS && !showTraits) {
+      const compositionMembers = getGroupCompositionAnalysisMembers(group);
       const cached = getCachedTrioCompositionInsight(compositionMembers, affinityEvidence);
-      const speculativeMetadata = cached ? takeCompletedSpeculation(compositionCacheKey) : null;
+      const speculativeMetadata = cached
+        ? takeCompletedSpeculation(
+            getCompositionInsightCacheKey(compositionMembers, affinityEvidence)
+          )
+        : null;
       const mode: CandidateAnalysisMode = speculativeMetadata
         ? "speculative_cache_hit"
         : cached
@@ -344,7 +325,7 @@ function ComboWeaponCardImpl({
           savedCalculationMs: speculativeMetadata.durationMs,
         });
       }
-    } else {
+    } else if (ENABLE_COMPOSITION_ANALYSIS) {
       const pending = pendingAnalysisInteractionRef.current;
       if (pending) performance.clearMarks(pending.startMark);
       pendingAnalysisInteractionRef.current = null;
@@ -357,6 +338,7 @@ function ComboWeaponCardImpl({
   };
 
   React.useEffect(() => {
+    if (!ENABLE_COMPOSITION_ANALYSIS) return;
     const pending = pendingAnalysisInteractionRef.current;
     if (!showTraits || !compositionInsight || !pending) return;
 
@@ -389,7 +371,7 @@ function ComboWeaponCardImpl({
     <div
       data-focus-pool={isFocusPoolCombo || undefined}
       className={cn(
-        "composition-result-card rounded-md border bg-[var(--color-surface)] transition-colors",
+        "composition-result-card rounded-md border bg-[var(--color-surface)] transition-colors duration-150 hover:bg-[var(--color-surface-2)] motion-reduce:transition-none",
         isFocusPoolCombo
           ? "border-[color-mix(in_srgb,var(--color-accent)_46%,var(--color-border-light))] bg-[color-mix(in_srgb,var(--color-accent-muted)_62%,var(--color-surface))] shadow-[inset_3px_0_0_color-mix(in_srgb,var(--color-accent)_72%,transparent)]"
           : rank <= 3
@@ -410,7 +392,7 @@ function ComboWeaponCardImpl({
         }}
         style={{ touchAction: "manipulation" }}
         aria-expanded={showTraits}
-        className="composition-result-card__summary w-full flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:py-2 text-left cursor-pointer rounded-md hover:bg-[var(--color-surface-2)] active:bg-[var(--color-surface-2)]"
+        className="composition-result-card__summary w-full flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:py-2 text-left cursor-pointer rounded-md transition-colors duration-150 hover:bg-[var(--color-surface-2)] active:bg-[var(--color-surface-2)] motion-reduce:transition-none"
       >
         {/* 순위 */}
         <span
@@ -434,7 +416,10 @@ function ComboWeaponCardImpl({
             aria-label={`Tier ${tier}: ${tierWeightDescription}`}
             title={tierWeightDescription}
           >
-            <TierBadge tier={tier} className="h-5 min-w-5 text-[9px] sm:h-6 sm:min-w-6" />
+            <TierBadge
+              tier={tier}
+              className="h-5 min-w-7 px-1 text-[9px] sm:h-6 sm:min-w-8 sm:px-1.5"
+            />
           </span>
         ) : null}
 
@@ -475,7 +460,7 @@ function ComboWeaponCardImpl({
                         className={cn(
                           "relative block h-full w-full overflow-hidden rounded-md bg-[var(--color-border)] transition-colors group-hover/member:outline group-hover/member:outline-1 group-hover/member:outline-[var(--color-accent)]",
                           isRecommended
-                            ? "outline outline-1 outline-[var(--color-border-light)]"
+                            ? "ring-2 ring-[var(--color-accent-gold)]"
                             : "ring-1 ring-[var(--color-border)]"
                         )}
                       >
@@ -489,13 +474,10 @@ function ComboWeaponCardImpl({
                       </span>
                       {weaponIconUrl ? (
                         <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-4 w-4 place-items-center rounded-full border shadow-sm sm:h-5 sm:w-5">
-                          <Image
+                          <WeaponIcon
                             src={weaponIconUrl}
-                            alt=""
-                            width={16}
-                            height={16}
+                            size={16}
                             className="h-3.5 w-3.5 object-contain sm:h-4 sm:w-4"
-                            aria-hidden="true"
                           />
                         </span>
                       ) : null}
@@ -535,6 +517,7 @@ function ComboWeaponCardImpl({
           className="composition-result-card__metrics ml-auto flex items-center gap-1.5 sm:gap-4 text-right"
         >
           <StatCol
+            metric="win-rate"
             label={t("winRate")}
             value={`${group.winRate.toFixed(1)}%`}
             emphasized={group.winRate >= 12.5}
@@ -542,7 +525,7 @@ function ComboWeaponCardImpl({
           <StatCol
             label={t("rp")}
             value={`${group.averageRP > 0 ? "+" : ""}${group.averageRP.toFixed(1)}`}
-            emphasized={group.averageRP > 0}
+            rp={group.averageRP}
           />
           <div className="composition-result-card__sample hidden sm:flex">
             <StatCol label={t("games")} value={group.totalGames.toLocaleString()} />
@@ -563,196 +546,20 @@ function ComboWeaponCardImpl({
           <ChevronRight
             className={cn(
               "h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[var(--color-foreground)]/55",
-              showTraits && "rotate-90 text-[var(--color-primary-hover)]"
+              showTraits && "rotate-90 text-[var(--color-accent-foreground)]"
             )}
             strokeWidth={2.4}
           />
         </div>
       </div>
 
-      {compositionInsight && showTraits ? (
-        <div className="border-t border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface-2)_72%,transparent)] px-2 py-1.5">
-          <div
-            data-composition-explanation
-            data-composition-pattern={compositionInsight.pattern}
-            className="text-xs leading-5 sm:text-[13px]"
-          >
-            <div className="border-b border-[var(--color-border)] pb-2">
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="h-4 w-4 shrink-0 text-[var(--color-accent-foreground)]" />
-                <p className="text-sm font-bold text-[var(--color-foreground)]">
-                  {compositionAnalysisTitle}
-                </p>
-              </div>
-              <p
-                data-composition-pattern-summary
-                className="mt-1.5 leading-5 text-[var(--color-muted-foreground)]"
-              >
-                <span className="font-bold text-[var(--color-foreground)]">
-                  {t(`composition.patterns.${compositionInsight.pattern}`)}
-                  {": "}
-                </span>
-                {t(`composition.patternDescriptions.${compositionInsight.pattern}`)}
-              </p>
-            </div>
-            {/* Hallmark · component: composition role summary · genre: modern-minimal
-             * theme: Mineral Signal · critique: P5 H5 E4 S5 R5 V4
-             */}
-            {successfulPrototype ? (
-              <div
-                data-successful-composition-prototype={successfulPrototype.match}
-                className="mt-1.5 border-y border-[var(--color-border)] py-1.5"
-              >
-                <p className="text-sm font-bold text-[var(--color-foreground)]">
-                  {t("composition.prototype.title")}
-                </p>
-                <div className="mt-1 grid lg:grid-cols-3">
-                  {orderedMemberDuties.map((duty, dutyIndex) => {
-                    const classification = affinityMemberByKey.get(
-                      `${duty.character}_${duty.weapon}`
-                    )?.classification;
-                    const newType = classification
-                      ? [classification.role, classification.groupName, classification.subtype]
-                          .filter(
-                            (value, index, values) =>
-                              Boolean(value) && values.indexOf(value) === index
-                          )
-                          .join(" · ")
-                      : null;
-
-                    return (
-                      <div
-                        key={`${duty.character}_${duty.weapon}`}
-                        data-prototype-member-duty={`${duty.character}_${duty.weapon}`}
-                        className={cn(
-                          "min-w-0 py-1.5 first:pt-0 last:pb-0 lg:px-1.5 lg:py-0 lg:first:pl-0 lg:last:pr-0",
-                          dutyIndex > 0 &&
-                            "border-t border-[var(--color-border)] lg:border-l lg:border-t-0"
-                        )}
-                      >
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-bold text-[var(--color-foreground)]">
-                            {getCharName(duty.character)}
-                          </span>
-                          <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-foreground)]">
-                            {t(`composition.combatTasks.${duty.task}`)}
-                          </span>
-                          {duty.secondaryTask ? (
-                            <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-muted-foreground)]">
-                              {t("composition.combatDoctrine.labels.dutySecondary")}
-                              {" · "}
-                              {t(`composition.combatTasks.${duty.secondaryTask}`)}
-                            </span>
-                          ) : null}
-                        </div>
-                        {newType ? (
-                          <p
-                            data-character-type={`${duty.character}_${duty.weapon}`}
-                            className="mt-1 min-w-0 break-words text-[10px] font-semibold text-[var(--color-accent-foreground)] sm:text-[11px]"
-                          >
-                            {newType}
-                          </p>
-                        ) : null}
-                        <p className="mt-1 text-[var(--color-muted-foreground)]">
-                          <span className="font-bold text-[var(--color-foreground)]">
-                            {t("composition.combatDoctrine.labels.dutyAction")}
-                            {": "}
-                          </span>
-                          {t(`composition.combatDoctrine.memberActions.${duty.action}`)}
-                        </p>
-                        <p className="mt-0.5 text-[var(--color-muted-foreground)]">
-                          <span className="font-bold text-rose-600 dark:text-rose-300">
-                            {t("composition.combatDoctrine.labels.dutyAvoid")}
-                            {": "}
-                          </span>
-                          {t(`composition.combatDoctrine.memberAvoids.${duty.avoid}`)}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-            <div className="mt-1.5 space-y-1">
-              <div
-                data-combat-doctrine
-                className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)]/55 p-1.5"
-              >
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <p className="mr-1 text-sm font-bold text-[var(--color-foreground)]">
-                    {t("composition.combatDoctrine.title")}
-                  </p>
-                  {doctrineFeatureLabels.map((label) => (
-                    <span
-                      key={label}
-                      className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-muted-foreground)]"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-                <dl className="mt-2 space-y-1.5">
-                  {doctrineRows.map((row, index) => (
-                    <div
-                      key={row.label}
-                      data-combat-doctrine-rule={index + 1}
-                      className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-1.5"
-                    >
-                      <dt className="font-bold text-[var(--color-foreground)]">{row.label}</dt>
-                      <dd className="text-[var(--color-muted-foreground)]">{row.text}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {!successfulPrototype ? (
-                  <div className="mt-2.5 border-t border-[var(--color-border)] pt-2">
-                    <p className="font-bold text-[var(--color-foreground)]">
-                      {t("composition.combatDoctrine.memberDutyTitle")}
-                    </p>
-                    <div className="mt-1.5 grid gap-1.5 lg:grid-cols-3">
-                      {orderedMemberDuties.map((duty) => (
-                        <div
-                          key={`${duty.character}_${duty.weapon}`}
-                          data-combat-member-duty={`${duty.character}_${duty.weapon}`}
-                          className="rounded border border-[var(--color-border)] bg-[var(--color-surface-2)]/65 p-2"
-                        >
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-bold text-[var(--color-foreground)]">
-                              {getCharName(duty.character)}
-                            </span>
-                            <span className="rounded-full bg-[var(--color-accent)]/12 px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-accent-foreground)]">
-                              {t(`composition.combatTasks.${duty.task}`)}
-                            </span>
-                            {duty.secondaryTask ? (
-                              <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-muted-foreground)]">
-                                {t("composition.combatDoctrine.labels.dutySecondary")}
-                                {" · "}
-                                {t(`composition.combatTasks.${duty.secondaryTask}`)}
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="mt-1 text-[var(--color-muted-foreground)]">
-                            <span className="font-bold text-[var(--color-foreground)]">
-                              {t("composition.combatDoctrine.labels.dutyAction")}
-                              {": "}
-                            </span>
-                            {t(`composition.combatDoctrine.memberActions.${duty.action}`)}
-                          </p>
-                          <p className="mt-0.5 text-[var(--color-muted-foreground)]">
-                            <span className="font-bold text-rose-600 dark:text-rose-300">
-                              {t("composition.combatDoctrine.labels.dutyAvoid")}
-                              {": "}
-                            </span>
-                            {t(`composition.combatDoctrine.memberAvoids.${duty.avoid}`)}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </div>
+      {ENABLE_COMPOSITION_ANALYSIS && compositionInsight && showTraits ? (
+        <CompositionAnalysisPanel
+          compositionInsight={compositionInsight}
+          affinityEvidence={affinityEvidence}
+          ordered={ordered}
+          getCharName={getCharName}
+        />
       ) : null}
 
       {/* 특성 브레이크다운 */}
@@ -761,25 +568,21 @@ function ComboWeaponCardImpl({
           data-trait-breakdown
           className="px-2 py-2 flex flex-col gap-1.5 bg-[var(--color-surface-2)] border-t border-[var(--color-border)]"
         >
-          {isInitialTraitFetch && (
-            <div className="flex items-center justify-center rounded-md bg-[var(--color-surface)] px-3 py-3 border border-[var(--color-border-light)]">
-              <Loader2 className="h-4 w-4 animate-spin text-[var(--color-primary-hover)]" />
-            </div>
-          )}
           {visibleVariants.map((v, vi) => (
             <div
               key={`${v.mainCore1}-${v.mainCore2}-${v.mainCore3}-${vi}`}
-              className="flex items-center gap-1.5 sm:gap-2 rounded-md bg-[var(--color-surface)] px-2 sm:px-3 py-1.5 sm:py-2 border border-[var(--color-border-light)]"
+              className="composition-trait-row flex items-center gap-1.5 sm:gap-2 rounded-md bg-[var(--color-surface)] px-2 sm:px-3 py-1.5 sm:py-2 border border-[var(--color-border-light)]"
             >
               {/* 순위 열과 동일한 오프셋 */}
-              <span className="w-1 sm:w-2 shrink-0" />
+              <span className="composition-trait-row__offset w-1 sm:w-2 shrink-0" />
               {/* 특성 아이콘 — 실험체 열과 동일 gap/너비 */}
-              <div className="flex items-center gap-0.5 sm:gap-1">
-                {ordered.map((m, mi) => {
-                  const core = getCoreForMember(m, v);
+              <div className="composition-trait-row__traits flex items-center gap-0.5 sm:gap-1">
+                {traitMembers.map((m, mi) => {
+                  const core =
+                    getCoreForMember(m, v) || characterBestTraits[`${m.char}_${m.weapon}`];
                   return (
                     <React.Fragment key={`${m.char}-trait-${vi}`}>
-                      <div className="flex flex-col items-center w-10 sm:w-14">
+                      <div className="composition-trait-row__item flex flex-col items-center w-10 sm:w-14">
                         {core && core > 0 ? (
                           <TraitIcon code={core} name={getTraitName(core)} size="sm" />
                         ) : (
@@ -789,7 +592,7 @@ function ComboWeaponCardImpl({
                         )}
                       </div>
                       {mi < 2 && (
-                        <span className="text-[8px] sm:text-[10px] text-[var(--color-border)] self-start mt-2 sm:mt-3">
+                        <span className="composition-trait-row__plus text-[8px] sm:text-[10px] text-[var(--color-border)] self-start mt-2 sm:mt-3">
                           +
                         </span>
                       )}
@@ -799,20 +602,25 @@ function ComboWeaponCardImpl({
               </div>
 
               {/* 스탯 */}
-              <div className="ml-auto flex items-center gap-2 sm:gap-5 text-right">
-                <StatCol
-                  label={t("winRate")}
-                  value={`${v.winRate.toFixed(1)}%`}
-                  emphasized={v.winRate >= 12.5}
-                  small
-                />
-                <StatCol
-                  label={t("rp")}
-                  value={`${v.averageRP > 0 ? "+" : ""}${v.averageRP.toFixed(1)}`}
-                  emphasized={v.averageRP > 0}
-                  small
-                />
-                <div className="hidden sm:flex">
+              <div className="composition-trait-row__metrics ml-auto flex items-center gap-2 sm:gap-5 text-right">
+                <div className="composition-trait-row__metric-win">
+                  <StatCol
+                    metric="win-rate"
+                    label={t("winRate")}
+                    value={`${v.winRate.toFixed(1)}%`}
+                    emphasized={v.winRate >= 12.5}
+                    small
+                  />
+                </div>
+                <div className="composition-trait-row__metric-rp">
+                  <StatCol
+                    label={t("rp")}
+                    value={`${v.averageRP > 0 ? "+" : ""}${v.averageRP.toFixed(1)}`}
+                    rp={v.averageRP}
+                    small
+                  />
+                </div>
+                <div className="composition-trait-row__metric-games hidden sm:flex">
                   <StatCol label={t("games")} value={v.totalGames.toLocaleString()} small />
                 </div>
               </div>
@@ -820,9 +628,22 @@ function ComboWeaponCardImpl({
           ))}
           {hasMoreVariants && !showAllVariants && (
             <MoreButton
-              label={t("moreTraits", { count: sortedVariants.length - INITIAL_VARIANTS })}
+              label={t("moreTraits", { count: sortedVariants.length - initialVariantCount })}
               onActivate={() => React.startTransition(() => setShowAllVariants(true))}
             />
+          )}
+          {group.dayKills || group.rankCounts ? (
+            <div className={chartStyles.charts}>
+              {group.dayKills && (
+                <TrioPowerCurveChart
+                  dayKills={group.dayKills}
+                  detailGames={group.rankCounts?.reduce((sum, count) => sum + count, 0)}
+                />
+              )}
+              {group.rankCounts && <RankDistributionBar rankCounts={group.rankCounts} />}
+            </div>
+          ) : (
+            <TrioDetailCollectingNotice />
           )}
         </div>
       )}
@@ -865,7 +686,7 @@ function MoreButton({ label, onActivate }: { label: string; onActivate: () => vo
       type="button"
       {...tapGuard}
       onClick={(e) => e.stopPropagation()}
-      className="mt-1 rounded bg-[color-mix(in_srgb,var(--color-surface)_40%,transparent)] px-2 py-1.5 text-[10px] text-[var(--color-muted-foreground)] hover:bg-[color-mix(in_srgb,var(--color-surface)_70%,transparent)] hover:text-[var(--color-foreground)] active:text-[var(--color-foreground)] sm:text-xs"
+      className="mt-1 inline-flex items-center justify-center gap-1 self-center rounded px-2 py-1 text-[11px] font-normal text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)] active:text-[var(--color-foreground)] sm:text-xs"
       style={{ touchAction: "manipulation" }}
     >
       {label}
@@ -878,6 +699,8 @@ function StatCol({
   value,
   highlight,
   emphasized = false,
+  metric,
+  rp,
   small,
 }: {
   label: string;
@@ -885,6 +708,8 @@ function StatCol({
   color?: string;
   highlight?: "gold" | "muted";
   emphasized?: boolean;
+  metric?: "win-rate";
+  rp?: number;
   small?: boolean;
 }) {
   const textColor =
@@ -892,7 +717,9 @@ function StatCol({
       ? "text-[var(--color-accent-gold)]"
       : highlight === "muted"
         ? "text-[var(--color-foreground)]/55"
-        : "text-[var(--color-foreground)]";
+        : emphasized
+          ? "text-[var(--color-stat-up)]"
+          : "text-[var(--color-foreground)]";
 
   return (
     <div className="flex flex-col">
@@ -905,10 +732,23 @@ function StatCol({
         {label}
       </span>
       <span
+        data-stat={rp !== undefined ? "rp" : metric}
+        data-rp={
+          rp !== undefined ? (rp > 0 ? "positive" : rp < 0 ? "negative" : "neutral") : undefined
+        }
         data-metric-emphasis={emphasized || undefined}
         className={cn(
           "font-bold",
-          textColor,
+          rp === undefined
+            ? textColor
+            : [
+                "tabular-nums",
+                rp > 0
+                  ? "text-[var(--color-stat-up)]"
+                  : rp < 0
+                    ? "text-[var(--color-danger)]"
+                    : "text-[var(--color-muted-foreground)]",
+              ],
           small ? "text-[10.5px] sm:text-[12.5px]" : "text-[12px] sm:text-[14.5px]"
         )}
       >

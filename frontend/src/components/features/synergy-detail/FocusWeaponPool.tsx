@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { useL10n } from "@/components/L10nProvider";
+import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import { useFocusCharWeapons } from "@/hooks/useFocusCharWeapons";
 import { analytics } from "@/lib/analytics";
 import { getCharacterMiniWebpUrl, resolveCharacterName } from "@/lib/characterMap";
@@ -63,7 +64,7 @@ const FocusCell = React.memo(function FocusCell({
     >
       {selected && (
         <span
-          className="absolute right-1 top-1 z-20 grid h-5 w-5 place-items-center rounded-full bg-[var(--studio-accent)] text-white"
+          className="absolute right-1 top-1 z-20 grid h-5 w-5 place-items-center rounded-full bg-[var(--studio-accent)] text-[var(--color-accent-ink)]"
           aria-hidden="true"
         >
           <Check className="h-3.5 w-3.5" strokeWidth={3} />
@@ -86,14 +87,7 @@ const FocusCell = React.memo(function FocusCell({
         </span>
         {weaponIconUrl ? (
           <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-5 w-5 place-items-center rounded-full border shadow-sm">
-            <Image
-              src={weaponIconUrl}
-              alt=""
-              width={16}
-              height={16}
-              className="h-4 w-4 object-contain"
-              aria-hidden="true"
-            />
+            <WeaponIcon src={weaponIconUrl} size={16} className="h-4 w-4 object-contain" />
           </span>
         ) : null}
       </div>
@@ -224,7 +218,7 @@ export function FocusWeaponPool() {
   const headerTapGuard = useTapGuard(toggleExpanded);
 
   return (
-    <div className="overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface)]">
+    <div className="focus-weapon-pool overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface)]">
       {/* 접이식 헤더 — button 중첩 방지를 위해 div+role 사용 */}
       <div
         role="button"
@@ -237,18 +231,21 @@ export function FocusWeaponPool() {
           }
         }}
         aria-expanded={isExpanded}
+        aria-controls={isExpanded ? "focus-weapon-pool-options" : undefined}
         style={{ touchAction: "manipulation" }}
-        className="flex w-full cursor-pointer items-center justify-between px-4 py-3 hover:bg-[var(--color-surface-2)] active:bg-[var(--color-surface-3)]"
+        className="focus-weapon-pool__toggle flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 px-3 hover:bg-[var(--color-surface-2)] active:bg-[var(--color-surface-3)]"
       >
-        <div className="flex items-center gap-2.5">
-          <span className="text-[14px] font-bold text-[var(--color-foreground)]">{t("title")}</span>
-          {focusCharWeapons.length > 0 && (
-            <span className="rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--color-muted-foreground)]">
-              {t("count", { count: focusCharWeapons.length })}
-            </span>
-          )}
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="composition-studio__section-number" aria-hidden="true">
+            1
+          </span>
+          <h2 className="text-sm font-bold text-[var(--color-foreground)]">{t("title")}</h2>
+          <span className="focus-weapon-pool__count inline-flex shrink-0 items-center gap-1 rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2 py-0.5 text-[11px] font-bold text-[var(--color-muted-foreground)]">
+            <Check className="h-3 w-3" aria-hidden="true" />
+            {t("count", { count: focusCharWeapons.length })}
+          </span>
           {focusCharWeapons.length === 0 && (
-            <span className="text-[11px] font-medium text-[var(--color-muted-foreground)]">
+            <span className="hidden text-xs font-medium text-[var(--color-muted-foreground)] sm:inline">
               {t("hint")}
             </span>
           )}
@@ -311,7 +308,7 @@ export function FocusWeaponPool() {
 
       {/* 펼친 상태: 검색 + 가상화 그리드 */}
       {isExpanded && (
-        <div className="border-t border-[var(--color-border)] p-3">
+        <div id="focus-weapon-pool-options" className="border-t border-[var(--color-border)] p-3">
           <div className="relative mb-2">
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-muted-foreground)]" />
             <input

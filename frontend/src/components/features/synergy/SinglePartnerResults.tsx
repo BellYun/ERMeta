@@ -9,12 +9,14 @@ import { analytics } from "@/lib/analytics";
 import { resolveCharacterName } from "@/lib/characterMap";
 import {
   loadPickPartners,
+  loadTrioPickPartners,
   sortPickPartners,
   type PickPartner,
   type PartnerSort,
 } from "@/lib/pickPartnerStats";
 import { buildSynergyShareUrl } from "@/lib/synergyShare";
 import { MINIMUM_GAMES_OPTIONS, parseMinimumGamesParam } from "@/lib/synergyUrlState";
+import { TRIO_BUCKET_PATCH } from "@/lib/trioStaticBuckets";
 import { getFallbackMap } from "./constants";
 import { SinglePartnerCard } from "./SinglePartnerCard";
 
@@ -37,9 +39,10 @@ export function SinglePartnerResults({
   const { l10n } = useL10n();
   const searchParams = useSearchParams();
   const pathname = usePathname();
+  const isWeaponScope = pathname.includes("synergy-detail");
   const charCode = ally.charCode;
   const weaponCode = ally.weaponCode;
-  const requestKey = `${charCode}:${weaponCode ?? 0}`;
+  const requestKey = `${isWeaponScope}:${charCode}:${weaponCode ?? 0}`;
   const rawSort = searchParams.get("sort");
   const sort: PartnerSort = SORTS.includes(rawSort as PartnerSort)
     ? (rawSort as PartnerSort)
@@ -57,7 +60,8 @@ export function SinglePartnerResults({
   const loading = !isCurrent;
   React.useEffect(() => {
     let cancelled = false;
-    loadPickPartners(charCode, weaponCode)
+    const loadPartners = isWeaponScope ? loadTrioPickPartners : loadPickPartners;
+    loadPartners(charCode, weaponCode)
       .then((data) => {
         if (!cancelled) setState({ key: requestKey, data, error: false });
       })
@@ -67,13 +71,12 @@ export function SinglePartnerResults({
     return () => {
       cancelled = true;
     };
-  }, [charCode, weaponCode, requestKey, retry]);
+  }, [charCode, weaponCode, requestKey, retry, isWeaponScope]);
   const recommendations = React.useMemo(
     () => sortPickPartners(isCurrent ? state.data : [], sort, minimumGames, focus),
     [isCurrent, state.data, sort, minimumGames, focus]
   );
   const lastViewed = React.useRef("");
-  const isWeaponScope = pathname.includes("synergy-detail");
   React.useEffect(() => {
     const key = `${requestKey}:${sort}:${minimumGames}`;
     if (
@@ -93,7 +96,7 @@ export function SinglePartnerResults({
       resultCount: recommendations.length,
       sortBy: sort,
       tier: "DIAMOND+",
-      patch: "S10-S12.4",
+      patch: isWeaponScope ? TRIO_BUCKET_PATCH : "S10-S12.4",
       isWeaponScope,
     });
   }, [
@@ -147,7 +150,7 @@ export function SinglePartnerResults({
             {t("title", { ally: charName(charCode) })}
           </h2>
           <p className="mt-1 text-xs leading-5 text-[var(--color-muted-foreground)]">
-            {t("scope")}
+            {isWeaponScope ? t("patchScope", { patch: TRIO_BUCKET_PATCH }) : t("scope")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

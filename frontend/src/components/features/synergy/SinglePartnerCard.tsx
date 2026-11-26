@@ -4,10 +4,12 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { TierBadge } from "@/components/features/TierBadge";
 import { useL10n } from "@/components/L10nProvider";
+import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import { Link } from "@/i18n/navigation";
 import { getCharacterMiniWebpUrl, resolveCharacterName } from "@/lib/characterMap";
 import type { PickPartner } from "@/lib/pickPartnerStats";
 import { assignComboTier } from "@/lib/tierScoring";
+import { cn } from "@/lib/utils";
 import { getWeaponGroupImageUrl, resolveWeaponName } from "@/lib/weaponMap";
 import { getFallbackMap } from "./constants";
 import styles from "./SinglePartnerCard.module.css";
@@ -38,17 +40,26 @@ export function SinglePartnerCard({
     <article
       data-testid="single-partner-card"
       data-focus-pool={inPool || undefined}
-      className={`composition-result-card rounded-md border bg-[var(--color-surface)] ${inPool ? "border-[var(--color-accent)] bg-[var(--color-accent-muted)]" : "border-[var(--color-border)]"}`}
+      className={`composition-result-card rounded-md border bg-[var(--color-surface)] transition-colors duration-150 hover:bg-[var(--color-surface-2)] motion-reduce:transition-none ${inPool ? "border-[var(--color-accent)] bg-[var(--color-accent-muted)]" : "border-[var(--color-border)]"}`}
     >
       <div className="composition-result-card__summary items-center">
-        <span className="composition-result-card__rank text-center text-xs font-bold text-[var(--color-muted-foreground)]">
+        <span
+          className={cn(
+            "composition-result-card__rank text-center text-xs font-bold",
+            rank === 1
+              ? "text-[var(--color-accent-gold)]"
+              : rank === 2
+                ? "text-[var(--color-foreground)]"
+                : "text-[var(--color-muted-foreground)]"
+          )}
+        >
           {rank}
         </span>
         {partner.totalGames >= 10 && (
           <span className="composition-result-card__tier">
             <TierBadge
               tier={assignComboTier(partner)}
-              className="h-5 min-w-5 text-[9px] sm:h-6 sm:min-w-6"
+              className="h-5 min-w-7 px-1 text-[9px] sm:h-6 sm:min-w-8 sm:px-1.5"
             />
           </span>
         )}
@@ -92,7 +103,14 @@ export function SinglePartnerCard({
                     {t(member.recommended ? "recommended" : "selected")}
                   </span>
                   <div className="relative shrink-0">
-                    <span className="relative block h-full w-full overflow-hidden rounded-md bg-[var(--color-border)] ring-1 ring-[var(--color-border)]">
+                    <span
+                      className={cn(
+                        "relative block h-full w-full overflow-hidden rounded bg-[var(--color-border)]",
+                        member.recommended
+                          ? "ring-2 ring-[var(--color-accent-gold)]"
+                          : "ring-1 ring-[var(--color-border)]"
+                      )}
+                    >
                       <Image
                         src={getCharacterMiniWebpUrl(member.characterCode)}
                         alt={name}
@@ -103,13 +121,7 @@ export function SinglePartnerCard({
                     </span>
                     {icon && (
                       <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-4 w-4 place-items-center rounded-full border shadow-sm">
-                        <Image
-                          src={icon}
-                          alt=""
-                          width={16}
-                          height={16}
-                          className="h-3 w-3 object-contain"
-                        />
+                        <WeaponIcon src={icon} size={16} className="h-3 w-3 object-contain" />
                       </span>
                     )}
                   </div>
@@ -141,7 +153,33 @@ export function SinglePartnerCard({
           ].map(([label, value], index) => (
             <div key={label}>
               <span>{label}</span>
-              <span data-metric-emphasis={(index === 3 && partner.averageRank <= 3.5) || undefined}>
+              <span
+                data-stat={index === 0 ? "win-rate" : index === 1 ? "rp" : undefined}
+                data-rp={
+                  index === 1
+                    ? partner.averageRP > 0
+                      ? "positive"
+                      : partner.averageRP < 0
+                        ? "negative"
+                        : "neutral"
+                    : undefined
+                }
+                data-metric-emphasis={
+                  (index === 0 && partner.winRate >= 12.5) ||
+                  (index === 3 && partner.averageRank <= 3.5) ||
+                  undefined
+                }
+                className={cn(
+                  index === 0 && partner.winRate >= 12.5 && "text-[var(--color-stat-up)]",
+                  index === 1 && "tabular-nums",
+                  index === 1 &&
+                    (partner.averageRP > 0
+                      ? "text-[var(--color-stat-up)]"
+                      : partner.averageRP < 0
+                        ? "text-[var(--color-danger)]"
+                        : "text-[var(--color-muted-foreground)]")
+                )}
+              >
                 {value}
               </span>
             </div>

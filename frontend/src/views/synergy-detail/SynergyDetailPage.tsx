@@ -13,6 +13,7 @@ import { RecommendationNavigation } from "@/components/features/synergy/Recommen
 import { SynergyDetailClient } from "@/components/features/synergy-detail/SynergyDetailClient";
 import { getCharacterName } from "@/lib/characterMap";
 import { BASE_URL } from "@/lib/siteMetadata";
+import "./composition-studio.css";
 
 interface SynergyDetailMetadataOptions {
   ally1?: number | null;
@@ -79,41 +80,30 @@ export async function generateMetadata({
   };
 }
 
-function FlowCard({
+function FlowStep({
   step,
   icon,
   label,
   sublabel,
-  accentClass,
-  stepClass,
-  edgeClass,
 }: {
   step: number;
   icon: ReactNode;
   label: string;
   sublabel: string;
-  accentClass: string;
-  stepClass: string;
-  edgeClass: string;
 }) {
   return (
-    <div
-      className={`metric-card px-3 py-3 ${edgeClass}`}
+    <li
+      className="composition-studio__step"
       data-accent={step === 1 ? "true" : undefined}
+      title={sublabel}
     >
-      <div className="flex items-center justify-between">
-        <div
-          className={`flex h-8 w-8 items-center justify-center rounded-md border ${accentClass}`}
-        >
-          {icon}
-        </div>
-        <span className={`text-xs font-semibold ${stepClass}`}>0{step}</span>
-      </div>
-      <div>
-        <p className="mt-2 text-sm font-bold text-[var(--color-foreground)]">{label}</p>
-        <p className="mt-1 text-xs leading-5 text-[var(--color-muted-foreground)]">{sublabel}</p>
-      </div>
-    </div>
+      <span className="composition-studio__step-number">0{step}</span>
+      <span className="composition-studio__step-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="composition-studio__step-label">{label}</span>
+      <span className="composition-studio__step-hint">{sublabel}</span>
+    </li>
   );
 }
 
@@ -123,79 +113,54 @@ export default function SynergyDetailPage() {
   return (
     <div className="page-shell composition-studio flex flex-col gap-5 lg:gap-6">
       <RecommendationNavigation active="pick" />
-      <section className="dashboard-panel composition-studio__intro px-4 py-4 lg:px-5">
-        <div className="grid gap-3 xl:grid-cols-[minmax(0,1.08fr)_180px_180px_180px]">
-          <div className="flex flex-col justify-center xl:pr-4">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="dashboard-kicker">{t("badge")}</span>
-              <span className="text-xs text-[var(--color-muted-foreground)]">
-                {t("dataNotice")}
-              </span>
-            </div>
-
-            <h1 className="dashboard-section-title mt-2 text-xl font-bold leading-tight text-[var(--color-foreground)] sm:text-2xl">
-              {t("title")}
-            </h1>
-            <p className="mt-2 max-w-[42rem] text-sm leading-6 text-[var(--color-foreground)] sm:text-[0.95rem]">
-              {t("subtitle")}
-            </p>
-            <p className="mt-1.5 max-w-[42rem] text-sm leading-6 text-[var(--color-muted-foreground)]">
-              {t("description")}
-            </p>
+      <section className="composition-studio__intro">
+        <header className="composition-studio__intro-heading">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="dashboard-kicker">{t("badge")}</span>
+            <span className="text-xs text-[var(--color-muted-foreground)]">{t("dataNotice")}</span>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:contents">
-            <FlowCard
-              step={1}
-              icon={
-                <Swords
-                  className="h-4 w-4 text-[var(--color-muted-foreground)]"
-                  strokeWidth={2.2}
-                />
-              }
-              label={t("steps.pool.label")}
-              sublabel={t("steps.pool.sublabel")}
-              accentClass="border-[var(--color-accent-muted)] bg-[var(--color-accent-muted)] text-[var(--color-accent-foreground)]"
-              stepClass="text-[var(--color-accent-foreground)]"
-              edgeClass="border-l-2 border-l-[var(--color-accent)]"
-            />
-            <FlowCard
-              step={2}
-              icon={
-                <Users2
-                  className="h-4 w-4 text-[var(--color-muted-foreground)]"
-                  strokeWidth={2.2}
-                />
-              }
-              label={t("steps.allies.label")}
-              sublabel={t("steps.allies.sublabel")}
-              accentClass="border-[var(--color-border)] text-[var(--color-muted-foreground)]"
-              stepClass="text-[var(--color-muted-foreground)]"
-              edgeClass="border-l-2 border-l-[var(--color-border)]"
-            />
-            <FlowCard
-              step={3}
-              icon={
-                <Crosshair
-                  className="h-4 w-4 text-[var(--color-muted-foreground)]"
-                  strokeWidth={2.2}
-                />
-              }
-              label={t("steps.analysis.label")}
-              sublabel={t("steps.analysis.sublabel")}
-              accentClass="border-[var(--color-border)] text-[var(--color-muted-foreground)]"
-              stepClass="text-[var(--color-muted-foreground)]"
-              edgeClass="border-l-2 border-l-[var(--color-border)]"
-            />
-          </div>
-        </div>
+          <h1 className="font-bold text-[var(--color-foreground)]">{t("title")}</h1>
+          <p className="composition-studio__subtitle">{t("subtitle")}</p>
+          <p className="composition-studio__description">{t("description")}</p>
+        </header>
+
+        <ol className="composition-studio__steps">
+          <FlowStep
+            step={1}
+            icon={
+              <Swords className="h-4 w-4 text-[var(--color-muted-foreground)]" strokeWidth={2.2} />
+            }
+            label={t("steps.pool.label")}
+            sublabel={t("steps.pool.sublabel")}
+          />
+          <FlowStep
+            step={2}
+            icon={
+              <Users2 className="h-4 w-4 text-[var(--color-muted-foreground)]" strokeWidth={2.2} />
+            }
+            label={t("steps.allies.label")}
+            sublabel={t("steps.allies.sublabel")}
+          />
+          <FlowStep
+            step={3}
+            icon={
+              <Crosshair
+                className="h-4 w-4 text-[var(--color-muted-foreground)]"
+                strokeWidth={2.2}
+              />
+            }
+            label={t("steps.analysis.label")}
+            sublabel={t("steps.analysis.sublabel")}
+          />
+        </ol>
       </section>
 
       {canRenderAdSlot(ADSENSE_SLOTS.synergyDetail) ? (
         <AdSlot
           slot={ADSENSE_SLOTS.synergyDetail}
           slotName="synergy_detail_top"
-          className="dashboard-panel px-3 py-2.5 sm:px-4"
+          className="dashboard-panel composition-studio__ad px-3 py-2.5 sm:px-4"
           reservation={ADSENSE_SLOT_RESERVATIONS.contentHorizontal}
         />
       ) : null}

@@ -10,6 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 import characterBestWeapons from "@/../const/characterBestWeapons.json";
 import { useL10n } from "@/components/L10nProvider";
+import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import { analytics } from "@/lib/analytics";
 import { resolveCharacterName, getCharacterMiniWebpUrl } from "@/lib/characterMap";
 import { recordFeedbackBreadcrumb, setFeedbackContextState } from "@/lib/feedbackContext";
@@ -116,8 +117,8 @@ export function computeNextAllies(
 
 // ─── 셀 ──────────────────────────────────────────────────────────────────
 
-const CELL_MIN_WIDTH = 68;
-const ROW_HEIGHT = 92;
+const CELL_MIN_WIDTH = 64;
+const ROW_HEIGHT = 84;
 
 const CharWeaponCell = React.memo(function CharWeaponCell({
   item,
@@ -182,19 +183,12 @@ const CharWeaponCell = React.memo(function CharWeaponCell({
             alt={charName}
             fill
             className="object-cover"
-            sizes="40px"
+            sizes="44px"
           />
         </span>
         {weaponIconUrl ? (
           <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-5 w-5 place-items-center rounded-full border shadow-sm">
-            <Image
-              src={weaponIconUrl}
-              alt=""
-              width={16}
-              height={16}
-              className="h-4 w-4 object-contain"
-              aria-hidden="true"
-            />
+            <WeaponIcon src={weaponIconUrl} size={16} className="h-4 w-4 object-contain" />
           </span>
         ) : null}
       </div>
@@ -436,8 +430,8 @@ export function WeaponAllySelector() {
 
   return (
     <>
-      {/* 슬롯 표시 — 두 아군은 항상 수직 정렬 */}
-      <div className="ally-picker-selection mb-3 flex flex-col gap-2.5 sm:gap-3">
+      {/* 두 아군 슬롯을 나란히 표시 */}
+      <div className="ally-picker-selection mb-3 grid grid-cols-2 gap-2">
         {ally1 ? (
           <SlotWeaponFilled
             code={ally1.charCode}
@@ -583,7 +577,7 @@ function SlotWeaponFilled({
     <div
       data-ally-character={code}
       data-ally-weapon={weaponCode ?? 0}
-      className="flex w-full items-center gap-3 rounded-md border border-[var(--color-border-light)] bg-[var(--color-surface)] px-4 py-3"
+      className="ally-picker-slot relative flex min-w-0 w-full items-center gap-2 rounded-md border border-[var(--color-border-light)] bg-[var(--color-surface)]"
     >
       <div className="relative h-11 w-11 shrink-0">
         <span className="relative block h-full w-full overflow-hidden rounded bg-[var(--color-border)] outline outline-1 outline-[var(--color-border)]">
@@ -597,18 +591,11 @@ function SlotWeaponFilled({
         </span>
         {weaponIconUrl ? (
           <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-5 w-5 place-items-center rounded-full border shadow-sm">
-            <Image
-              src={weaponIconUrl}
-              alt=""
-              width={16}
-              height={16}
-              className="h-4 w-4 object-contain"
-              aria-hidden="true"
-            />
+            <WeaponIcon src={weaponIconUrl} size={16} className="h-4 w-4 object-contain" />
           </span>
         ) : null}
       </div>
-      <div className="flex flex-col flex-1 min-w-0">
+      <div className="ally-picker-slot__text flex flex-col flex-1 min-w-0">
         <span className="truncate text-[15px] font-bold text-[var(--color-foreground)]">
           {name}
         </span>
@@ -623,7 +610,7 @@ function SlotWeaponFilled({
         data-voc-action="synergy_detail_ally_remove"
         data-voc-code={code}
         data-voc-weapon-code={weaponCode ?? 0}
-        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] active:bg-[var(--color-surface-3)] active:text-[var(--color-foreground)]"
+        className="ally-picker-slot__remove flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] active:bg-[var(--color-surface-3)] active:text-[var(--color-foreground)]"
       >
         <X className="h-4 w-4" strokeWidth={2.4} />
       </button>
