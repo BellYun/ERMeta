@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ADSENSE_SLOTS, canRenderAdSlot } from "@/components/ads/adsenseConfig";
 import { TierRankingTable } from "@/components/features/TierRankingTable";
+import { getPatchTierForecastVersions } from "@/data/patch-tier-forecasts";
 import type { ActiveRouteLocale } from "@/i18n/routing";
 import { buildHomeMetaView, DEFAULT_HOME_TIER, type HomeMetaStats } from "@/lib/homeMetaShared";
 import { localizeRoutePath } from "@/lib/seoLocales";
@@ -10,6 +11,7 @@ import { HomeAdPlacementSlot } from "./HomeAdPlacementSlot";
 import { HomeCompositionPreview } from "./HomeCompositionPreview";
 import { HomePersonalizedPerformance } from "./HomePersonalizedPerformance";
 import { PatchForecastComparison } from "./PatchForecastComparison";
+import styles from "./PatchHomePage.module.css";
 
 export async function PatchHomePage({
   locale,
@@ -23,11 +25,12 @@ export async function PatchHomePage({
   const t = await getTranslations({ locale, namespace: "patchHome" });
   const view = buildHomeMetaView(homeMetaStats, DEFAULT_HOME_TIER);
   const rankingsHref = localizeRoutePath("/rankings", locale);
+  const forecastPatch = getPatchTierForecastVersions()[0];
   return (
-    <div className="page-shell home-shell patch-home patch-home--editorial">
+    <div className={`page-shell home-shell patch-home patch-home--editorial ${styles.hub}`}>
       <HomePersonalizedPerformance
         locale={locale}
-        currentPatch={currentPatch}
+        currentPatch={homeMetaStats.patchVersion}
         homeMetaStats={homeMetaStats}
       />
       <section className="home-entry" aria-labelledby="home-entry-title">
@@ -35,12 +38,14 @@ export async function PatchHomePage({
           <p className="patch-home__kicker">ER&amp;GG · {t("patch", { patch: currentPatch })}</p>
           <h1 id="home-entry-title">{t("welcomeTitle")}</h1>
           {canRenderAdSlot(ADSENSE_SLOTS.homeRanking) ? <HomeAdPlacementSlot /> : null}
-          <PatchForecastComparison
-            locale={locale}
-            currentPatch={currentPatch}
-            homeMetaStats={homeMetaStats}
-            preview
-          />
+          {forecastPatch ? (
+            <PatchForecastComparison
+              locale={locale}
+              currentPatch={forecastPatch}
+              homeMetaStats={homeMetaStats}
+              preview
+            />
+          ) : null}
           <div className="home-entry__rankings">
             <p className="home-entry__rankings-caption">
               {t("rankingsShortcutHint")} · {t("patch", { patch: homeMetaStats.patchVersion })}

@@ -13,7 +13,7 @@ interface CharacterCardProps {
 }
 
 const CHANGE_LABEL: Record<PatchChange["changeType"], { label: string; className: string }> = {
-  buff: { label: "버프", className: "text-[var(--color-accent-gold)]" },
+  buff: { label: "버프", className: "text-[var(--color-accent)]" },
   nerf: { label: "너프", className: "text-[var(--color-danger)]" },
   rework: { label: "변경", className: "text-[var(--color-foreground)]" },
 };
@@ -40,7 +40,7 @@ function CardContent({
         <span
           className={cn(
             "text-xs font-semibold",
-            isUp ? "text-[var(--color-accent-gold)]" : "text-[var(--color-danger)]"
+            isUp ? "text-[var(--color-accent)]" : "text-[var(--color-danger)]"
           )}
         >
           {isUp ? "+" : ""}

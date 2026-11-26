@@ -135,7 +135,7 @@ export function HoneyPickCard({
                     className={cn(
                       "text-[13px] font-bold tabular-nums leading-tight",
                       pick.winRate >= 60
-                        ? "text-[var(--color-accent-gold)]"
+                        ? "text-[var(--color-stat-up)]"
                         : "text-[var(--color-foreground)]"
                     )}
                   >
@@ -162,7 +162,7 @@ export function HoneyPickCard({
                     className={cn(
                       "text-[13px] font-bold tabular-nums leading-tight",
                       pick.averageRP >= 0
-                        ? "text-[var(--color-accent-gold)]"
+                        ? "text-[var(--color-accent)]"
                         : "text-[var(--color-muted-foreground)]"
                     )}
                   >

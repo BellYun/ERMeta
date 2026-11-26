@@ -31,7 +31,7 @@ export function WeaponIconSprite({
       aria-label={label}
       aria-hidden={label ? undefined : true}
       data-weapon-code={code}
-      className={cn("inline-block shrink-0 bg-no-repeat", className)}
+      className={cn("weapon-icon inline-block shrink-0 bg-no-repeat", className)}
       style={{
         width: size,
         height: size,

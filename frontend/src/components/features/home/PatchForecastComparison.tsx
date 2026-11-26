@@ -292,7 +292,19 @@ export async function PatchForecastComparison({
                   <div key={metric}>
                     <dt>{t(metricLabels[metric])}</dt>
                     <dd>
-                      <strong>{row.totalGames > 0 ? `${value.toFixed(1)}${unit}` : "—"}</strong>
+                      <strong
+                        data-rp={
+                          metric === "averageRP" && row.totalGames > 0
+                            ? value > 0
+                              ? "positive"
+                              : value < 0
+                                ? "negative"
+                                : "neutral"
+                            : undefined
+                        }
+                      >
+                        {row.totalGames > 0 ? `${value.toFixed(1)}${unit}` : "—"}
+                      </strong>
                     </dd>
                     <dd
                       className="home-forecast-performance__delta"

@@ -43,7 +43,7 @@ export const CHANGE_LABEL: Record<string, { text: string; color: string; bg: str
 };
 
 const RANK_STYLE: Record<number, string> = {
-  1: "border-[var(--color-accent)] bg-[var(--color-accent-muted)] text-[var(--color-accent-foreground)]",
+  1: "border-[var(--color-accent-hover)] bg-[var(--color-accent-muted)] text-[var(--color-accent-foreground)]",
   2: "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-foreground)]",
   3: "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-foreground)]",
 };
@@ -239,7 +239,7 @@ export function HoneyPicksSection({ initialData, initialPatchVersion }: HoneyPic
                     className={cn(
                       "home-pick-ledger__metric-value",
                       r.pick.averageRP >= 0
-                        ? "text-[var(--color-accent-gold)]"
+                        ? "text-[var(--color-accent)]"
                         : "text-[var(--color-muted-foreground)]"
                     )}
                   >
@@ -382,7 +382,7 @@ export function HoneyPicksSection({ initialData, initialPatchVersion }: HoneyPic
                   </span>
                   <div className="col-span-2 mt-1 flex items-center justify-between border-t border-[var(--color-border)] pt-2">
                     <span className="text-[var(--color-muted-foreground)]">{t("stats.rp")}</span>
-                    <span className="text-[var(--color-accent-gold)] tabular-nums font-semibold">
+                    <span className="text-[var(--color-accent)] tabular-nums font-semibold">
                       {r.pick.averageRP >= 0 ? "+" : ""}
                       {r.pick.averageRP.toFixed(0)}
                     </span>
