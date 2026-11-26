@@ -1,5 +1,17 @@
 "use client";
 
+import {
+  ArrowDownWideNarrow,
+  Check,
+  ChevronDown,
+  Layers3,
+  Link2,
+  LoaderCircle,
+  Plus,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,6 +22,7 @@ import {
 } from "@/components/ads/adsenseConfig";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { useL10n } from "@/components/L10nProvider";
+import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import { getCharacterMiniWebpUrl, resolveCharacterName } from "@/lib/characterMap";
 import {
   buildTeamAssignments,
@@ -22,6 +35,7 @@ import {
   type TeamPools,
   type TeamSort,
 } from "@/lib/trioBuilder";
+import { TRIO_BUCKET_PATCH } from "@/lib/trioStaticBuckets";
 import { getWeaponGroupImageUrl, resolveWeaponName } from "@/lib/weaponMap";
 import { getFallbackMap } from "../synergy/constants";
 import { RecommendationNavigation } from "../synergy/RecommendationNavigation";
@@ -34,14 +48,17 @@ const STORAGE_KEY = "ermeta:trio-builder:v1";
 const ITEMS = getAllCharWeaponItems();
 const PLAYERS = ["A", "B", "C"] as const;
 const EMPTY: TeamPools = [[], [], []];
-const PAGE_SIZE = 50;
 
 function PickPortrait({ pick }: { pick: PoolPick }) {
   const icon = getWeaponGroupImageUrl(pick.weaponCode);
   return (
     <span className={styles.portrait}>
       <Image src={getCharacterMiniWebpUrl(pick.charCode)} alt="" width={36} height={36} />
-      {icon && <Image className={styles.weapon} src={icon} alt="" width={18} height={18} />}
+      {icon && (
+        <span className={`weapon-icon-backdrop ${styles.weapon}`}>
+          <WeaponIcon src={icon} size={18} />
+        </span>
+      )}
     </span>
   );
 }
@@ -49,25 +66,31 @@ function PickPortrait({ pick }: { pick: PoolPick }) {
 function PoolEditor({
   player,
   pool,
+  expanded,
+  onToggle,
   onChange,
 }: {
   player: string;
   pool: PoolPick[];
+  expanded: boolean;
+  onToggle: () => void;
   onChange: (pool: PoolPick[]) => void;
 }) {
   const t = useTranslations("trioBuilder");
   const { l10n } = useL10n();
   const [search, setSearch] = useState("");
-  const [expanded, setExpanded] = useState(false);
   const name = (p: PoolPick) => resolveCharacterName(p.charCode, l10n, getFallbackMap());
   const label = (p: PoolPick) =>
     `${name(p)}${p.weaponCode ? ` · ${resolveWeaponName(p.weaponCode, l10n)}` : ""}`;
   const selected = new Set(pool.map(pickKey));
-  const filtered = ITEMS.filter(
-    (p) =>
-      matchesChosungSearch(name(p), search.trim()) ||
-      label(p).toLowerCase().includes(search.trim().toLowerCase())
-  );
+  const query = search.trim();
+  const filtered = expanded
+    ? ITEMS.filter(
+        (p) =>
+          matchesChosungSearch(name(p), query) ||
+          label(p).toLowerCase().includes(query.toLowerCase())
+      )
+    : [];
   const toggle = (pick: PoolPick) =>
     onChange(
       selected.has(pickKey(pick))
@@ -75,12 +98,22 @@ function PoolEditor({
         : [...pool, { charCode: pick.charCode, weaponCode: pick.weaponCode }]
     );
   return (
-    <section className={`dashboard-panel ${styles.pool}`} aria-label={t("player", { player })}>
+    <section className={styles.pool} aria-label={t("player", { player })}>
       <div className={styles.poolHeading}>
         <h2>
-          {t("player", { player })} <span>{pool.length}</span>
+          <span className={styles.playerTag} aria-hidden="true">
+            {player}
+          </span>
+          {t("player", { player })}
+          <span className={styles.poolCount}>{pool.length}</span>
         </h2>
-        <button type="button" onClick={() => onChange([])} disabled={!pool.length}>
+        <button
+          className={styles.clearButton}
+          type="button"
+          onClick={() => onChange([])}
+          disabled={!pool.length}
+        >
+          <RotateCcw size={12} aria-hidden="true" />
           {t("clear")}
         </button>
       </div>
@@ -92,51 +125,67 @@ function PoolEditor({
               type="button"
               onClick={() => toggle(p)}
               aria-label={t("remove", { name: label(p) })}
+              title={label(p)}
             >
               <PickPortrait pick={p} />
-              <span>{label(p)}</span>
-              <span aria-hidden>×</span>
+              <span className={styles.chipLabel}>{label(p)}</span>
+              <X className={styles.chipRemove} size={12} aria-hidden="true" />
             </button>
           ))
         ) : (
-          <p>{t("emptyPool")}</p>
+          <p>
+            <Plus size={16} aria-hidden="true" />
+            {t("emptyPool")}
+          </p>
         )}
       </div>
       <button
         type="button"
         className={styles.editButton}
         aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
+        aria-controls={`trio-picker-${player}`}
+        onClick={onToggle}
       >
-        {t(expanded ? "close" : "edit")}
+        <Plus size={14} aria-hidden="true" />
+        <span>{t(expanded ? "close" : "edit")}</span>
+        <ChevronDown className={styles.expandIcon} size={14} aria-hidden="true" />
       </button>
-      {expanded && (
-        <div>
-          <input
-            className={styles.search}
-            aria-label={t("search", { player })}
-            placeholder={t("search", { player })}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <div className={styles.picker}>
-            {filtered.map((p) => (
-              <button
-                type="button"
-                key={pickKey(p)}
-                aria-pressed={selected.has(pickKey(p))}
-                aria-label={label(p)}
-                onClick={() => toggle(p)}
-              >
-                <PickPortrait pick={p} />
-                <span>{name(p)}</span>
-                <small>{p.weaponCode ? resolveWeaponName(p.weaponCode, l10n) : "—"}</small>
-              </button>
-            ))}
-          </div>
-          {!filtered.length && <p>{t("noSearch")}</p>}
-        </div>
-      )}
+      <div id={`trio-picker-${player}`} className={styles.pickerPanel} hidden={!expanded}>
+        {expanded && (
+          <>
+            <label className={styles.searchField}>
+              <Search size={14} aria-hidden="true" />
+              <span className="sr-only">{t("search", { player })}</span>
+              <input
+                className={styles.search}
+                placeholder={t("search", { player })}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </label>
+            <div className={styles.picker}>
+              {filtered.map((p) => (
+                <button
+                  type="button"
+                  key={pickKey(p)}
+                  aria-pressed={selected.has(pickKey(p))}
+                  aria-label={label(p)}
+                  title={label(p)}
+                  onClick={() => toggle(p)}
+                >
+                  <PickPortrait pick={p} />
+                  {selected.has(pickKey(p)) && (
+                    <Check className={styles.pickCheck} size={12} aria-hidden="true" />
+                  )}
+                  <span>{name(p)}</span>
+                  <small>{p.weaponCode ? resolveWeaponName(p.weaponCode, l10n) : "—"}</small>
+                </button>
+              ))}
+            </div>
+            {!filtered.length && <p className={styles.noSearch}>{t("noSearch")}</p>}
+          </>
+        )}
+      </div>
     </section>
   );
 }
@@ -144,6 +193,7 @@ function PoolEditor({
 export function TrioBuilder() {
   const t = useTranslations("trioBuilder");
   const [pools, setPools] = useState<TeamPools>(EMPTY);
+  const [expandedPlayer, setExpandedPlayer] = useState<(typeof PLAYERS)[number] | null>(null);
   const [ready, setReady] = useState(false);
   const [result, setResult] = useState<{
     pools: TeamPools;
@@ -151,7 +201,6 @@ export function TrioBuilder() {
   } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [sort, setSort] = useState<TeamSort>("averageRP");
-  const [page, setPage] = useState(0);
   const [copied, setCopied] = useState(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -176,7 +225,6 @@ export function TrioBuilder() {
     setPools(next);
     setResult(null);
     setStatus("idle");
-    setPage(0);
     setCopied(false);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -193,7 +241,6 @@ export function TrioBuilder() {
     controller.current = request;
     setStatus("loading");
     setResult(null);
-    setPage(0);
     try {
       const metrics = await loadTeamMetrics(pools, request.signal);
       if (!request.signal.aborted) {
@@ -213,7 +260,6 @@ export function TrioBuilder() {
     [result, sort]
   );
   const recorded = useMemo(() => rows.filter((r) => r.metrics).length, [rows]);
-  const pages = Math.ceil(rows.length / PAGE_SIZE);
   const share = async () => {
     const url = new URL(window.location.href);
     url.searchParams.set("pools", JSON.stringify(pools));
@@ -226,10 +272,10 @@ export function TrioBuilder() {
     }
   };
   return (
-    <div className={`page-shell composition-studio flex flex-col gap-5 ${styles.shell}`}>
+    <div className={`page-shell flex flex-col gap-5 ${styles.shell}`}>
       <RecommendationNavigation active="trio" />
-      <section className={`composition-studio__intro ${styles.intro}`}>
-        <h1 className="dashboard-section-title text-2xl font-bold">{t("title")}</h1>
+      <section className={styles.intro}>
+        <h1>{t("title")}</h1>
         <p>{t("description")}</p>
         <p className={styles.note}>{t("rules")}</p>
       </section>
@@ -241,118 +287,124 @@ export function TrioBuilder() {
           reservation={ADSENSE_SLOT_RESERVATIONS.contentHorizontal}
         />
       ) : null}
-      <div className={styles.pools}>
-        {PLAYERS.map((player, i) => (
-          <PoolEditor
-            key={player}
-            player={player}
-            pool={pools[i]!}
-            onChange={(p) => update(i, p)}
-          />
-        ))}
-      </div>
-      <div className={styles.actions}>
-        <button
-          className={styles.primary}
-          type="button"
-          disabled={!ready || pools.some((p) => !p.length) || status === "loading"}
-          onClick={generate}
-        >
-          {t(status === "loading" ? "loading" : "generate")}
-        </button>
-        <button type="button" disabled={pools.every((p) => !p.length)} onClick={share}>
-          {t(copied ? "copied" : "share")}
-        </button>
-        <span>{t("saved")}</span>
-      </div>
-      <div className={styles.status} data-state={status} role="status" aria-live="polite">
-        {status === "error"
-          ? t("error")
-          : status === "loading"
-            ? t("loading")
-            : !result
-              ? t("start")
-              : t("count", { count: rows.length, recorded })}
-      </div>
-      {result && (
-        <section className={`dashboard-panel ${styles.results}`} aria-label={t("results")}>
+      <div className={styles.workbench}>
+        <div className={styles.controls}>
+          <div className={styles.pools}>
+            {PLAYERS.map((player, i) => (
+              <PoolEditor
+                key={player}
+                player={player}
+                pool={pools[i]!}
+                expanded={expandedPlayer === player}
+                onToggle={() => setExpandedPlayer((current) => (current === player ? null : player))}
+                onChange={(p) => update(i, p)}
+              />
+            ))}
+          </div>
+          <div className={styles.actions}>
+            <button
+              className={styles.primary}
+              type="button"
+              aria-busy={status === "loading"}
+              disabled={!ready || pools.some((p) => !p.length) || status === "loading"}
+              onClick={generate}
+            >
+              {status === "loading" ? (
+                <LoaderCircle className={styles.spinner} size={16} aria-hidden="true" />
+              ) : (
+                <Layers3 size={16} aria-hidden="true" />
+              )}
+              {t(status === "loading" ? "loading" : "generate")}
+            </button>
+            <button
+              type="button"
+              data-copied={copied || undefined}
+              disabled={pools.every((p) => !p.length)}
+              onClick={share}
+            >
+              {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
+              {t(copied ? "copied" : "share")}
+            </button>
+            <span>
+              <Check size={12} aria-hidden="true" />
+              {t("saved")}
+            </span>
+          </div>
+        </div>
+        <section className={styles.results} aria-label={t("results")}>
           <div className={styles.toolbar}>
             <h2>{t("results")}</h2>
-            <label>
-              {t("sort")}{" "}
-              <select
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value as TeamSort);
-                  setPage(0);
-                }}
-              >
-                {(["averageRP", "winRate", "totalGames", "averageRank"] as const).map((key) => (
-                  <option key={key} value={key}>
-                    {t(key)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <p className={styles.note}>{t("source")}</p>
-          {!rows.length ? (
-            <p>{t("noCombinations")}</p>
-          ) : (
-            <>
-              <div className={styles.comparison}>
-                <div
-                  className="composition-comparison-scroll"
-                  data-sort-by={sort}
-                  role="region"
-                  aria-label={t("results")}
-                  tabIndex={0}
+            {result && (
+              <label>
+                <ArrowDownWideNarrow size={14} aria-hidden="true" />
+                {t("sort")}
+                <select
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value as TeamSort);
+                  }}
                 >
-                  <div className="composition-comparison-heading">
-                    <span className="composition-comparison-heading__identity">A · B · C</span>
-                    {(["winRate", "averageRP", "totalGames", "averageRank"] as const).map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        aria-pressed={sort === key}
-                        data-active={sort === key || undefined}
-                        onClick={() => {
-                          setSort(key);
-                          setPage(0);
-                        }}
-                      >
-                        {t(key)}
-                      </button>
-                    ))}
-                  </div>
-                  {rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((row, i) => (
-                    <TrioBuilderResultCard
-                      key={row.key}
-                      row={row}
-                      rank={page * PAGE_SIZE + i + 1}
-                    />
+                  {(["averageRP", "winRate", "totalGames", "averageRank"] as const).map((key) => (
+                    <option key={key} value={key}>
+                      {t(key)}
+                    </option>
                   ))}
-                </div>
-              </div>
-              <div className={styles.pagination}>
-                <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-                  {t("previous")}
-                </button>
-                <span>
-                  {page + 1} / {pages}
-                </span>
-                <button
-                  type="button"
-                  disabled={page + 1 >= pages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  {t("next")}
-                </button>
-              </div>
+                </select>
+              </label>
+            )}
+          </div>
+          <div className={styles.status} data-state={status} role="status" aria-live="polite">
+            {status === "error"
+              ? t("error")
+              : status === "loading"
+                ? t("loading")
+                : !result
+                  ? t("start")
+                  : t("count", { count: rows.length, recorded })}
+          </div>
+          {result && (
+            <>
+              <p className={styles.note}>{t("source", { patch: TRIO_BUCKET_PATCH })}</p>
+              {!rows.length ? (
+                <p>{t("noCombinations")}</p>
+              ) : (
+                <>
+                  <div className={styles.comparison}>
+                    <div
+                      className={styles.comparisonScroll}
+                      data-sort-by={sort}
+                      role="region"
+                      aria-label={t("results")}
+                      tabIndex={0}
+                    >
+                      <div className={styles.comparisonHeading}>
+                        <span className={styles.comparisonIdentity}>A · B · C</span>
+                        {(["winRate", "averageRP", "totalGames", "averageRank"] as const).map((key) => (
+                          <button
+                            key={key}
+                            type="button"
+                            aria-pressed={sort === key}
+                            data-active={sort === key || undefined}
+                            onClick={() => {
+                              setSort(key);
+                            }}
+                          >
+                            {t(key)}
+                            {sort === key && <ChevronDown size={12} aria-hidden="true" />}
+                          </button>
+                        ))}
+                      </div>
+                      {rows.map((row, i) => (
+                        <TrioBuilderResultCard key={row.key} row={row} rank={i + 1} />
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </>
           )}
         </section>
-      )}
+      </div>
     </div>
   );
 }
