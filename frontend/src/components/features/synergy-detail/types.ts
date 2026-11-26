@@ -14,6 +14,8 @@ export interface TrioWeaponResult {
   winRate: number;
   averageRP: number;
   averageRank: number;
+  rankCounts?: number[] | null;
+  dayKills?: number[] | null;
   operationProfile?: OperationProfile | null;
 }
 

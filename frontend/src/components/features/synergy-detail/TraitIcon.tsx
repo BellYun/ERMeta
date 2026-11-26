@@ -97,7 +97,7 @@ export function TraitIcon({
             alt={displayName}
             width={iconSize}
             height={iconSize}
-            className="shrink-0 rounded-sm"
+            className="game-icon-art shrink-0 rounded-sm"
             onError={() => setImgError(true)}
           />
         ) : (

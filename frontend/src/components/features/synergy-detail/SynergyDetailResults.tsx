@@ -5,7 +5,6 @@ import { X, Users, Loader2, Info, Share2 } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
-import characterBestWeapons from "@/../const/characterBestWeapons.json";
 import { SectionErrorBoundary } from "@/components/features/SectionErrorBoundary";
 import { useL10n } from "@/components/L10nProvider";
 import detailPairSnapshot from "@/data/trio-detail-pairs-snapshot.json";
@@ -26,20 +25,20 @@ import { buildSynergyShareUrl } from "@/lib/synergyShare";
 import { MINIMUM_GAMES_OPTIONS, parseMinimumGamesParam } from "@/lib/synergyUrlState";
 import { comparePerformanceTierStats } from "@/lib/tierScoring";
 import { loadSnapshotCoreVariants, snapshotTrioKey } from "@/lib/trioCoreSnapshot";
-import { getTrioWeaponBucketUrl } from "@/lib/trioStaticBuckets";
-import { groupTrioCoreVariants, groupTrioWeaponResults } from "@/lib/trioWeaponGrouping";
 import {
-  filterTrioWeaponTuples,
-  parseTrioWeaponTupleBucket,
-  trioWeaponTupleToResult,
-  type CachedTrioWeaponTuple,
-} from "@/lib/trioWeaponTuple";
+  getTrioWeaponAnchors,
+  loadTrioWeaponBucket,
+  TRIO_BUCKET_PATCH,
+} from "@/lib/trioStaticBuckets";
+import { groupTrioCoreVariants, groupTrioWeaponResults } from "@/lib/trioWeaponGrouping";
+import { filterTrioWeaponTuples, trioWeaponTupleToResult } from "@/lib/trioWeaponTuple";
 import { cn } from "@/lib/utils";
 import { resolveWeaponName } from "@/lib/weaponMap";
 import { getFallbackMap, SORT_OPTIONS } from "../synergy/constants";
 import { SinglePartnerResults } from "../synergy/SinglePartnerResults";
 import {
   ComboWeaponCard,
+  ENABLE_COMPOSITION_ANALYSIS,
   getGroupCompositionAnalysisMembers,
   type GroupedCombo,
 } from "./ComboWeaponCard";
@@ -61,14 +60,10 @@ const MIN_MEANINGFUL_GAMES = 10;
 // 모바일에서 아직 측정하지 않은 행 때문에 긴 빈 공간과 스크롤 점프가 생기지 않는다.
 const VIRTUAL_CARD_ESTIMATE = 76;
 const VISIBLE_RESULTS_STEP = 30;
-const DETAIL_BUCKET_MEMORY_CACHE_LIMIT = 8;
 const RESULT_QUERY_DEBOUNCE_MS = 50;
 const RESULT_CARD_OVERSCAN = 3;
 
-const weaponsByCharacter: Record<string, { weaponCode: number }[]> = characterBestWeapons;
 const detailPairKeys = new Set(detailPairSnapshot.pairs);
-const detailBucketMemoryCache = new Map<string, CachedTrioWeaponTuple[]>();
-const detailBucketInFlight = new Map<string, Promise<CachedTrioWeaponTuple[]>>();
 
 const DETAIL_SORT_OPTIONS: {
   value: SortBy;
@@ -99,56 +94,26 @@ function getAllyQueryKey(allies: AllySelection[]) {
     .join("|");
 }
 
-function rememberDetailBucket(key: string, tuples: CachedTrioWeaponTuple[]) {
-  detailBucketMemoryCache.delete(key);
-  detailBucketMemoryCache.set(key, tuples);
-
-  while (detailBucketMemoryCache.size > DETAIL_BUCKET_MEMORY_CACHE_LIMIT) {
-    const oldestKey = detailBucketMemoryCache.keys().next().value;
-    if (oldestKey == null) break;
-    detailBucketMemoryCache.delete(oldestKey);
-  }
-}
-
-async function fetchDetailTupleBucket(
-  character: number,
-  weapon: number
-): Promise<CachedTrioWeaponTuple[]> {
-  const requestUrl = getTrioWeaponBucketUrl(character, weapon);
-  const cached = detailBucketMemoryCache.get(requestUrl);
-  if (cached) {
-    detailBucketMemoryCache.delete(requestUrl);
-    detailBucketMemoryCache.set(requestUrl, cached);
-    return cached;
-  }
-
-  const existingRequest = detailBucketInFlight.get(requestUrl);
-  if (existingRequest) return existingRequest;
-
-  // 선택 B가 바뀌어도 같은 A+무기 bucket 요청을 공유한다. 호출부의 cancelled guard가
-  // 이전 렌더의 state 반영만 막고, 이미 시작한 저카디널리티 요청은 끝까지 재사용한다.
-  const request = fetchWithRetry<unknown>(requestUrl)
-    .then((payload) => {
-      const tuples = parseTrioWeaponTupleBucket(payload).items;
-      rememberDetailBucket(requestUrl, tuples);
-      return tuples;
-    })
-    .finally(() => {
-      detailBucketInFlight.delete(requestUrl);
-    });
-
-  detailBucketInFlight.set(requestUrl, request);
-  return request;
-}
-
-async function fetchDetailRows(allies: AllySelection[], signal?: AbortSignal) {
-  // Keep the first selected weapon as the anchor so changing the other ally reuses its file.
-  const anchor = allies.find((ally) => ally.charCode > 0 && (ally.weaponCode ?? 0) > 0);
-  if (anchor?.weaponCode) {
-    const availableWeapons = weaponsByCharacter[anchor.charCode];
-    if (!availableWeapons?.some(({ weaponCode }) => weaponCode === anchor.weaponCode)) return [];
-    const bucket = await fetchDetailTupleBucket(anchor.charCode, anchor.weaponCode);
-    return filterTrioWeaponTuples(bucket, allies).slice(0, 5000).map(trioWeaponTupleToResult);
+async function fetchDetailRows(
+  allies: AllySelection[],
+  useTrioSnapshot: boolean,
+  signal: AbortSignal
+) {
+  if (useTrioSnapshot || allies.some(({ weaponCode }) => weaponCode !== null)) {
+    // Prefer the first selected weapon so changing the other ally reuses its file.
+    const [anchor] = allies
+      .map(({ charCode, weaponCode }) => ({
+        charCode,
+        weapons: getTrioWeaponAnchors(charCode, weaponCode),
+      }))
+      .sort((a, b) => a.weapons.length - b.weapons.length);
+    if (!anchor) return [];
+    const buckets = await Promise.all(
+      anchor.weapons.map((weapon) => loadTrioWeaponBucket(anchor.charCode, weapon))
+    );
+    return filterTrioWeaponTuples(buckets.flat(), allies)
+      .slice(0, 5000)
+      .map(trioWeaponTupleToResult);
   }
 
   const key = sortAllyPair(allies)
@@ -251,7 +216,17 @@ function buildResultVersion(selectionKey: string, groups: GroupedCombo[]): strin
   return `${selectionKey}:${groups.length}:${(hash >>> 0).toString(36)}`;
 }
 
-export function SynergyDetailResults() {
+export interface SynergyDetailPreviewState {
+  groups: GroupedCombo[];
+  loading: boolean;
+  error: string | null;
+}
+
+interface SynergyDetailResultsProps {
+  renderPreview?: (state: SynergyDetailPreviewState) => React.ReactNode;
+}
+
+export function SynergyDetailResults({ renderPreview }: SynergyDetailResultsProps = {}) {
   const allies = useSelectedAllies();
   const analyticsEnabled = useSynergyDetailSelection((state) => state.analyticsEnabled);
   const setAllies = useSynergyDetailSelection((state) => state.setAllies);
@@ -272,10 +247,10 @@ export function SynergyDetailResults() {
       />
     );
   }
-  return <TrioSynergyDetailResults />;
+  return <TrioSynergyDetailResults renderPreview={renderPreview} />;
 }
 
-function TrioSynergyDetailResults() {
+function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) {
   "use no memo";
   const { l10n } = useL10n();
   const t = useTranslations("synergyResults");
@@ -283,6 +258,7 @@ function TrioSynergyDetailResults() {
   const locale = useLocale();
   const searchParams = useSearchParams();
   const pathname = usePathname();
+  const useTrioSnapshot = pathname.includes("synergy-detail");
   const { focusCharWeapons } = useFocusCharWeapons();
   const selectedAllies = useSelectedAllies();
   const resultAllies = React.useDeferredValue(selectedAllies);
@@ -358,7 +334,7 @@ function TrioSynergyDetailResults() {
       metadata: { queryKey: requestKey },
     });
 
-    fetchDetailRows(queryAllies, controller.signal)
+    fetchDetailRows(queryAllies, useTrioSnapshot, controller.signal)
       .then((data) => {
         if (cancelled) return;
         React.startTransition(() => {
@@ -384,7 +360,7 @@ function TrioSynergyDetailResults() {
       cancelled = true;
       controller.abort();
     };
-  }, [queryAllies]);
+  }, [queryAllies, useTrioSnapshot]);
 
   const resultAlliesKey = React.useMemo(() => getAllyQueryKey(resultAllies), [resultAllies]);
   const queryAlliesKey = React.useMemo(() => getAllyQueryKey(queryAllies), [queryAllies]);
@@ -515,16 +491,19 @@ function TrioSynergyDetailResults() {
     [resultsState.queryKey, recommendations]
   );
   const immediateSelectionKey = React.useMemo(
-    () => getAllyQueryKey(selectedAllies),
+    () => (ENABLE_COMPOSITION_ANALYSIS ? getAllyQueryKey(selectedAllies) : ""),
     [selectedAllies]
   );
   const isSelectionDeferred = immediateSelectionKey !== resultAlliesKey;
-  const speculationContextKey = `${immediateSelectionKey}::${resultVersion}`;
+  const speculationContextKey = ENABLE_COMPOSITION_ANALYSIS
+    ? `${immediateSelectionKey}::${resultVersion}`
+    : "";
   const mountedRef = React.useRef(false);
   const liveSelectionKeyRef = React.useRef(immediateSelectionKey);
   const liveSpeculationContextRef = React.useRef(speculationContextKey);
 
   React.useLayoutEffect(() => {
+    if (!ENABLE_COMPOSITION_ANALYSIS) return;
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -532,6 +511,7 @@ function TrioSynergyDetailResults() {
   }, []);
 
   React.useLayoutEffect(() => {
+    if (!ENABLE_COMPOSITION_ANALYSIS) return;
     liveSelectionKeyRef.current = immediateSelectionKey;
     liveSpeculationContextRef.current = speculationContextKey;
   }, [immediateSelectionKey, speculationContextKey]);
@@ -561,7 +541,7 @@ function TrioSynergyDetailResults() {
   >({});
 
   React.useEffect(() => {
-    if (visibleRecommendations.length === 0) return;
+    if (!ENABLE_COMPOSITION_ANALYSIS || visibleRecommendations.length === 0) return;
 
     const combos = visibleRecommendations
       .map(getGroupAffinityMembers)
@@ -584,7 +564,7 @@ function TrioSynergyDetailResults() {
     return () => controller.abort();
   }, [locale, visibleRecommendations]);
 
-  const topRecommendation = recommendations[0] ?? null;
+  const topRecommendation = ENABLE_COMPOSITION_ANALYSIS ? (recommendations[0] ?? null) : null;
   const topRecommendationMembers = React.useMemo(
     () => (topRecommendation ? getGroupCompositionAnalysisMembers(topRecommendation) : null),
     [topRecommendation]
@@ -603,6 +583,7 @@ function TrioSynergyDetailResults() {
   React.useEffect(() => {
     // A+B+C 형태로 후보가 하나로 결정되는 pair recommendation만 MVP 대상으로 삼는다.
     if (
+      !ENABLE_COMPOSITION_ANALYSIS ||
       !analyticsEnabled ||
       showLoading ||
       isSelectionDeferred ||
@@ -752,8 +733,8 @@ function TrioSynergyDetailResults() {
       ...funnelContext,
       resultCount: recommendations.length,
       sortBy: sortBy as SynergySortBy,
-      tier: "",
-      patch: "",
+      tier: useTrioSnapshot ? "DIAMOND+" : "",
+      patch: useTrioSnapshot ? TRIO_BUCKET_PATCH : "",
     });
     analytics.synergyExplorationAdvanced({
       ally1Code: a1,
@@ -772,6 +753,7 @@ function TrioSynergyDetailResults() {
     resultCharCodes,
     resultSelectionSource,
     sortBy,
+    useTrioSnapshot,
   ]);
 
   const emitFunnelExit = React.useCallback(() => {
@@ -850,6 +832,7 @@ function TrioSynergyDetailResults() {
   );
 
   const rowVirtualizer = useVirtualizer({
+    enabled: !renderPreview,
     count: visibleRecommendations.length,
     getScrollElement: () => resultsScrollRef.current,
     getItemKey: (index) => {
@@ -877,11 +860,16 @@ function TrioSynergyDetailResults() {
   }, [visibleRecommendations.length, visibleResetKey]);
 
   React.useLayoutEffect(() => {
+    if (renderPreview) return;
     rowVirtualizer.scrollToOffset(0);
-  }, [rowVirtualizer, visibleResetKey]);
+  }, [renderPreview, rowVirtualizer, visibleResetKey]);
 
   // measureElement의 ref 콜백과 ResizeObserver가 실제 카드 높이를 갱신한다.
   // 여기서 measure()를 호출하면 펼친 카드의 캐시도 추정치로 초기화되어 다음 카드와 겹칠 수 있다.
+
+  if (renderPreview) {
+    return renderPreview({ groups: recommendations.slice(0, 3), loading: showLoading, error });
+  }
 
   return (
     <>
@@ -1033,6 +1021,11 @@ function TrioSynergyDetailResults() {
             ))}
           </div>
         </div>
+        {resultAllies.length > 0 ? (
+          <p className="text-xs text-[var(--color-muted-foreground)]">
+            {t("trioDetailDataNotice")}
+          </p>
+        ) : null}
       </div>
 
       {/* 결과 목록 */}
@@ -1069,7 +1062,7 @@ function TrioSynergyDetailResults() {
         ) : showLoading ? (
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2 py-2">
-              <Loader2 className="h-4 w-4 text-[var(--color-primary-hover)]" />
+              <Loader2 className="h-4 w-4 text-[var(--color-accent-foreground)]" />
               <p className="text-sm font-medium text-[var(--color-foreground)]/82">
                 {t("loading")}
               </p>
@@ -1105,7 +1098,7 @@ function TrioSynergyDetailResults() {
             {resultAllies.length === 1 && (
               <p className="flex items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[12px] font-medium text-[var(--color-muted-foreground)]">
                 <Info
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary-hover)]"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent-foreground)]"
                   strokeWidth={2.4}
                 />
                 {t("infoSingle")}
@@ -1114,7 +1107,7 @@ function TrioSynergyDetailResults() {
             {resultAllies.length === 2 && (
               <p className="flex items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[12px] font-medium text-[var(--color-muted-foreground)]">
                 <Info
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary-hover)]"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent-foreground)]"
                   strokeWidth={2.4}
                 />
                 {t("infoPair")}
@@ -1194,9 +1187,11 @@ function TrioSynergyDetailResults() {
                         loadTraitVariants={loadCoreVariants}
                         onRecommendationClick={onRecommendationClick}
                         affinityEvidence={
-                          affinityEvidenceByKey[
-                            buildCompositionAffinityKey(getGroupAffinityMembers(group))
-                          ]
+                          ENABLE_COMPOSITION_ANALYSIS
+                            ? affinityEvidenceByKey[
+                                buildCompositionAffinityKey(getGroupAffinityMembers(group))
+                              ]
+                            : undefined
                         }
                       />
                     </div>

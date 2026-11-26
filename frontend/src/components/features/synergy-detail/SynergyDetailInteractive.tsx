@@ -25,7 +25,7 @@ export function SynergyDetailInteractive() {
 
   return (
     <SynergyDetailSelectionProvider>
-      <div className="flex flex-col gap-5 sm:gap-6">
+      <div className="composition-studio__workspace flex flex-col gap-3">
         {isShareLanding && (
           <div
             role="status"
@@ -35,26 +35,15 @@ export function SynergyDetailInteractive() {
           </div>
         )}
 
-        <section id="focus-weapon-pool" className="dashboard-panel scroll-mt-24 p-3.5 sm:p-4">
-          <div className="home-section-header mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 pb-3 sm:mb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] font-mono text-xs font-bold text-[var(--color-accent-foreground)]">
-                1
-              </span>
-              <h2 className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.18rem]">
-                {t("poolTitle")}
-              </h2>
-            </div>
-            <span className="text-xs text-[var(--color-muted-foreground)]">{t("poolHint")}</span>
-          </div>
+        <section id="focus-weapon-pool" className="scroll-mt-24">
           <SectionErrorBoundary sectionName={t("poolSection")}>
             <FocusWeaponPool />
           </SectionErrorBoundary>
         </section>
 
-        <div className="grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
-          <section className="dashboard-panel min-w-0 p-3.5 sm:p-4">
-            <div className="home-section-header mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 pb-3 sm:mb-4">
+        <div className="grid items-start gap-3 xl:grid-cols-[300px_minmax(0,1fr)]">
+          <section className="dashboard-panel composition-studio__panel min-w-0 p-3 sm:p-4">
+            <div className="home-section-header composition-studio__panel-heading flex flex-wrap items-center gap-x-3 gap-y-2">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] font-mono text-xs font-bold text-[var(--color-accent-foreground)]">
                   2
@@ -72,8 +61,8 @@ export function SynergyDetailInteractive() {
             </SectionErrorBoundary>
           </section>
 
-          <section className="dashboard-panel min-w-0 p-3.5 sm:p-4">
-            <div className="home-section-header mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 pb-3 sm:mb-4">
+          <section className="dashboard-panel composition-studio__panel min-w-0 p-3 sm:p-4">
+            <div className="home-section-header composition-studio__panel-heading flex flex-wrap items-center gap-x-3 gap-y-2">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] font-mono text-xs font-bold text-[var(--color-accent-foreground)]">
                   3
