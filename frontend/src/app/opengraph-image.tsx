@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { renderBrandIconMarkup } from "@/lib/brandMark";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -41,24 +42,7 @@ export default function OGImage() {
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "24px", flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div
-              style={{
-                background: "#172033",
-                border: "1px solid #7da2f8",
-                borderRadius: "10px",
-                width: "56px",
-                height: "56px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "13px",
-                fontWeight: 800,
-                color: "#f1f5ff",
-                letterSpacing: "-0.8px",
-              }}
-            >
-              ER&amp;GG
-            </div>
+            {renderBrandIconMarkup({ size: 56, borderRadius: 12 })}
             <span
               style={{ fontSize: "40px", fontWeight: 700, color: "#0f172a", letterSpacing: "0" }}
             >

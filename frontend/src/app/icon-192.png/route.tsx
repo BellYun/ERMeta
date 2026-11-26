@@ -1,31 +1,9 @@
 import { ImageResponse } from "next/og";
+import { renderBrandIconMarkup } from "@/lib/brandMark";
 
 export async function GET() {
-  return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#172033",
-        border: "2px solid #7da2f8",
-        borderRadius: "32px",
-      }}
-    >
-      <div
-        style={{
-          fontSize: "43px",
-          fontWeight: 800,
-          color: "#f1f5ff",
-          letterSpacing: "-3px",
-          lineHeight: 1,
-        }}
-      >
-        ER&amp;GG
-      </div>
-    </div>,
-    { width: 192, height: 192 }
-  );
+  return new ImageResponse(renderBrandIconMarkup({ size: 192, borderRadius: 40 }), {
+    width: 192,
+    height: 192,
+  });
 }

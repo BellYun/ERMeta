@@ -3,6 +3,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 import sharp from "sharp";
+import { renderBrandIconMarkup } from "@/lib/brandMark";
 import { getCharacterName } from "@/lib/characterMap";
 import { readOgSeasonSnapshot } from "@/lib/server/seasonSnapshot";
 
@@ -135,23 +136,7 @@ function renderDefaultOG() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <div
-            style={{
-              background: "#ffffff",
-              border: "1px solid #d5dbe5",
-              borderRadius: "10px",
-              width: "56px",
-              height: "56px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "32px",
-              fontWeight: 700,
-              color: "#172033",
-            }}
-          >
-            E
-          </div>
+          {renderBrandIconMarkup({ size: 56, borderRadius: 12 })}
           <span style={{ fontSize: "40px", fontWeight: 700, color: "#0f172a", letterSpacing: "0" }}>
             ER&GG
           </span>
@@ -215,23 +200,7 @@ function renderTrioOG(trios: AggTrio[], allies: number[], icons: Map<number, str
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            <div
-              style={{
-                background: "#ffffff",
-                border: "1px solid #d5dbe5",
-                borderRadius: "10px",
-                width: "44px",
-                height: "44px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "26px",
-                fontWeight: 700,
-                color: "#172033",
-              }}
-            >
-              E
-            </div>
+            {renderBrandIconMarkup({ size: 44, borderRadius: 10 })}
             <span
               style={{ fontSize: "32px", fontWeight: 700, color: "#0f172a", letterSpacing: "0" }}
             >
