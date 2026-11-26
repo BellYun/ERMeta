@@ -21,7 +21,7 @@ async function mockAnalysisInputs(page: Page) {
 }
 
 test.describe("Flow: Top-1 speculative composition analysis", () => {
-  test("Top-1은 cache hit, 다른 후보는 on-demand 경로로 분석을 준비한다", async ({ page }) => {
+  test("분석이 비활성화된 동안 후보 카드를 펼쳐도 분석 측정을 남기지 않는다", async ({ page }) => {
     await mockAnalysisInputs(page);
     await page.goto("/synergy-detail?ally1=1&w1=16&ally2=76&w2=3");
 
@@ -29,33 +29,19 @@ test.describe("Flow: Top-1 speculative composition analysis", () => {
       .locator('div[role="button"][tabindex="0"]')
       .filter({ has: page.locator('a[href^="/character/"]') });
     await expect(cards).toHaveCount(2, { timeout: 20_000 });
-    await expect
-      .poll(() =>
-        page.evaluate(
-          (markName) => performance.getEntriesByName(markName, "mark").length,
-          SPECULATION_COMPLETED_MARK
-        )
-      )
-      .toBeGreaterThan(0);
+    for (const card of await cards.all()) {
+      await card.locator("[data-combo-toggle-hit-area]").click();
+      await expect(card).toHaveAttribute("aria-expanded", "true");
+    }
 
-    await cards.nth(0).locator("[data-combo-toggle-hit-area]").click();
-    await expect
-      .poll(() =>
-        page.evaluate(
-          (measureName) => performance.getEntriesByName(measureName, "measure").length,
-          `${CLICK_TO_READY_MEASURE}-speculative_cache_hit`
-        )
-      )
-      .toBe(1);
-
-    await cards.nth(1).locator("[data-combo-toggle-hit-area]").click();
-    await expect
-      .poll(() =>
-        page.evaluate(
-          (measureName) => performance.getEntriesByName(measureName, "measure").length,
-          `${CLICK_TO_READY_MEASURE}-on_demand`
-        )
-      )
-      .toBe(1);
+    const analysisEntries = await page.evaluate(
+      ([speculationMark, analysisPrefix]) =>
+        performance
+          .getEntries()
+          .filter(({ name }) => name === speculationMark || name.startsWith(analysisPrefix))
+          .map(({ name }) => name),
+      [SPECULATION_COMPLETED_MARK, CLICK_TO_READY_MEASURE]
+    );
+    expect(analysisEntries).toEqual([]);
   });
 });

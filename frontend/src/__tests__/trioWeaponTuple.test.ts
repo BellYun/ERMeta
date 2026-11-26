@@ -19,6 +19,24 @@ describe("trioWeaponTuple", () => {
     );
   });
 
+  it("12칸 tuple의 등수 분포와 일차별 평균 팀 킬을 보존한다", () => {
+    const rankCounts = [30, 12, 18, 10, 10, 20, 10, 10];
+    const dayKills = [4.25, 3.25, 1.25, 0.75];
+    const tuple = [...FIRST_TUPLE, rankCounts, dayKills];
+    expect(parseTrioWeaponTuple(tuple)).toEqual(tuple);
+    expect(trioWeaponTupleToResult(parseTrioWeaponTuple(tuple))).toMatchObject({
+      rankCounts,
+      dayKills,
+    });
+
+    expect(() => parseTrioWeaponTuple([...FIRST_TUPLE, rankCounts])).toThrow(
+      "invalid_trio_weapon_member_bucket_tuple"
+    );
+    expect(() => parseTrioWeaponTuple([...FIRST_TUPLE, rankCounts, [0, 1, NaN, 3]])).toThrow(
+      "invalid_trio_weapon_member_bucket_distribution"
+    );
+  });
+
   it("버전과 itemCount가 일치하는 bucket만 허용한다", () => {
     expect(
       parseTrioWeaponTupleBucket({
@@ -64,6 +82,8 @@ describe("trioWeaponTuple", () => {
       winRate: 25,
       averageRP: 9,
       averageRank: 3.5,
+      rankCounts: null,
+      dayKills: null,
     });
   });
 });

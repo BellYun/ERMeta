@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import trioSnapshot from "@/data/trio-builder-snapshot.json";
 import {
@@ -80,5 +81,37 @@ describe("trio builder", () => {
   it("fails the whole lookup instead of marking failed requests as missing statistics", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
     await expect(loadTeamMetrics([[a], [b], [c]], new AbortController().signal)).rejects.toThrow();
+  });
+  it("loads the same merged team totals from each of its generated weapon buckets", async () => {
+    const members = [
+      { charCode: 8, weaponCode: 22 },
+      { charCode: 52, weaponCode: 24 },
+      { charCode: 87, weaponCode: 24 },
+    ];
+    const fetcher = vi.fn(async (path: string) => {
+      const json = await readFile(new URL(`../../public${path}`, import.meta.url), "utf8");
+      return { ok: true, json: async () => JSON.parse(json) };
+    });
+    vi.stubGlobal("fetch", fetcher);
+    for (let index = 0; index < members.length; index++) {
+      const [first, second, third] = members.slice(index).concat(members.slice(0, index));
+      const metrics = await loadTeamMetrics(
+        [[first], [second], [third]],
+        new AbortController().signal
+      );
+      const team = metrics.get(teamKey(members));
+      expect(team).toEqual({
+        totalGames: 106,
+        winRate: (18 / 106) * 100,
+        averageRP: -2761.8 / 106 / 3,
+        averageRank: 455 / 106,
+      });
+    }
+    expect(fetcher.mock.calls.map(([path]) => path)).toEqual(
+      members.map(
+        ({ charCode, weaponCode }) =>
+          `/data/trio-builder/${trioSnapshot.version}/${charCode}-${weaponCode}.json`
+      )
+    );
   });
 });
