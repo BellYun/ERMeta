@@ -1,5 +1,6 @@
 import type { TrioWeaponResult } from "@/components/features/synergy-detail/types";
-import { fetchSeasonSnapshot, seasonSnapshot } from "@/lib/seasonSnapshot";
+import trioCoresSnapshot from "@/data/trio-cores-snapshot.json";
+import { fetchStaticJson } from "@/lib/staticJson";
 
 type Member = [character: number, weapon: number];
 type CoreRow = [number | null, number | null, number | null, number, number, number, number];
@@ -26,11 +27,11 @@ export function snapshotTrioKey(result: TrioWeaponResult): string {
 }
 
 function loadShard(members: Member[]) {
-  const count = seasonSnapshot.coreShardCount;
+  const { version, shardCount } = trioCoresSnapshot;
   let shard = 0;
   for (const [character, weapon] of members) {
-    shard = (shard * 31 + character) % count;
-    shard = (shard * 31 + weapon) % count;
+    shard = (shard * 31 + character) % shardCount;
+    shard = (shard * 31 + weapon) % shardCount;
   }
   const existing = requests.get(shard);
   if (existing) {
@@ -39,7 +40,7 @@ function loadShard(members: Member[]) {
     return existing;
   }
 
-  const request = fetchSeasonSnapshot<CoreShard>("cores/" + shard + ".json.gz")
+  const request = fetchStaticJson<CoreShard>(`/data/trio-cores/${version}/${shard}.json.gz`)
     .then((data) => {
       if (!data) throw new Error("trio_core_snapshot_missing");
       return data;
