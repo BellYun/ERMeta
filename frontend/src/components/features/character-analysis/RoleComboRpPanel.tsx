@@ -9,6 +9,7 @@ import type { RouteLocale } from "@/i18n/routing";
 import { getComboRoles, type CharacterRole } from "@/lib/characterMap";
 import { cn } from "@/lib/utils";
 import { resolveWeaponName } from "@/lib/weaponMap";
+import styles from "./CharacterAnalysis.module.css";
 
 const ROLE_TO_LAB_SLUG: Record<CharacterRole, string> = {
   탱커: "tanks",
@@ -266,57 +267,59 @@ export function RoleComboRpPanel({ characterCode, selectedWeapon }: RoleComboRpP
     };
   }, [characterCode, selectedWeapon]);
 
-  return (
-    <section className="dashboard-panel flex min-w-0 flex-col overflow-hidden p-0">
-      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <div className="flex w-full items-center gap-2 border-b border-[var(--color-border)] px-3 py-2.5">
-          <BarChart3 className="h-4 w-4 shrink-0 text-[var(--color-muted-foreground)]" />
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-bold text-[var(--color-foreground)]">
-              {copy.title}
-            </h2>
-            {data ? (
-              <p className="truncate text-[10px] text-[var(--color-muted-foreground)]">
-                {localizeRoleText(data.role, locale)} ·{" "}
-                {resolveWeaponName(data.character.weapon, l10n)} · {copy.sample}{" "}
-                {formatGames(data.character.totalGames)}
-                {copy.games}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </div>
+  if (!loading && (!data || (!data.character.strong.length && !data.character.weak.length)))
+    return null;
 
+  return (
+    <section
+      className={styles.roleComboCard}
+      aria-busy={loading}
+      data-analysis-section="role-combos"
+    >
+      <header className={styles.studioHeading}>
+        <h2>
+          <BarChart3 size={16} aria-hidden="true" />
+          {copy.title}
+        </h2>
+        {data && (
+          <p>
+            {localizeRoleText(data.role, locale)} · {resolveWeaponName(data.character.weapon, l10n)}{" "}
+            · {copy.sample} {formatGames(data.character.totalGames)} {copy.games}
+          </p>
+        )}
+      </header>
       {loading ? (
-        <div className="grid gap-2 px-3 pb-3">
-          <div className="h-9 rounded-md bg-[var(--color-surface-2)]" />
-          <div className="h-40 rounded-md bg-[var(--color-surface-2)]" />
-        </div>
-      ) : !data ? (
-        <div className="mx-3 mb-3 flex min-h-[150px] items-center justify-center rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-center text-xs text-[var(--color-muted-foreground)]">
-          {copy.sampleChecking}
+        <div className={styles.comboSkeleton} role="status" aria-label={copy.sampleChecking}>
+          <div />
+          <div />
         </div>
       ) : (
-        <>
-          <ComboDivergingList
-            strong={data.character.strong}
-            weak={data.character.weak}
-            expanded={expanded}
-            copy={copy}
-            locale={locale}
-          />
-
-          {data.character.strong.length > 5 || data.character.weak.length > 5 ? (
-            <button
-              type="button"
-              onClick={() => setExpanded((value) => !value)}
-              className="flex min-h-[40px] items-center justify-center gap-1.5 border-t border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)]"
-            >
-              {expanded ? copy.collapse : copy.more}
-              <ChevronDown className={cn("h-3.5 w-3.5", expanded && "rotate-180")} />
-            </button>
-          ) : null}
-        </>
+        data && (
+          <>
+            <ComboDivergingList
+              strong={data.character.strong}
+              weak={data.character.weak}
+              expanded={expanded}
+              copy={copy}
+              locale={locale}
+            />
+            {(data.character.strong.length > 5 || data.character.weak.length > 5) && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((value) => !value)}
+                className={styles.studioMore}
+              >
+                {expanded ? copy.collapse : copy.more}
+                <ChevronDown
+                  size={14}
+                  className={cn(expanded && "rotate-180")}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
+          </>
+        )
       )}
     </section>
   );
@@ -337,13 +340,10 @@ function ComboDivergingList({
 }) {
   const visibleStrong = expanded ? strong : strong.slice(0, 5);
   const visibleWeak = expanded ? weak : weak.slice(0, 5);
-  const maxDelta = Math.max(
-    ...[...visibleStrong, ...visibleWeak].map((entry) => Math.abs(entry.delta)),
-    1
-  );
+  const maxDelta = Math.max(...[...strong, ...weak].map((entry) => Math.abs(entry.delta)), 1);
 
   return (
-    <div className="grid grid-cols-1 divide-y divide-[var(--color-border)] sm:grid-cols-[1fr_1px_1fr] sm:divide-y-0">
+    <div className={styles.comboColumns} data-single={!strong.length || !weak.length || undefined}>
       <ComboHalf
         label={copy.strongLabel}
         entries={visibleStrong}
@@ -352,7 +352,6 @@ function ComboDivergingList({
         copy={copy}
         locale={locale}
       />
-      <div aria-hidden="true" className="hidden self-stretch bg-[var(--color-border)] sm:block" />
       <ComboHalf
         label={copy.weakLabel}
         entries={visibleWeak}
@@ -380,35 +379,21 @@ function ComboHalf({
   copy: RoleComboCopy;
   locale: RouteLocale;
 }) {
+  if (!entries.length) return null;
   return (
-    <div className="px-3 pb-2.5 pt-2">
-      <p
-        className={cn(
-          "mb-1.5 text-[11px] font-semibold",
-          variant === "strong" ? "text-[var(--color-tier-s)]" : "text-[var(--color-danger)]"
-        )}
-      >
-        {label}
-      </p>
-
-      {entries.length === 0 ? (
-        <p className="py-2 text-xs italic text-[var(--color-muted-foreground)]">
-          {copy.insufficientSample}
-        </p>
-      ) : (
-        <ul className="m-0 list-none p-0">
-          {entries.map((entry) => (
-            <ComboBarRow
-              key={entry.multiset}
-              entry={entry}
-              pct={maxDelta > 0 ? Math.round((Math.abs(entry.delta) / maxDelta) * 100) : 0}
-              variant={variant}
-              copy={copy}
-              locale={locale}
-            />
-          ))}
-        </ul>
-      )}
+    <div className={styles.comboHalf} data-variant={variant}>
+      <h3>{label}</h3>
+      <ul>
+        {entries.map((entry) => (
+          <ComboBarRow
+            key={entry.multiset}
+            entry={entry}
+            pct={Math.round((Math.abs(entry.delta) / maxDelta) * 100)}
+            copy={copy}
+            locale={locale}
+          />
+        ))}
+      </ul>
     </div>
   );
 }
@@ -416,55 +401,28 @@ function ComboHalf({
 function ComboBarRow({
   entry,
   pct,
-  variant,
   copy,
   locale,
 }: {
   entry: ComboEntry;
   pct: number;
-  variant: "strong" | "weak";
   copy: RoleComboCopy;
   locale: RouteLocale;
 }) {
-  const isStrong = variant === "strong";
-
   return (
-    <li className="border-b border-[var(--color-border)]/40 last:border-b-0">
-      <div className="w-full py-1 text-left">
-        <span className="mb-1.5 flex items-start justify-between gap-2">
-          <span className="break-keep text-[11px] leading-snug text-[var(--color-muted-foreground)]">
-            {localizeRoleText(entry.multiset, locale)}
-          </span>
+    <li className={styles.comboRow}>
+      <div className={styles.comboRowHeading}>
+        <span>{localizeRoleText(entry.multiset, locale)}</span>
+        <strong className={styles.rpBadge} data-tone={entry.delta >= 0 ? "positive" : "negative"}>
+          {formatDelta(entry.delta)} <small>RP</small>
+        </strong>
+      </div>
+      <div className={styles.comboRowFoot}>
+        <span className={styles.comboGauge} aria-hidden="true">
+          <span style={{ width: `${pct}%` }} />
         </span>
-
-        <span className={cn("flex items-center gap-1.5", !isStrong && "flex-row-reverse")}>
-          <span
-            aria-hidden="true"
-            className="flex h-2 min-w-0 flex-1 overflow-hidden rounded bg-[var(--color-surface-2)]"
-            style={{ justifyContent: isStrong ? "flex-start" : "flex-end" }}
-          >
-            <span
-              className="h-full rounded opacity-70"
-              style={{
-                width: `${pct}%`,
-                backgroundColor: isStrong ? "var(--color-tier-s)" : "var(--color-danger)",
-              }}
-            />
-          </span>
-          <span className="w-[58px] shrink-0 text-right text-[10px] tabular-nums text-[var(--color-muted-foreground)]">
-            {formatGames(entry.games)}
-            {copy.games}
-          </span>
-          <span
-            className={cn(
-              "w-[38px] shrink-0 text-xs font-semibold tabular-nums",
-              isStrong
-                ? "text-left text-[var(--color-tier-s)]"
-                : "text-right text-[var(--color-danger)]"
-            )}
-          >
-            {formatDelta(entry.delta)}
-          </span>
+        <span>
+          {formatGames(entry.games)} {copy.games}
         </span>
       </div>
     </li>

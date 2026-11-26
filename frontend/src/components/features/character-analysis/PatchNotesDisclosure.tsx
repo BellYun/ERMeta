@@ -1,7 +1,10 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useLocale } from "next-intl";
 import * as React from "react";
+import { cn } from "@/lib/utils";
+import styles from "./CharacterAnalysis.module.css";
 
 const LABELS: Record<string, [string, string]> = {
   ko: ["더보기", "접기"],
@@ -29,7 +32,7 @@ export function PatchNotesDisclosure({
   const rootRef = React.useRef<HTMLDivElement>(null);
   const actionsRef = React.useRef<HTMLDivElement>(null);
   const id = React.useId();
-  const [page, setPage] = React.useState(1);
+  const [expanded, setExpanded] = React.useState(false);
   const [layout, setLayout] = React.useState<VisibleLayout>({ clipHeight: null, hasMore: false });
 
   React.useLayoutEffect(() => {
@@ -41,9 +44,13 @@ export function PatchNotesDisclosure({
       const available = Math.floor(comparison.getBoundingClientRect().height);
       if (available <= 0) return;
       const cards = Array.from(content.querySelectorAll<HTMLElement>("[data-patch-history-card]"));
-      // 한 번에 비교 패널 높이만큼 확장하고, 패치 카드 경계에서만 끊는다.
-      const budget = available * page;
-      if (cards.length === 0 || content.getBoundingClientRect().height <= budget + 1) {
+      const contentBounds = content.getBoundingClientRect();
+      const hasOverflow = cards.length > 0 && contentBounds.height > available;
+      if (!hasOverflow) {
+        for (const card of cards) {
+          card.inert = false;
+          card.removeAttribute("aria-hidden");
+        }
         setLayout((current) =>
           current.clipHeight === null && !current.hasMore
             ? current
@@ -54,18 +61,24 @@ export function PatchNotesDisclosure({
 
       const gap = parseFloat(getComputedStyle(root).rowGap) || 0;
       const actionsHeight = actionsRef.current?.getBoundingClientRect().height || 44;
-      const contentLimit = budget - actionsHeight - gap;
-      const contentTop = content.getBoundingClientRect().top;
-      const intro = content.querySelector<HTMLElement>("[data-patch-history-intro]");
-      let clipHeight = intro ? intro.getBoundingClientRect().bottom - contentTop : 0;
+      const contentLimit = Math.max(0, available - actionsHeight - gap);
+      const contentTop = contentBounds.top;
+      let clipHeight = contentLimit;
       let visibleCount = 0;
 
       for (const card of cards) {
         const cardBottom = card.getBoundingClientRect().bottom - contentTop;
-        if (cardBottom > contentLimit + 1) break;
+        if (cardBottom > contentLimit) break;
         clipHeight = cardBottom;
         visibleCount += 1;
       }
+
+      cards.forEach((card, index) => {
+        const hidden = !expanded && index >= Math.max(1, visibleCount);
+        card.inert = hidden;
+        if (hidden) card.setAttribute("aria-hidden", "true");
+        else card.removeAttribute("aria-hidden");
+      });
 
       const next: VisibleLayout =
         visibleCount === cards.length
@@ -81,49 +94,43 @@ export function PatchNotesDisclosure({
     observer.observe(comparison);
     observer.observe(content);
     if (actionsRef.current) observer.observe(actionsRef.current);
+    // Suspense 콘텐츠가 같은 높이로 교체되어도 카드 경계를 다시 측정한다.
+    const mutations = new MutationObserver(measure);
+    mutations.observe(content, { childList: true, subtree: true, characterData: true });
     measure();
-    return () => observer.disconnect();
-  }, [comparisonRef, page, layout.hasMore]);
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
+  }, [comparisonRef, expanded, layout.hasMore]);
 
   return (
     <div ref={rootRef} className="patch-notes-disclosure">
       <div
         id={id}
         className="patch-notes-disclosure__viewport"
-        data-clipped={layout.clipHeight != null || undefined}
-        style={layout.clipHeight != null ? { height: layout.clipHeight } : undefined}
+        data-clipped={(!expanded && layout.clipHeight != null) || undefined}
+        style={!expanded && layout.clipHeight != null ? { height: layout.clipHeight } : undefined}
       >
         <div ref={contentRef}>{children}</div>
       </div>
-      {layout.hasMore || page > 1 ? (
+      {layout.hasMore ? (
         <div ref={actionsRef} className="patch-notes-disclosure__actions">
-          {layout.hasMore && (
-            <button
-              type="button"
-              className="patch-notes-disclosure__toggle"
-              aria-controls={id}
-              onClick={() => setPage((current) => current + 1)}
-            >
-              {more}
-              <span aria-hidden="true">+</span>
-            </button>
-          )}
-          {page > 1 && (
-            <button
-              type="button"
-              className="patch-notes-disclosure__toggle"
-              aria-controls={id}
-              onClick={() => {
-                if ((rootRef.current?.getBoundingClientRect().top ?? 0) < 0) {
-                  rootRef.current?.scrollIntoView({ block: "start" });
-                }
-                setPage(1);
-              }}
-            >
-              {less}
-              <span aria-hidden="true">−</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className={cn(styles.studioMore, styles.patchHistoryMore)}
+            aria-controls={id}
+            aria-expanded={expanded}
+            onClick={() => {
+              if (expanded && (rootRef.current?.getBoundingClientRect().top ?? 0) < 0) {
+                rootRef.current?.scrollIntoView({ block: "start" });
+              }
+              setExpanded((current) => !current);
+            }}
+          >
+            {expanded ? less : more}
+            <ChevronDown size={14} aria-hidden="true" className={expanded ? "rotate-180" : ""} />
+          </button>
         </div>
       ) : null}
     </div>
