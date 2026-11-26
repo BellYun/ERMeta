@@ -1,23 +1,6 @@
 "use client";
 
-import {
-  BarChart3,
-  ChevronDown,
-  Gauge,
-  Layers,
-  Menu,
-  MessageSquarePlus,
-  Moon,
-  Network,
-  NotebookText,
-  Search,
-  Server,
-  Sparkles,
-  Sun,
-  Trophy,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronDown, Menu, MessageSquarePlus, Moon, Search, Sun, X } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -27,104 +10,166 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { resolveAnnouncementCollapsed } from "@/components/layout/announcementScroll";
 import { LocaleRecommendationBanner } from "@/components/layout/LocaleRecommendationBanner";
 import { Navigation } from "@/components/layout/Navigation";
+import { getNavigationConfig } from "@/components/layout/navigationConfig";
 import { IntentPrefetchLink } from "@/components/navigation/IntentPrefetchLink";
 import { Button } from "@/components/ui/button";
-import { stripRouteLocaleFromPathname, withCurrentRouteLocale } from "@/lib/localizedPath";
-import { cn } from "@/lib/utils";
+
+function LabNavigation({ links }: { links: ReturnType<typeof getNavigationConfig>["lab"] }) {
+  const t = useTranslations("navigation");
+  const [open, setOpen] = React.useState(false);
+  const menuId = React.useId();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const hoverCloseTimerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const cancelHoverClose = React.useCallback(() => {
+    clearTimeout(hoverCloseTimerRef.current);
+    hoverCloseTimerRef.current = undefined;
+  }, []);
+
+  const close = React.useCallback(() => {
+    cancelHoverClose();
+    setOpen(false);
+  }, [cancelHoverClose]);
+
+  const closeAndRestoreFocus = React.useCallback(() => {
+    close();
+    triggerRef.current?.focus();
+  }, [close]);
+
+  React.useEffect(() => cancelHoverClose, [cancelHoverClose]);
+
+  React.useEffect(() => {
+    if (!open) return;
+
+    const handleOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+        close();
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeAndRestoreFocus();
+    };
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [close, closeAndRestoreFocus, open]);
+
+  return (
+    <div
+      ref={rootRef}
+      className="relative"
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "mouse") return;
+        cancelHoverClose();
+        setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "mouse") return;
+        cancelHoverClose();
+        hoverCloseTimerRef.current = setTimeout(() => {
+          hoverCloseTimerRef.current = undefined;
+          const focusedElement = document.activeElement;
+          if (!rootRef.current?.contains(focusedElement) || focusedElement === triggerRef.current) {
+            setOpen(false);
+          }
+        }, 140);
+      }}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          close();
+        }
+      }}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={menuId}
+        data-active={links.some((link) => link.isActive)}
+        className="site-navigation__link cursor-pointer gap-1"
+        onClick={() => {
+          cancelHoverClose();
+          setOpen((previous) => !previous);
+        }}
+      >
+        {t("lab")}
+        <ChevronDown aria-hidden="true" className="site-navigation-lab__chevron size-3.5" />
+      </button>
+      <div id={menuId} hidden={!open} className="site-navigation-lab__menu">
+        {links.map(({ href, labelKey, icon: Icon, isActive, badge }) => (
+          <IntentPrefetchLink
+            key={href}
+            href={href}
+            aria-current={isActive ? "page" : undefined}
+            onClick={closeAndRestoreFocus}
+            className="site-navigation-lab__item"
+          >
+            <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
+            <span>{t(labelKey)}</span>
+            {badge && <span className="site-navigation-lab__badge">{badge}</span>}
+          </IntentPrefetchLink>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 interface HeaderProps {
   currentPatch: string;
   patchAnalysisPatch?: string;
 }
 
+type Theme = "light" | "dark";
+
+const THEME_STORAGE_KEY = "ergg-theme";
+
+function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+}
+
 export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
   const t = useTranslations("header");
   const tNav = useTranslations("navigation");
   const pathname = usePathname();
-  const normalizedPathname = stripRouteLocaleFromPathname(pathname);
+  const { home, primary, lab } = getNavigationConfig(pathname, patchAnalysisPatch);
   const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = React.useState(false);
   const [announcementCollapsed, setAnnouncementCollapsed] = React.useState(false);
-  const [theme, setTheme] = React.useState<"light" | "dark">("light");
-  const patchAnalysisPath = patchAnalysisPatch
-    ? `/patch-analysis/${patchAnalysisPatch}`
-    : "/patch-analysis";
-  const seasonRecapPath = "/season11-recap";
-
-  const navLinks: Array<{
-    href: string;
-    label: string;
-    icon: LucideIcon;
-    isActive: boolean;
-  }> = [
-    {
-      href: withCurrentRouteLocale(pathname, "/"),
-      label: tNav("home"),
-      icon: BarChart3,
-      isActive: normalizedPathname === "/",
-    },
-    {
-      href: withCurrentRouteLocale(pathname, "/rankings"),
-      label: tNav("characterRankings"),
-      icon: BarChart3,
-      isActive: normalizedPathname === "/rankings",
-    },
-    {
-      href: withCurrentRouteLocale(pathname, "/character/1"),
-      label: tNav("characterAnalysis"),
-      icon: Search,
-      isActive: normalizedPathname.startsWith("/character/"),
-    },
-    {
-      href: withCurrentRouteLocale(pathname, "/synergy-detail"),
-      label: tNav("synergyRecommendation"),
-      icon: Network,
-      isActive: normalizedPathname === "/synergy-detail" || normalizedPathname === "/trio-builder",
-    },
-    {
-      href: withCurrentRouteLocale(pathname, "/character-lab"),
-      label: tNav("characterLab"),
-      icon: Layers,
-      isActive: normalizedPathname.startsWith("/character-lab"),
-    },
-    {
-      href: withCurrentRouteLocale(pathname, "/patches"),
-      label: tNav("patchNotes"),
-      icon: NotebookText,
-      isActive: normalizedPathname.startsWith("/patches"),
-    },
-  ];
-  const labLinks: Array<{
-    href: string;
-    label: string;
-    icon: LucideIcon;
-    isActive: boolean;
-  }> = [
-    {
-      href: withCurrentRouteLocale(pathname, "/character-recommendation"),
-      label: tNav("characterRecommendation"),
-      icon: Sparkles,
-      isActive: normalizedPathname === "/character-recommendation",
-    },
-    {
-      href: withCurrentRouteLocale(pathname, patchAnalysisPath),
-      label: tNav("patchAnalysisNav"),
-      icon: Gauge,
-      isActive: normalizedPathname.startsWith("/patch-analysis"),
-    },
-    {
-      href: withCurrentRouteLocale(pathname, seasonRecapPath),
-      label: tNav("seasonRecap"),
-      icon: Trophy,
-      isActive: normalizedPathname === seasonRecapPath,
-    },
-  ];
-  const isLabActive = labLinks.some((link) => link.isActive);
+  const [announcementDetailOpen, setAnnouncementDetailOpen] = React.useState(false);
+  const [theme, setTheme] = React.useState<Theme>("light");
+  const themePreference = React.useRef<Theme | null>(null);
+  const announcementDetailId = React.useId();
+  const announcement = t("seasonDataCollectionNotice");
+  const announcementDetail = t("seasonDataCollectionNoticeDetail");
 
   React.useEffect(() => {
     setMobileMenuOpen(false);
+    setAnnouncementDetailOpen(false);
   }, [pathname]);
+
+  React.useEffect(() => {
+    if (!announcementDetailOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setAnnouncementDetailOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [announcementDetailOpen]);
 
   React.useEffect(() => {
     const syncAnnouncement = () => {
@@ -146,45 +191,45 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
   }, []);
 
   React.useLayoutEffect(() => {
-    const applyTheme = (nextTheme: "light" | "dark") => {
-      document.documentElement.dataset.theme = nextTheme;
-      document.documentElement.style.colorScheme = nextTheme;
+    const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const syncTheme = () => {
+      const nextTheme = themePreference.current ?? (systemThemeQuery.matches ? "dark" : "light");
+      applyTheme(nextTheme);
       setTheme(nextTheme);
     };
 
-    const getStoredTheme = () => {
+    const syncPreference = (event?: StorageEvent) => {
+      if (event && event.key !== THEME_STORAGE_KEY && event.key !== null) return;
       try {
-        const storedTheme = localStorage.getItem("ergg-theme");
-        return storedTheme === "dark" || storedTheme === "light" ? storedTheme : null;
+        if (event && event.storageArea !== localStorage) return;
+        const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        themePreference.current = storedTheme === "dark" || storedTheme === "light" ? storedTheme : null;
       } catch {
-        return null;
+        // Keep the current preference if storage is unavailable.
       }
+      syncTheme();
     };
 
-    const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const syncTheme = () => {
-      const storedTheme = getStoredTheme();
-      applyTheme(storedTheme ?? (systemThemeQuery.matches ? "dark" : "light"));
-    };
-
-    syncTheme();
+    syncPreference();
     systemThemeQuery.addEventListener("change", syncTheme);
+    window.addEventListener("storage", syncPreference);
 
-    return () => systemThemeQuery.removeEventListener("change", syncTheme);
-  }, [pathname]);
+    return () => {
+      systemThemeQuery.removeEventListener("change", syncTheme);
+      window.removeEventListener("storage", syncPreference);
+    };
+  }, []);
 
   const toggleTheme = () => {
-    setTheme((current) => {
-      const nextTheme = current === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = nextTheme;
-      document.documentElement.style.colorScheme = nextTheme;
-      try {
-        localStorage.setItem("ergg-theme", nextTheme);
-      } catch {
-        // localStorage may be unavailable in private or restricted contexts.
-      }
-      return nextTheme;
-    });
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    themePreference.current = nextTheme;
+    applyTheme(nextTheme);
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // The current tab can still use the new theme.
+    }
   };
 
   React.useEffect(() => {
@@ -217,24 +262,77 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
     <>
       <header
         data-announcement-collapsed={announcementCollapsed ? "true" : "false"}
-        className={cn(
-          "site-header sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)]",
-          normalizedPathname === "/" && "site-header--home"
-        )}
+        className="site-header sticky top-0 z-40"
       >
-        <LocaleRecommendationBanner />
-
-        <div className="site-announcement flex items-center">
-          <div className="mx-auto flex w-full max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-4 lg:px-6">
-            <span className="site-announcement__icon flex h-8 w-8 shrink-0 items-center justify-center rounded">
-              <Server aria-hidden="true" className="h-4.5 w-4.5" strokeWidth={2} />
-            </span>
-            <p className="min-w-0 text-xs font-bold sm:text-sm">{t("serverMigrationNotice")}</p>
-          </div>
+        <div className="max-lg:[&_button]:min-h-11 max-lg:[&_button]:min-w-11">
+          <LocaleRecommendationBanner />
         </div>
 
-        <div className="site-header__container mx-auto w-full max-w-[1440px] px-3 py-3 sm:px-4 lg:px-6 lg:py-0">
-          <div className="site-header__bar flex min-h-[54px] items-center gap-2.5 lg:min-h-[64px]">
+        <div className="site-announcement">
+          <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-6">
+            <button
+              type="button"
+              aria-expanded={announcementDetailOpen}
+              aria-controls={announcementDetailId}
+              className="site-announcement__trigger flex w-full cursor-pointer items-center gap-2.5 text-left"
+              onClick={() => setAnnouncementDetailOpen((prev) => !prev)}
+            >
+              <span className="site-announcement__badge inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-tight">
+                <span aria-hidden="true" className="site-announcement__dot size-1.5 rounded-full" />
+                {t("seasonDataCollectionNoticeBadge")}
+              </span>
+              <span
+                className="site-announcement__summary min-w-0 flex-1 truncate text-[13px] font-medium"
+                title={announcement}
+              >
+                {announcement}
+              </span>
+              <span className="site-announcement__toggle inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors">
+                <span>
+                  {announcementDetailOpen
+                    ? t("seasonDataCollectionNoticeLess")
+                    : t("seasonDataCollectionNoticeMore")}
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`size-3.5 transition-transform duration-150 ${
+                    announcementDetailOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+          {announcementDetailOpen ? (
+            <div id={announcementDetailId} className="site-announcement__detail">
+              <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-3 py-3.5 sm:px-4 lg:px-6">
+                <p className="site-announcement__detail-intro text-[13px] leading-relaxed">
+                  {announcementDetail}
+                </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="site-announcement__item flex items-start gap-2.5 rounded-lg px-3 py-2.5">
+                    <span className="site-announcement__item-badge site-announcement__item-badge--primary shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold">
+                      {t("seasonDataCollectionNoticeItem1Badge")}
+                    </span>
+                    <p className="site-announcement__item-body text-[13px] leading-snug">
+                      {t("seasonDataCollectionNoticeItem1Body")}
+                    </p>
+                  </div>
+                  <div className="site-announcement__item flex items-start gap-2.5 rounded-lg px-3 py-2.5">
+                    <span className="site-announcement__item-badge site-announcement__item-badge--upcoming shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold">
+                      {t("seasonDataCollectionNoticeItem2Badge")}
+                    </span>
+                    <p className="site-announcement__item-body text-[13px] leading-snug">
+                      {t("seasonDataCollectionNoticeItem2Body")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-6">
+          <div className="site-header__bar flex items-center gap-2 lg:gap-6 xl:gap-8">
             <Button
               type="button"
               variant="ghost"
@@ -246,30 +344,31 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
                 setMobileSearchOpen(false);
                 setMobileMenuOpen((prev) => !prev);
               }}
-              className="site-icon-button h-11 w-11 rounded-[var(--radius-input)] lg:hidden"
+              className="site-header-utility shrink-0 lg:hidden"
             >
               {mobileMenuOpen ? (
-                <X className="h-4.5 w-4.5" strokeWidth={2.2} />
+                <X aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
               ) : (
-                <Menu className="h-4.5 w-4.5" strokeWidth={2.2} />
+                <Menu aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
               )}
             </Button>
 
             <IntentPrefetchLink
-              href={withCurrentRouteLocale(pathname, "/")}
+              href={home.href}
+              aria-label={t("logoTitle")}
               title={t("logoTitle")}
-              className="site-wordmark flex min-w-0 items-center gap-2.5"
+              className="site-wordmark flex min-h-11 min-w-11 shrink-0 items-center gap-2"
             >
               <Image
                 src="/brand/ergg-mark.svg"
                 alt=""
                 width={36}
                 height={36}
-                className="site-wordmark__mark h-9 w-9 shrink-0"
+                className="site-brand-mark h-9 w-9 shrink-0"
                 priority
               />
               <div className="min-w-0 max-[359px]:hidden">
-                <p className="site-wordmark__title truncate text-[1.05rem] font-bold text-[var(--color-foreground)]">
+                <p className="site-wordmark__title whitespace-nowrap text-[1.05rem] font-bold">
                   {t("logoTitle")}
                 </p>
               </div>
@@ -277,100 +376,47 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
 
             <nav
               aria-label={tNav("ariaMain")}
-              className="site-navigation hidden min-w-0 flex-1 items-center gap-1 px-2 lg:flex"
+              className="site-navigation hidden shrink-0 items-center gap-5 lg:flex xl:gap-6"
             >
-              {navLinks.map(({ href, label, icon: Icon, isActive }) => (
+              {primary.map(({ href, labelKey, isActive }) => (
                 <IntentPrefetchLink
                   key={href}
                   href={href}
                   aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "site-navigation__link inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium xl:px-3 xl:text-[13px]",
-                    isActive
-                      ? "border-[var(--color-border-light)] bg-[var(--color-surface)] text-[var(--color-foreground)]"
-                      : "border-transparent text-[var(--color-muted-foreground)] hover:border-[var(--color-border)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)]"
-                  )}
+                  className="site-navigation__link"
                 >
-                  <Icon className="h-3.5 w-3.5" strokeWidth={2} />
-                  <span>{label}</span>
+                  {tNav(labelKey)}
                 </IntentPrefetchLink>
               ))}
-
-              <details
-                className="site-navigation-lab relative shrink-0"
-                onKeyDown={(event) => {
-                  if (event.key !== "Escape") return;
-                  event.currentTarget.removeAttribute("open");
-                  event.currentTarget.querySelector("summary")?.focus();
-                }}
-              >
-                <summary
-                  aria-current={isLabActive ? "page" : undefined}
-                  className={cn(
-                    "site-navigation__link inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium xl:px-3 xl:text-[13px]",
-                    isLabActive
-                      ? "border-[var(--color-border-light)] bg-[var(--color-surface)] text-[var(--color-foreground)]"
-                      : "border-transparent text-[var(--color-muted-foreground)] hover:border-[var(--color-border)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)]"
-                  )}
-                >
-                  <span>{tNav("lab")}</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className="site-navigation-lab__chevron h-3.5 w-3.5"
-                    strokeWidth={2}
-                  />
-                </summary>
-
-                <div className="site-navigation-lab__menu">
-                  {labLinks.map(({ href, label, icon: Icon, isActive }) => (
-                    <IntentPrefetchLink
-                      key={href}
-                      href={href}
-                      aria-current={isActive ? "page" : undefined}
-                      onClick={(event) =>
-                        event.currentTarget.closest("details")?.removeAttribute("open")
-                      }
-                      className="site-navigation-lab__item"
-                    >
-                      <Icon className="h-4 w-4" strokeWidth={2} />
-                      <span>{label}</span>
-                    </IntentPrefetchLink>
-                  ))}
-                </div>
-              </details>
+              <LabNavigation key={pathname} links={lab} />
             </nav>
 
-            <div
-              className={cn(
-                "site-header-search hidden shrink-0 lg:block",
-                normalizedPathname === "/" && "site-header-search--home"
-              )}
-            >
-              <CharacterSearchCombobox className="site-header-search__field" />
-            </div>
+            <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <div className="mr-2 hidden w-48 min-w-24 lg:block">
+                <CharacterSearchCombobox inputClassName="site-header-search__field" />
+              </div>
 
-            <div className="ml-auto flex items-center gap-2 lg:gap-3">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 aria-label={mobileSearchOpen ? t("closeSearch") : t("openSearch")}
+                aria-expanded={mobileSearchOpen}
+                aria-controls="mobile-character-search"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setMobileSearchOpen((prev) => !prev);
                 }}
-                className="site-icon-button h-11 w-11 rounded-[var(--radius-input)] lg:hidden"
+                className="site-header-utility shrink-0 lg:hidden"
               >
                 {mobileSearchOpen ? (
-                  <X className="h-4.5 w-4.5" strokeWidth={2.2} />
+                  <X aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
                 ) : (
-                  <Search className="h-4.5 w-4.5" strokeWidth={2.2} />
+                  <Search aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
                 )}
               </Button>
 
-              <div className="shrink-0">
-                <LanguageSwitcher />
-              </div>
+              <LanguageSwitcher variant="ghost" />
 
               <Button
                 type="button"
@@ -380,43 +426,42 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
                 aria-label={theme === "dark" ? t("switchToLightTheme") : t("switchToDarkTheme")}
                 aria-pressed={theme === "dark"}
                 title={theme === "dark" ? t("switchToLightTheme") : t("switchToDarkTheme")}
-                className="site-icon-button hidden sm:inline-flex h-11 w-11 shrink-0 rounded-[var(--radius-input)]"
+                className="site-header-utility hidden shrink-0 sm:inline-flex"
               >
                 {theme === "dark" ? (
-                  <Sun className="h-4.5 w-4.5 lg:h-3.5 lg:w-3.5" strokeWidth={2} />
+                  <Sun aria-hidden="true" className="size-[18px]" strokeWidth={2} />
                 ) : (
-                  <Moon className="h-4.5 w-4.5 lg:h-3.5 lg:w-3.5" strokeWidth={2} />
+                  <Moon aria-hidden="true" className="size-[18px]" strokeWidth={2} />
                 )}
               </Button>
 
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
+                size="icon"
                 onClick={() => {
                   window.dispatchEvent(new Event("ergg:feedback-toggle"));
                 }}
                 aria-controls="feedback-panel"
                 aria-expanded={isFeedbackOpen}
                 aria-pressed={isFeedbackOpen}
-                className={cn(
-                  "site-action-button hidden h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-input)] px-3 text-xs lg:inline-flex",
-                  isFeedbackOpen
-                    ? "border-[var(--color-border-light)] bg-[var(--color-surface)] text-[var(--color-foreground)]"
-                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted-foreground)] hover:border-[var(--color-border-light)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)]"
-                )}
+                aria-label={tNav("feedback")}
+                title={tNav("feedback")}
+                className="site-header-utility hidden shrink-0 lg:inline-flex"
               >
-                <MessageSquarePlus className="h-3.5 w-3.5" strokeWidth={2} />
-                <span>{tNav("feedback")}</span>
+                <MessageSquarePlus aria-hidden="true" className="size-[18px]" strokeWidth={2} />
               </Button>
             </div>
           </div>
 
-          {mobileSearchOpen && (
-            <div className="pt-3 lg:hidden">
-              <CharacterSearchCombobox className="max-w-none" />
-            </div>
-          )}
+          <div id="mobile-character-search" hidden={!mobileSearchOpen} className="pb-3 lg:hidden">
+            {mobileSearchOpen && (
+              <CharacterSearchCombobox
+                className="max-w-none"
+                inputClassName="site-header-search__field"
+              />
+            )}
+          </div>
         </div>
       </header>
 
@@ -441,14 +486,15 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
               size="icon"
               aria-label={t("closeMenu")}
               onClick={() => setMobileMenuOpen(false)}
-              className="site-icon-button absolute right-3 top-3 z-10 h-11 w-11 rounded-[var(--radius-input)]"
+              className="site-header-utility absolute right-3 top-3 z-10"
             >
-              <X className="h-4.5 w-4.5" strokeWidth={2.2} />
+              <X aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
             </Button>
             <div className="min-h-0 flex-1 overflow-y-auto">
               <Navigation
                 currentPatch={currentPatch}
-                patchAnalysisPatch={patchAnalysisPatch}
+                links={{ home, primary, lab }}
+                isFeedbackOpen={isFeedbackOpen}
                 onNavigate={() => setMobileMenuOpen(false)}
               />
             </div>
@@ -465,12 +511,12 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
                   aria-label={theme === "dark" ? t("switchToLightTheme") : t("switchToDarkTheme")}
                   aria-pressed={theme === "dark"}
                   title={theme === "dark" ? t("switchToLightTheme") : t("switchToDarkTheme")}
-                  className="site-icon-button h-11 w-11 shrink-0 rounded-[var(--radius-input)]"
+                  className="site-header-utility shrink-0"
                 >
                   {theme === "dark" ? (
-                    <Sun className="h-4.5 w-4.5" strokeWidth={2} />
+                    <Sun aria-hidden="true" className="size-[18px]" strokeWidth={2} />
                   ) : (
-                    <Moon className="h-4.5 w-4.5" strokeWidth={2} />
+                    <Moon aria-hidden="true" className="size-[18px]" strokeWidth={2} />
                   )}
                 </Button>
               </div>
