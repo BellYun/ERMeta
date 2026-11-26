@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
   <title id="title">ER&amp;GG</title>
-  <rect x="2" y="2" width="124" height="124" rx="22" fill="#172033" stroke="#7da2f8" stroke-width="4" />
+  <rect width="128" height="128" rx="28" fill="#0f1420" />
   <text
     x="64"
-    y="65"
-    fill="#f1f5ff"
-    font-family="Arial, Helvetica, sans-serif"
-    font-size="29"
-    font-weight="800"
-    letter-spacing="-2.2"
+    y="72"
     text-anchor="middle"
-    dominant-baseline="middle"
-  >ER&amp;GG</text>
+    font-family="Pretendard, 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"
+    font-size="31"
+    font-weight="800"
+    letter-spacing="-1.5"
+  >
+    <tspan fill="#f8fafc">ER</tspan><tspan fill="#facc15">&amp;</tspan><tspan fill="#f8fafc">GG</tspan>
+  </text>
+  <rect x="46" y="88" width="36" height="3" rx="1.5" fill="#facc15" opacity="0.92" />
 </svg>
