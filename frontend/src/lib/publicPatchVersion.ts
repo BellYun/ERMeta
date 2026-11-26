@@ -1,4 +1,4 @@
-export const MAX_PUBLIC_PATCH_VERSION = "12.7";
+export const MAX_PUBLIC_PATCH_VERSION = "13.2";
 
 export function comparePatchVersionsDescending(left: string, right: string): number {
   const [leftMajor, leftMinor] = left.split(".").map(Number);

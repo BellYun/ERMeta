@@ -23,6 +23,9 @@ import { PATCH_NOTES as PATCH_12_4 } from "./12.4";
 import { PATCH_NOTES as PATCH_12_5 } from "./12.5";
 import { PATCH_NOTES as PATCH_12_6 } from "./12.6";
 import { PATCH_NOTES as PATCH_12_7 } from "./12.7";
+import { PATCH_NOTES as PATCH_13_0 } from "./13.0";
+import { PATCH_NOTES as PATCH_13_1 } from "./13.1";
+import { PATCH_NOTES as PATCH_13_2 } from "./13.2";
 
 export type { ChangeType, PatchChange, CharacterPatchNote } from "./10.1";
 
@@ -50,6 +53,9 @@ export const PATCH_NOTES: CharacterPatchNote[] = [
   ...PATCH_12_5,
   ...PATCH_12_6,
   ...PATCH_12_7,
+  ...PATCH_13_0,
+  ...PATCH_13_1,
+  ...PATCH_13_2,
 ];
 
 export function getCharacterPatchNote(
@@ -75,7 +81,7 @@ export function getCharacterPatchHistory(characterCode: number): CharacterPatchN
 }
 
 // 통계 계산에서 제외할 패치 (표본/메타가 왜곡된 프리시즌 등). 패치노트 이력에는 그대로 노출.
-export const STATS_EXCLUDED_PATCHES = new Set(["11.0", "12.0"]);
+export const STATS_EXCLUDED_PATCHES = new Set(["11.0", "12.0", "13.0"]);
 
 export function isStatsExcludedPatch(patch: string): boolean {
   return STATS_EXCLUDED_PATCHES.has(patch);
