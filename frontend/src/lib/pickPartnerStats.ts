@@ -1,6 +1,7 @@
 import { isWeaponAgnosticCharacter } from "@/lib/characterMap";
 import { fetchWithRetry } from "@/lib/fetchWithRetry";
 import { comparePerformanceTierStats } from "@/lib/tierScoring";
+import { getTrioWeaponAnchors, loadTrioWeaponBucket } from "@/lib/trioStaticBuckets";
 
 export const PICK_PARTNER_SCOPE = "s10-s12-through-12.4";
 const BASE = `/data/pick-partners/${PICK_PARTNER_SCOPE}`;
@@ -41,6 +42,24 @@ function summarize(totals: PartnerTotals) {
   };
 }
 
+function addPartnerTotals(
+  merged: Map<string, PickPartner>,
+  characterCode: number,
+  rawWeaponCode: number,
+  stats: PartnerTotals
+) {
+  const weaponCode = isWeaponAgnosticCharacter(characterCode) ? 0 : rawWeaponCode;
+  const key = `${characterCode}:${weaponCode}`;
+  const previous = merged.get(key);
+  const totals = {
+    totalGames: (previous?.totalGames ?? 0) + stats.totalGames,
+    totalWins: (previous?.totalWins ?? 0) + stats.totalWins,
+    totalRP: (previous?.totalRP ?? 0) + stats.totalRP,
+    rankSum: (previous?.rankSum ?? 0) + stats.rankSum,
+  };
+  merged.set(key, { characterCode, weaponCode, ...summarize(totals) });
+}
+
 export function mergePickPartnerFiles(
   files: PickPartnerFile[],
   characterCode: number
@@ -64,16 +83,7 @@ export function mergePickPartnerFiles(
       ) {
         throw new Error("invalid_pick_partner_metrics");
       }
-      const weaponCode = isWeaponAgnosticCharacter(partner.characterCode) ? 0 : partner.weaponCode;
-      const key = `${partner.characterCode}:${weaponCode}`;
-      const previous = merged.get(key);
-      const totals = {
-        totalGames: (previous?.totalGames ?? 0) + partner.totalGames,
-        totalWins: (previous?.totalWins ?? 0) + partner.totalWins,
-        totalRP: (previous?.totalRP ?? 0) + partner.totalRP,
-        rankSum: (previous?.rankSum ?? 0) + partner.rankSum,
-      };
-      merged.set(key, { characterCode: partner.characterCode, weaponCode, ...summarize(totals) });
+      addPartnerTotals(merged, partner.characterCode, partner.weaponCode, partner);
     }
   }
   return [...merged.values()];
@@ -116,6 +126,29 @@ export async function loadPickPartners(
     })
   );
   return mergePickPartnerFiles(files, characterCode);
+}
+
+export async function loadTrioPickPartners(
+  characterCode: number,
+  weaponCode: number | null
+): Promise<PickPartner[]> {
+  const selectedWeapon = isWeaponAgnosticCharacter(characterCode) ? null : weaponCode;
+  const anchors = getTrioWeaponAnchors(characterCode, selectedWeapon);
+  const buckets = await Promise.all(
+    anchors.map((weapon) => loadTrioWeaponBucket(characterCode, weapon))
+  );
+  const partners = new Map<string, PickPartner>();
+
+  for (const tuples of buckets) {
+    for (const tuple of tuples) {
+      const [c1, w1, c2, w2, c3, w3, totalGames, totalWins, totalRP, rankSum] = tuple;
+      const stats = { totalGames, totalWins, totalRP, rankSum };
+      if (c1 !== characterCode) addPartnerTotals(partners, c1, w1, stats);
+      if (c2 !== characterCode) addPartnerTotals(partners, c2, w2, stats);
+      if (c3 !== characterCode) addPartnerTotals(partners, c3, w3, stats);
+    }
+  }
+  return [...partners.values()];
 }
 
 export type PartnerSort = "tierScore" | "averageRP" | "winRate" | "averageRank" | "totalGames";

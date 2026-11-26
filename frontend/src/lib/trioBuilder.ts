@@ -41,9 +41,14 @@ export function normalizePools(value: unknown, allowed: PoolPick[]): TeamPools {
 
 export function indexTeamMetrics(tuples: CachedTrioWeaponTuple[]): Map<string, TeamMetrics> {
   const seen = new Set<string>();
-  const sums = new Map<string, number[]>();
+  const sums = new Map<string, [number, number, number, number]>();
   for (const tuple of tuples) {
-    const members = [0, 2, 4].map((i) => ({ charCode: tuple[i]!, weaponCode: tuple[i + 1]! }));
+    const [c1, w1, c2, w2, c3, w3, games, wins, rp, rankSum] = tuple;
+    const members = [
+      { charCode: c1, weaponCode: w1 },
+      { charCode: c2, weaponCode: w2 },
+      { charCode: c3, weaponCode: w3 },
+    ];
     const rawKey = members
       .map((m) => `${m.charCode}:${m.weaponCode}`)
       .sort()
@@ -52,7 +57,10 @@ export function indexTeamMetrics(tuples: CachedTrioWeaponTuple[]): Map<string, T
     seen.add(rawKey);
     const key = teamKey(members);
     const sum = sums.get(key) ?? [0, 0, 0, 0];
-    for (let i = 0; i < 4; i++) sum[i] = sum[i]! + tuple[i + 6]!;
+    sum[0] += games;
+    sum[1] += wins;
+    sum[2] += rp;
+    sum[3] += rankSum;
     sums.set(key, sum);
   }
   return new Map(

@@ -1,4 +1,4 @@
-export type CachedTrioWeaponTuple = [
+type TrioWeaponTotals = [
   character1: number,
   weapon1: number,
   character2: number,
@@ -10,6 +10,10 @@ export type CachedTrioWeaponTuple = [
   totalRP: number,
   rankSum: number,
 ];
+
+export type CachedTrioWeaponTuple =
+  | TrioWeaponTotals
+  | [...TrioWeaponTotals, rankCounts: number[], dayKills: number[]];
 
 export interface TrioWeaponTupleMemberFilter {
   charCode: number;
@@ -30,6 +34,8 @@ export interface TrioWeaponTupleResult {
   winRate: number;
   averageRP: number;
   averageRank: number;
+  rankCounts: number[] | null;
+  dayKills: number[] | null;
 }
 
 export interface TrioWeaponTupleBucket {
@@ -39,16 +45,30 @@ export interface TrioWeaponTupleBucket {
 }
 
 export function parseTrioWeaponTuple(value: unknown): CachedTrioWeaponTuple {
-  if (!Array.isArray(value) || value.length !== 10) {
+  if (!Array.isArray(value) || (value.length !== 10 && value.length !== 12)) {
     throw new Error("invalid_trio_weapon_member_bucket_tuple");
   }
 
-  const numbers = value.map((part) => Number(part));
-  if (numbers.some((part) => !Number.isFinite(part))) {
+  const totals = value.slice(0, 10).map(Number) as TrioWeaponTotals;
+  if (totals.some((part) => !Number.isFinite(part))) {
     throw new Error("invalid_trio_weapon_member_bucket_number");
   }
+  if (value.length === 10) return totals;
 
-  return numbers as CachedTrioWeaponTuple;
+  const rankCounts = value[10];
+  const dayKills = value[11];
+  if (
+    !Array.isArray(rankCounts) ||
+    rankCounts.length !== 8 ||
+    rankCounts.some((count) => !Number.isSafeInteger(count) || count < 0) ||
+    !Array.isArray(dayKills) ||
+    dayKills.length !== 4 ||
+    dayKills.some((kills) => !Number.isFinite(kills) || kills < 0)
+  ) {
+    throw new Error("invalid_trio_weapon_member_bucket_distribution");
+  }
+
+  return [...totals, rankCounts, dayKills];
 }
 
 export function parseTrioWeaponTupleBucket(value: unknown): TrioWeaponTupleBucket {
@@ -108,6 +128,8 @@ export function trioWeaponTupleToResult(tuple: CachedTrioWeaponTuple): TrioWeapo
     totalWins,
     totalRP,
     rankSum,
+    rankCounts,
+    dayKills,
   ] = tuple;
 
   return {
@@ -124,5 +146,7 @@ export function trioWeaponTupleToResult(tuple: CachedTrioWeaponTuple): TrioWeapo
     winRate: totalGames > 0 ? (totalWins / totalGames) * 100 : 0,
     averageRP: totalGames > 0 ? totalRP / totalGames / 3 : 0,
     averageRank: totalGames > 0 ? rankSum / totalGames : 0,
+    rankCounts: rankCounts ?? null,
+    dayKills: dayKills ?? null,
   };
 }

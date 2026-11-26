@@ -12,6 +12,9 @@ interface WeightedGroup {
   totalWins: number;
   totalRP: number;
   rankSum: number;
+  rankCountsSum?: number[];
+  dayKillsSum?: number[];
+  dayKillsGames: number;
   variants: TrioWeaponResult[];
 }
 
@@ -21,6 +24,18 @@ function addRow(group: WeightedGroup, row: TrioWeaponResult) {
   group.totalWins += (row.winRate * games) / 100;
   group.totalRP += row.averageRP * games * 3;
   group.rankSum += row.averageRank * games;
+  if (row.rankCounts) {
+    const previous = group.rankCountsSum;
+    group.rankCountsSum = row.rankCounts.map((count, index) => (previous?.[index] ?? 0) + count);
+  }
+  if (row.dayKills) {
+    const detailGames = row.rankCounts?.reduce((sum, count) => sum + count, 0) ?? games;
+    const previous = group.dayKillsSum;
+    group.dayKillsGames += detailGames;
+    group.dayKillsSum = row.dayKills.map(
+      (kills, index) => (previous?.[index] ?? 0) + kills * detailGames
+    );
+  }
   group.variants.push(row);
 }
 
@@ -31,6 +46,7 @@ function makeGroup(row: TrioWeaponResult): WeightedGroup {
     totalWins: 0,
     totalRP: 0,
     rankSum: 0,
+    dayKillsGames: 0,
     variants: [],
   };
   addRow(group, row);
@@ -40,6 +56,7 @@ function makeGroup(row: TrioWeaponResult): WeightedGroup {
 function aggregate(group: WeightedGroup): TrioWeaponResult {
   const row = group.representative;
   const games = group.totalGames;
+  const { dayKillsSum, dayKillsGames } = group;
   return {
     ...row,
     weaponType1: recommendationWeapon(row.character1, row.weaponType1),
@@ -49,6 +66,9 @@ function aggregate(group: WeightedGroup): TrioWeaponResult {
     winRate: games > 0 ? (group.totalWins / games) * 100 : 0,
     averageRP: games > 0 ? group.totalRP / games / 3 : 0,
     averageRank: games > 0 ? group.rankSum / games : 0,
+    rankCounts: group.rankCountsSum ?? null,
+    dayKills:
+      dayKillsSum && dayKillsGames > 0 ? dayKillsSum.map((kills) => kills / dayKillsGames) : null,
   };
 }
 
