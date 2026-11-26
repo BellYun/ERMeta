@@ -222,7 +222,6 @@
   color: var(--color-muted-foreground);
 }
 .rune[data-muted] .icon {
-  opacity: 0.65;
   filter: grayscale(0.65);
 }
 .icon {

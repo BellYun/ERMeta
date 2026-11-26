@@ -95,7 +95,7 @@ function TraitIconSmall({ code, size = 20 }: { code: number; size?: number }) {
       alt={String(code)}
       width={size}
       height={size}
-      className="shrink-0 rounded-sm"
+      className="game-icon-art shrink-0 rounded-sm"
       onError={() => setImgError(true)}
     />
   );

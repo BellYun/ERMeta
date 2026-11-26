@@ -1047,6 +1047,8 @@
 }
 .matrixSkillLabel img {
   border-radius: 2px;
+  outline: 1px solid var(--studio-control);
+  outline-offset: -1px;
 }
 .cheatFootnote {
   margin-top: var(--space-2xs);

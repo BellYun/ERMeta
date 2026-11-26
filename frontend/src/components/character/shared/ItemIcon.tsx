@@ -58,7 +58,7 @@ export function ItemIcon({
         src={imgPath}
         alt={name ?? String(code)}
         fill
-        className="rounded-md object-cover"
+        className="game-icon-art rounded-md object-cover"
         sizes={`${size}px`}
         unoptimized
       />

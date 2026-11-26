@@ -123,7 +123,7 @@ function TacticalSkillIcon({ groupCode }: { groupCode: number | null }) {
       alt=""
       fill
       sizes="44px"
-      className="object-cover"
+      className="game-icon-art object-cover"
       unoptimized
       onError={() => setFailed(true)}
     />

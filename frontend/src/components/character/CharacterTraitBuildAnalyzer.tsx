@@ -77,6 +77,7 @@ function TraitIcon({
             alt={label}
             width={size}
             height={size}
+            className="game-icon-art"
             onError={() => setImgError(true)}
           />
         ) : (
@@ -164,7 +165,7 @@ function FamilySymbol({ family, size }: { family: TraitGroup; size: number }) {
     <span aria-hidden="true">{t("groups.unknown.letter")}</span>
   ) : (
     <Image
-      className={styles.familySymbol}
+      className={cn("game-icon-art", styles.familySymbol)}
       src={`/images/traits/${family}.webp`}
       alt=""
       aria-hidden="true"
