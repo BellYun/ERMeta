@@ -5,12 +5,14 @@ import * as React from "react";
 import { localizePatchNote } from "@/data/patch-note-localization";
 import { getAllPatchVersions, getCharacterPatchHistory } from "@/data/patch-notes";
 import type { RouteLocale } from "@/i18n/routing";
+import { comparePatchVersionsDescending } from "@/lib/publicPatchVersion";
 import { cn } from "@/lib/utils";
 import { CHANGE_TYPE_CONFIG } from "./constants";
 import { ChangeTypeBadge } from "./PatchNoteComponents";
 
 interface PatchLogTabProps {
   selectedCode: number;
+  currentPatch: string | null;
 }
 
 const PATCH_VERSIONS = getAllPatchVersions();
@@ -50,17 +52,28 @@ const COPY: Record<
   },
 };
 
-export function PatchLogTab({ selectedCode }: PatchLogTabProps) {
+export function PatchLogTab({ selectedCode, currentPatch }: PatchLogTabProps) {
   const locale = useLocale() as RouteLocale;
   const copy = COPY[locale] ?? COPY.ko;
-  const history = React.useMemo(() => getCharacterPatchHistory(selectedCode), [selectedCode]);
+  const effectivePatch = currentPatch ?? PATCH_VERSIONS[0];
+  const history = React.useMemo(
+    () =>
+      getCharacterPatchHistory(selectedCode)
+        .filter(
+          (note) => effectivePatch && comparePatchVersionsDescending(note.patch, effectivePatch) >= 0
+        )
+        .sort((left, right) => comparePatchVersionsDescending(left.patch, right.patch)),
+    [selectedCode, effectivePatch]
+  );
   const oldest = PATCH_VERSIONS[PATCH_VERSIONS.length - 1];
-  const newest = PATCH_VERSIONS[0];
+  const newest = PATCH_VERSIONS.find(
+    (patch) => effectivePatch && comparePatchVersionsDescending(patch, effectivePatch) >= 0
+  );
   const coverage = oldest && newest ? copy.coverage(oldest, newest) : null;
 
   if (history.length === 0) {
     return (
-      <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm text-[var(--color-muted-foreground)]">
+      <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-xs text-[var(--color-muted-foreground)]">
         <p>{copy.noHistory}</p>
         {coverage && <p className="mt-1 text-xs">{coverage}</p>}
       </div>
@@ -87,13 +100,13 @@ export function PatchLogTab({ selectedCode }: PatchLogTabProps) {
               className="min-w-0 overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface)]"
             >
               <div className="flex min-w-0 flex-wrap items-center gap-2 bg-[var(--color-surface-2)] px-3 py-2.5 text-xs sm:px-4">
-                <span className="font-semibold text-[var(--color-foreground)]">{note.patch}</span>
+                <span className="font-bold text-[var(--color-foreground)]">{note.patch}</span>
                 <span className="flex items-center gap-1.5">
                   {changeTypes.map((type) => (
                     <ChangeTypeBadge key={type} type={type} />
                   ))}
                 </span>
-                <span className="ml-auto text-[11px] text-[var(--color-muted-foreground)]">
+                <span className="ml-auto text-xs font-bold text-[var(--color-muted-foreground)]">
                   {copy.changeCount(note.changes.length)}
                 </span>
               </div>
@@ -110,13 +123,13 @@ export function PatchLogTab({ selectedCode }: PatchLogTabProps) {
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden sm:gap-1">
                         <div className="flex min-w-0 flex-wrap items-start justify-between gap-1.5 sm:gap-2">
-                          <span className="min-w-0 break-words text-[13px] font-medium text-[var(--color-foreground)] sm:text-sm">
+                          <span className="min-w-0 break-words text-xs font-semibold text-[var(--color-foreground)]">
                             {change.target}
                           </span>
                           {change.valueSummary && (
                             <span
                               className={cn(
-                                "min-w-0 break-words font-mono text-[11px] sm:text-xs",
+                                "min-w-0 break-words font-mono text-xs",
                                 config.colorClass
                               )}
                             >
@@ -128,7 +141,7 @@ export function PatchLogTab({ selectedCode }: PatchLogTabProps) {
                           {change.description.map((desc, di) => (
                             <li
                               key={di}
-                              className="break-words text-[11px] text-[var(--color-muted-foreground)] before:mr-1 before:content-['•'] sm:text-xs sm:before:mr-1.5"
+                              className="break-words text-xs text-[var(--color-muted-foreground)] before:mr-1 before:content-['•'] sm:before:mr-1.5"
                             >
                               {desc}
                             </li>

@@ -1,0 +1,185 @@
+/* Hallmark · component: build preset tabs · genre: modern-minimal · theme: Obsidian
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * pre-emit critique: P5 H5 E4 S5 R5 V4 · contrast: pass (40–41) */
+.presets {
+  position: sticky;
+  top: var(--analysis-header-height, 64px);
+  z-index: 30;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-2xs) var(--space-xs);
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-background) 85%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  color: var(--studio-muted);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin-bottom: var(--space-2xs);
+  font-size: 11px;
+}
+.heading > span,
+.heading > svg {
+  flex-shrink: 0;
+}
+.weaponList {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.weaponBadge,
+.weaponOption {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-height: 44px;
+  padding: var(--space-2xs) var(--space-xs);
+  border: var(--rule-hair) solid var(--studio-rule);
+  border-radius: var(--radius-button);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  white-space: nowrap;
+  font-weight: 600;
+}
+.weaponOption {
+  cursor: pointer;
+}
+.weaponOption[aria-checked="true"] {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent-soft);
+  color: var(--color-accent-foreground);
+}
+.weaponShare {
+  color: var(--studio-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.preset {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--space-xs);
+  border: var(--rule-hair) solid var(--studio-rule);
+  border-radius: var(--radius-button);
+  background: var(--studio-canvas);
+  color: var(--studio-secondary);
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.preset strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.check {
+  flex-shrink: 0;
+  visibility: hidden;
+  color: var(--color-accent-foreground);
+}
+.traitIcon,
+.weaponBadge img,
+.weaponOption img {
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.metrics {
+  flex-shrink: 0;
+  color: var(--studio-secondary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.metrics > span:first-child {
+  color: var(--studio-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.preset[aria-checked="true"] {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent-soft);
+  color: var(--studio-ink);
+}
+.preset[aria-checked="true"] strong {
+  font-weight: 800;
+}
+.preset[data-state="success"] .check {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .weaponOption:hover:enabled,
+  .preset:hover:enabled,
+  [data-preview-state="hover"] .preset {
+    background: var(--studio-raised);
+  }
+}
+.weaponOption:focus-visible,
+.preset:focus-visible,
+[data-preview-state="focus"] .preset {
+  z-index: 1;
+  outline: var(--rule-fine) solid var(--studio-accent);
+  outline-offset: -3px;
+}
+.weaponOption:active:enabled,
+.preset:active:enabled,
+[data-preview-state="active"] .preset {
+  transform: translateY(1px);
+}
+.weaponOption:disabled,
+.preset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.preset[data-state="loading"] .metrics {
+  opacity: 0.5;
+}
+.preset[data-state="error"] {
+  border-color: var(--cheat-danger);
+}
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  color: var(--cheat-danger);
+  font-size: 11px;
+}
+.error svg {
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .weaponOption:active:enabled,
+  .preset:active:enabled,
+  [data-preview-state="active"] .preset {
+    transform: none;
+  }
+}

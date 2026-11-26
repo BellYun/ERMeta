@@ -20,6 +20,7 @@ const PatchComparisonCharts = dynamic(() => import("./PatchComparisonCharts"), {
 });
 
 interface PatchComparisonTabProps {
+  patchVersions: string[];
   chartData: { patch: string; winRate: number; averageRP: number }[];
   stats: CharacterStatsResponse | null;
   loading: boolean;
@@ -27,6 +28,7 @@ interface PatchComparisonTabProps {
 }
 
 export function PatchComparisonTab({
+  patchVersions,
   chartData,
   stats,
   loading,
@@ -41,11 +43,11 @@ export function PatchComparisonTab({
     return <div className="h-32 rounded-md bg-[var(--color-surface)]" />;
   }
 
-  if (!stats || stats.totalGames === 0) {
+  if ((!stats || stats.totalGames === 0) && patchVersions.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-[var(--color-muted-foreground)]">
         <BarChart2 className="h-8 w-8 opacity-40" />
-        <p className="text-sm">{t("noData")}</p>
+        <p className="text-[13px]">{t("noData")}</p>
       </div>
     );
   }
@@ -69,7 +71,7 @@ export function PatchComparisonTab({
       {chartData.length < 2 ? (
         <div className="flex flex-col items-center gap-2 py-5 sm:py-6 text-[var(--color-muted-foreground)]">
           <BarChart2 className="h-8 w-8 opacity-40" />
-          <p className="text-sm">{t("notEnoughData")}</p>
+          <p className="text-[13px]">{t("notEnoughData")}</p>
           <p className="text-xs">{t("minTwoPatches")}</p>
         </div>
       ) : (
@@ -88,51 +90,54 @@ export function PatchComparisonTab({
       )}
 
       {/* 패치별 수치 테이블 */}
-      {chartData.length >= 2 && (
+      {patchVersions.length > 0 && (
         <div className="overflow-x-auto -mx-1 scrollbar-thin">
           <table className="w-full text-xs min-w-[280px]">
             <thead>
               <tr className="border-b border-[var(--color-border)] text-[var(--color-muted-foreground)]">
-                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-left font-medium">{t("patch")}</th>
-                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-right font-medium">
-                  {t("winRate")}
-                </th>
-                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-right font-medium">
+                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-xs font-medium">{t("patch")}</th>
+                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-right text-xs font-medium">
                   {t("averageRp")}
+                </th>
+                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-right text-xs font-medium">
+                  {t("winRate")}
                 </th>
               </tr>
             </thead>
             <tbody>
-              {[...chartData].reverse().map((d, i) => {
+              {patchVersions.map((patch, i) => {
+                const d = chartData.find((row) => row.patch === patch);
                 const isCurrent = i === 0;
                 return (
                   <tr
-                    key={d.patch}
+                    key={patch}
                     className={cn(
                       "border-b border-[var(--color-border)]/50 last:border-0",
                       isCurrent && "bg-[var(--color-surface-2)]"
                     )}
                   >
-                    <td className="px-2 sm:px-3 py-1.5 text-left text-[var(--color-foreground)]">
-                      {d.patch}
+                    <td className="px-2 sm:px-3 py-1.5 text-left text-xs font-medium text-[var(--color-foreground)]">
+                      {patch}
                       {isCurrent && (
-                        <span className="ml-1 sm:ml-1.5 rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1 py-0.5 text-[9px] text-[var(--color-muted-foreground)]">
+                        <span className="ml-1 sm:ml-1.5 rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1 py-0.5 text-[10px] text-[var(--color-muted-foreground)]">
                           {t("current")}
                         </span>
                       )}
                     </td>
+                    <td className="px-2 sm:px-3 py-1.5 text-right font-mono text-xs font-medium text-[var(--color-foreground)]">
+                      {d ? d.averageRP.toFixed(1) : "—"}
+                    </td>
                     <td
                       className={cn(
-                        "px-2 sm:px-3 py-1.5 text-right font-medium",
-                        d.winRate > 12.5
-                          ? "text-[var(--color-stat-up)]"
-                          : "text-[var(--color-danger)]"
+                        "px-2 sm:px-3 py-1.5 text-right font-mono text-xs font-medium",
+                        !d
+                          ? "text-[var(--color-muted-foreground)]"
+                          : d.winRate > 12.5
+                            ? "text-[var(--color-stat-up)]"
+                            : "text-[var(--color-danger)]"
                       )}
                     >
-                      {d.winRate.toFixed(2)}%
-                    </td>
-                    <td className="px-2 sm:px-3 py-1.5 text-right text-[var(--color-foreground)]">
-                      {d.averageRP.toFixed(1)}
+                      {d ? `${d.winRate.toFixed(2)}%` : "—"}
                     </td>
                   </tr>
                 );

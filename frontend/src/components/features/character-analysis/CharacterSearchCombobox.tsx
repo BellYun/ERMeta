@@ -5,7 +5,9 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import characterBestWeapons from "@/../const/characterBestWeapons.json";
 import { useL10n } from "@/components/L10nProvider";
+import { WeaponIconSprite } from "@/components/ui/WeaponIconSprite";
 import { analytics } from "@/lib/analytics";
 import {
   buildFallbackMap,
@@ -15,9 +17,20 @@ import {
 } from "@/lib/characterMap";
 import { stripRouteLocaleFromPathname, withCurrentRouteLocale } from "@/lib/localizedPath";
 import { cn } from "@/lib/utils";
+import { resolveWeaponName } from "@/lib/weaponMap";
 import { CHARACTER_CODES } from "./constants";
 
 const FALLBACK_MAP = buildFallbackMap();
+const CHARACTER_WEAPONS = characterBestWeapons as Record<string, { weaponCode: number }[]>;
+
+interface SearchOption {
+  code: number;
+  weaponCode?: number;
+}
+
+function getOptionKey({ code, weaponCode }: SearchOption): string {
+  return `${code}-${weaponCode ?? "character"}`;
+}
 
 const CHOSUNG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const CHOSUNG_SET = new Set(CHOSUNG);
@@ -40,19 +53,23 @@ function matchesQuery(name: string, query: string): boolean {
   if (isChosungOnly(query)) {
     return getChosung(name).includes(query);
   }
-  return name.includes(query);
+  return name.toLocaleLowerCase().includes(query.toLocaleLowerCase());
 }
 
 interface CharacterSearchComboboxProps {
   currentCode?: number | null;
   scroll?: boolean;
+  searchByWeapon?: boolean;
   className?: string;
+  inputClassName?: string;
 }
 
 export function CharacterSearchCombobox({
   currentCode,
   scroll = true,
+  searchByWeapon = false,
   className,
+  inputClassName,
 }: CharacterSearchComboboxProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -83,19 +100,25 @@ export function CharacterSearchCombobox({
     [getDisplayName]
   );
 
-  const filtered = React.useMemo(() => {
+  const filtered = React.useMemo<SearchOption[]>(() => {
     const trimmed = query.trim();
-    if (!trimmed) return sortedCodes;
-    return sortedCodes.filter((code) => matchesQuery(getDisplayName(code), trimmed));
-  }, [getDisplayName, query, sortedCodes]);
+    return sortedCodes.flatMap((code): SearchOption[] => {
+      if (!trimmed || matchesQuery(getDisplayName(code), trimmed)) return [{ code }];
+      if (!searchByWeapon) return [];
+      return (CHARACTER_WEAPONS[String(code)] ?? [])
+        .filter(({ weaponCode }) => matchesQuery(resolveWeaponName(weaponCode, l10n), trimmed))
+        .map(({ weaponCode }) => ({ code, weaponCode }));
+    });
+  }, [getDisplayName, l10n, query, searchByWeapon, sortedCodes]);
 
   const select = React.useCallback(
-    (code: number) => {
+    ({ code, weaponCode }: SearchOption) => {
       setQuery("");
       setOpen(false);
       setHighlightIndex(-1);
       inputRef.current?.blur();
-      router.push(withCurrentRouteLocale(pathname, `/character/${code}`), { scroll });
+      const route = `/character/${code}${weaponCode ? `?weapon=${weaponCode}` : ""}`;
+      router.push(withCurrentRouteLocale(pathname, route), { scroll });
       analytics.characterViewed(code, getCharacterName(code));
     },
     [pathname, router, scroll]
@@ -171,11 +194,11 @@ export function CharacterSearchCombobox({
           aria-controls={listboxId}
           aria-activedescendant={
             open && highlightIndex >= 0 && filtered[highlightIndex] !== undefined
-              ? `${listboxId}-option-${filtered[highlightIndex]}`
+              ? `${listboxId}-option-${getOptionKey(filtered[highlightIndex])}`
               : undefined
           }
           aria-autocomplete="list"
-          aria-label={t("searchAria")}
+          aria-label={t(searchByWeapon ? "withWeapons.searchAria" : "searchAria")}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -184,14 +207,15 @@ export function CharacterSearchCombobox({
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder={t("placeholder")}
+          placeholder={t(searchByWeapon ? "withWeapons.placeholder" : "placeholder")}
           className={cn(
             "w-full rounded-md border bg-[var(--color-surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--color-foreground)] sm:py-3",
             "placeholder:text-[var(--color-muted-foreground)]",
             "outline-none",
             open
               ? "rounded-b-[0px] border-[var(--color-border-light)] ring-1 ring-[var(--color-border-light)]"
-              : "border-[var(--color-border)] hover:border-[var(--color-border-light)]"
+              : "border-[var(--color-border)] hover:border-[var(--color-border-light)]",
+            inputClassName
           )}
         />
       </div>
@@ -201,7 +225,7 @@ export function CharacterSearchCombobox({
           ref={listRef}
           id={listboxId}
           role="listbox"
-          aria-label={t("listAria")}
+          aria-label={t(searchByWeapon ? "withWeapons.listAria" : "listAria")}
           className="absolute right-0 top-full z-50 max-h-[70vh] w-full overflow-y-auto rounded-b-lg border border-t-0 border-[var(--color-border)] bg-[var(--color-surface)] sm:max-h-[320px]"
         >
           {filtered.length === 0 ? (
@@ -209,23 +233,23 @@ export function CharacterSearchCombobox({
               className="px-4 py-6 text-center text-xs text-[var(--color-muted-foreground)]"
               role="status"
             >
-              {t("noResults")}
+              {t(searchByWeapon ? "withWeapons.noResults" : "noResults")}
             </div>
           ) : (
-            filtered.map((code, index) => (
+            filtered.map((option, index) => (
               <button
-                key={code}
-                id={`${listboxId}-option-${code}`}
+                key={getOptionKey(option)}
+                id={`${listboxId}-option-${getOptionKey(option)}`}
                 role="option"
-                aria-selected={code === activeCode}
+                aria-selected={option.code === activeCode}
                 onMouseDown={(event) => {
                   event.preventDefault();
-                  select(code);
+                  select(option);
                 }}
                 onMouseEnter={() => setHighlightIndex(index)}
                 className={cn(
                   "flex min-h-[48px] w-full items-center gap-3 px-3 py-2.5 text-left text-sm sm:min-h-0 sm:py-2",
-                  code === activeCode && "bg-[var(--color-surface-2)]",
+                  option.code === activeCode && "bg-[var(--color-surface-2)]",
                   highlightIndex === index
                     ? "bg-[var(--color-surface-2)] text-[var(--color-foreground)]"
                     : "text-[var(--color-foreground)] hover:bg-[var(--color-surface-2)]"
@@ -233,8 +257,8 @@ export function CharacterSearchCombobox({
               >
                 <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[var(--color-surface-2)]">
                   <Image
-                    src={getCharacterImageUrl(code)}
-                    alt={getDisplayName(code)}
+                    src={getCharacterImageUrl(option.code)}
+                    alt={getDisplayName(option.code)}
                     fill
                     className="object-cover"
                     sizes="32px"
@@ -244,12 +268,18 @@ export function CharacterSearchCombobox({
                 <span
                   className={cn(
                     "font-medium",
-                    code === activeCode && "text-[var(--color-foreground)]"
+                    option.code === activeCode && "text-[var(--color-foreground)]"
                   )}
                 >
-                  {getDisplayName(code)}
+                  {getDisplayName(option.code)}
                 </span>
-                {code === activeCode && (
+                {option.weaponCode && (
+                  <span className="ml-auto flex items-center gap-1 text-xs text-[var(--color-muted-foreground)]">
+                    <WeaponIconSprite code={option.weaponCode} />
+                    {resolveWeaponName(option.weaponCode, l10n)}
+                  </span>
+                )}
+                {option.code === activeCode && (
                   <span className="ml-auto text-[10px] font-medium text-[var(--color-muted-foreground)]">
                     {t("current")}
                   </span>
