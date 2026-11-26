@@ -1,14 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Flow: 성공 조합 프로토타입 분석", () => {
-  test("반복 상승 유형 조합의 근거와 교전 운영을 함께 표시", async ({ page }) => {
+test.describe("Flow: 3인 조합 특성 브레이크다운", () => {
+  test("병합 샤드에 결과가 없으면 세 멤버의 12.1–12.2 대표 특성을 표시한다", async ({ page }) => {
     const runtimeErrors: string[] = [];
     page.on("pageerror", (error) => runtimeErrors.push(error.message));
     const analysisRequests: string[] = [];
     page.on("request", (request) => {
       const pathname = new URL(request.url()).pathname;
-      if (pathname.includes("composition-affinity")) analysisRequests.push(pathname);
+      if (pathname.includes("/composition-affinity/")) {
+        analysisRequests.push(pathname);
+      }
     });
+    await page.route("**/data/trio-cores/*/*.json.gz", (route) => route.fulfill({ status: 404 }));
     await page.route("**/data/trio-builder/*/*.json", async (route) => {
       await route.fulfill({
         status: 200,
@@ -16,12 +19,11 @@ test.describe("Flow: 성공 조합 프로토타입 분석", () => {
         body: JSON.stringify({
           version: 1,
           itemCount: 1,
-          items: [[1, 16, 3, 21, 48, 3, 420, 118.44, 14364, 1344]],
+          items: [[1, 16, 3, 21, 27, 16, 420, 118.44, 14364, 1344]],
         }),
       });
     });
 
-    // 상세 조합 분석은 두 아군을 고정했을 때 제공된다.
     await page.goto("/synergy-detail?ally1=1&w1=16&ally2=3&w2=21");
 
     const card = page
@@ -31,29 +33,19 @@ test.describe("Flow: 성공 조합 프로토타입 분석", () => {
     await expect(card).toBeVisible({ timeout: 20_000 });
     const toggleHitArea = card.locator("[data-combo-toggle-hit-area]");
     await expect(toggleHitArea).toBeVisible();
-    await toggleHitArea.click();
+    await Promise.all([
+      page.waitForResponse("**/data/trio-cores/*/*.json.gz"),
+      toggleHitArea.click(),
+    ]);
 
-    const prototype = card.locator(
-      'xpath=following-sibling::div//div[@data-successful-composition-prototype="exact"]'
-    );
-    await expect(prototype).toBeVisible();
-    await expect(prototype.getByText("실험체별 역할")).toBeVisible();
-    await expect(prototype.locator("[data-prototype-member-duty]")).toHaveCount(3);
-    await expect(prototype.locator("[data-character-type]")).toHaveCount(3);
-    await expect(
-      prototype.getByText("전사 · 추격 지속 · 진입 마무리형 · 추격 지속전형", {
-        exact: true,
-      })
-    ).toBeVisible();
-    await expect(prototype.getByText(/new 유형/)).toHaveCount(0);
-    await expect(prototype.getByText(/프로필|신뢰 관측|보정 평균/)).toHaveCount(0);
-    await expect(page.getByText(/성공 유형 조합 일치/)).toHaveCount(0);
-    await expect(
-      card.locator("xpath=following-sibling::div//div[@data-combat-doctrine]")
-    ).toBeVisible();
-    await expect(
-      card.locator("xpath=following-sibling::div//p[@data-composition-pattern-summary]")
-    ).toBeVisible();
+    const breakdown = card.locator("xpath=following-sibling::div[@data-trait-breakdown]");
+    await expect(breakdown).toBeVisible();
+    await expect(breakdown.getByRole("img")).toHaveCount(3);
+    for (const name of ["흡혈마", "불괴", "스텔라 차지"]) {
+      await expect(breakdown.getByRole("img", { name, exact: true })).toBeVisible();
+      await expect(breakdown.getByText(name, { exact: true })).toBeVisible();
+    }
+    await expect(page.locator("[data-composition-explanation]")).toHaveCount(0);
     await expect(
       page.locator("[data-nextjs-dialog], .vite-error-overlay, #webpack-dev-server-client-overlay")
     ).toHaveCount(0);
@@ -68,6 +60,6 @@ test.describe("Flow: 성공 조합 프로토타입 분석", () => {
         .toBe(false);
     }
     expect(runtimeErrors).toEqual([]);
-    expect(analysisRequests).toEqual([expect.stringMatching(/^\/data\/composition-affinity\//)]);
+    expect(analysisRequests).toEqual([]);
   });
 });
