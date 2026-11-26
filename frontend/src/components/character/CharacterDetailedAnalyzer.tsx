@@ -1,23 +1,25 @@
 "use client";
 
-import { Layers } from "lucide-react";
-import Image from "next/image";
+import { Layers, ListOrdered } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import itemNameMap from "@/../const/itemNameMap.json";
 import { useL10n, useL10nNamespace } from "@/components/L10nProvider";
 import type { EquipmentBuildResult, BuildSummary } from "@/domain/equipmentStats";
 import { useTraitNames } from "@/hooks/useTraitNames";
-import { loadSnapshotEquipment, loadSnapshotTraits } from "@/lib/characterBuildSnapshot";
-import { cn } from "@/lib/utils";
-import { hasTraitIcon } from "@/utils/traitCodes";
-import { CharacterSkillBuildAnalyzer } from "./CharacterSkillBuildAnalyzer";
-import { ItemIcon, WinRateSpan, SLOTS } from "./shared";
+import type { TacticalSkillItem } from "@/lib/characterAnalysisData";
 import {
-  GameDataTooltip,
-  GameDataTooltipProvider,
-  useGameDescription,
-} from "./shared/GameDataTooltip";
+  loadSnapshotCoreRpMap,
+  loadSnapshotEquipment,
+  loadSnapshotTraits,
+} from "@/lib/characterBuildSnapshot";
+import type { TraitMainGroup, TraitSubOption } from "@/lib/traitBuildStats";
+import { cn } from "@/lib/utils";
+import styles from "./CharacterBuildAnalyzer.module.css";
+import { CharacterSkillBuildAnalyzer } from "./CharacterSkillBuildAnalyzer";
+import { TraitTreeMatrix } from "./CharacterTraitBuildAnalyzer";
+import { ItemIcon, WinRateSpan, SLOTS } from "./shared";
+import { GameDataTooltipProvider } from "./shared/GameDataTooltip";
 
 /** l10n에 `Item/Name/{code}` 가 있으면 우선, 없으면 정적 itemNameMap 폴백. */
 function useLocalizedItemNames(l10n: Map<string, string>): Record<number, string> {
@@ -33,85 +35,13 @@ function useLocalizedItemNames(l10n: Map<string, string>): Record<number, string
 
 // ─── 타입 ──────────────────────────────────────────────────────────────────────
 
-interface TraitSubOption {
-  code: number | null;
-  totalGames: number;
-  pickRate: number;
-  winRate: number;
-}
-
-interface TraitSecondaryInfo {
-  secGroup: TraitGroup;
-  totalGames: number;
-  pickRate: number;
-  winRate: number;
-  optionTrait1Options: TraitSubOption[];
-  optionTrait2Options: TraitSubOption[];
-}
-
-interface TraitMainGroupData {
-  mainGroup: TraitGroup;
-  totalGames: number;
-  groupPickRate: number;
-  groupWinRate: number;
-  mainCoreOptions: TraitSubOption[];
-  sub1Options: TraitSubOption[];
-  sub2Options: TraitSubOption[];
-  secondaries: TraitSecondaryInfo[];
-}
-
 interface Props {
   characterCode: number;
   tier: string;
   patchVersion: string | null;
   bestWeapon: number | null;
-}
-
-// ─── 특성 아이콘 헬퍼 ────────────────────────────────────────────────────────────
-
-type TraitGroup = "havoc" | "fortification" | "support" | "chaos" | "unknown";
-
-function createGroupConfig(t: (key: string) => string) {
-  return {
-    havoc: {
-      letter: t("groups.havoc.letter"),
-      name: t("groups.havoc.name"),
-      bg: "bg-[color-mix(in_srgb,var(--color-danger-readable)_12%,var(--color-surface))]",
-      text: "text-[var(--color-danger-readable)]",
-      ring: "ring-[color-mix(in_srgb,var(--color-danger-readable)_36%,var(--color-border))]",
-    },
-    fortification: {
-      letter: t("groups.fortification.letter"),
-      name: t("groups.fortification.name"),
-      bg: "bg-[color-mix(in_srgb,var(--color-accent)_12%,var(--color-surface))]",
-      text: "text-[var(--color-accent-foreground)]",
-      ring: "ring-[color-mix(in_srgb,var(--color-accent)_36%,var(--color-border))]",
-    },
-    support: {
-      letter: t("groups.support.letter"),
-      name: t("groups.support.name"),
-      bg: "bg-[color-mix(in_srgb,var(--color-success)_12%,var(--color-surface))]",
-      text: "text-[var(--color-success)]",
-      ring: "ring-[color-mix(in_srgb,var(--color-success)_36%,var(--color-border))]",
-    },
-    chaos: {
-      letter: t("groups.chaos.letter"),
-      name: t("groups.chaos.name"),
-      bg: "bg-[color-mix(in_srgb,var(--color-trait-chaos)_12%,var(--color-surface))]",
-      text: "text-[var(--color-trait-chaos)]",
-      ring: "ring-[color-mix(in_srgb,var(--color-trait-chaos)_36%,var(--color-border))]",
-    },
-    unknown: {
-      letter: t("groups.unknown.letter"),
-      name: t("groups.unknown.name"),
-      bg: "bg-[var(--color-surface-2)]",
-      text: "text-[var(--color-muted-foreground)]",
-      ring: "ring-[var(--color-border)]",
-    },
-  } satisfies Record<
-    TraitGroup,
-    { letter: string; name: string; bg: string; text: string; ring: string }
-  >;
+  mainCore?: number | null;
+  fallbackTacticalSkills?: TacticalSkillItem[];
 }
 
 function createSlotLabels(t: (key: string) => string): Record<(typeof SLOTS)[number], string> {
@@ -124,174 +54,35 @@ function createSlotLabels(t: (key: string) => string): Record<(typeof SLOTS)[num
   };
 }
 
-function getTraitGroup(code: number): TraitGroup {
-  if (code === 7000501) return "chaos"; // 벽력: 혼돈 메인 특성
-  const sub = Math.floor(code / 100);
-  if (sub === 70107) return "chaos";
-  if (sub === 71108) return "support";
-
-  const prefix = Math.floor(code / 100000);
-  if (prefix === 70) return "havoc";
-  if (prefix === 71) return "fortification";
-  if (prefix === 72) return "support";
-  if (prefix === 73) return "chaos";
-  return "unknown";
-}
-
-function TraitIconSmall({ code, size = 24 }: { code: number; size?: number }) {
-  const t = useTranslations("characterDetailed");
-  const { l10n } = useL10n();
-  const [imgError, setImgError] = React.useState(false);
-  const description = useGameDescription("trait", code);
-  const group = getTraitGroup(code);
-  const groupConfig = React.useMemo(() => createGroupConfig(t), [t]);
-  const config = groupConfig[group];
-  const name = l10n.get(`Trait/Name/${code}`) ?? String(code);
-
-  const icon = !hasTraitIcon(code) ? (
-    <span
-      aria-hidden="true"
-      className="inline-flex shrink-0 rounded-sm bg-[var(--color-surface-2)]"
-      style={{ width: size, height: size }}
-    />
-  ) : imgError ? (
-    <span
-      className={cn(
-        "inline-flex items-center justify-center rounded-sm shrink-0 font-bold text-[10px]",
-        config.bg,
-        config.text
-      )}
-      style={{ width: size, height: size }}
-    >
-      {config.letter}
-    </span>
-  ) : (
-    <Image
-      src={`/TraitSkill/TraitSkillIcon_${code}.png`}
-      alt={String(code)}
-      width={size}
-      height={size}
-      className="shrink-0 rounded-sm"
-      onError={() => setImgError(true)}
-    />
-  );
-
+function BuildPickRate({ value }: { value: number }) {
   return (
-    <GameDataTooltip title={name} description={description}>
-      {icon}
-    </GameDataTooltip>
-  );
-}
-
-// ─── 헬퍼 컴포넌트 ─────────────────────────────────────────────────────────────
-
-function SectionDivider({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-2 py-1">
-      <span className="dashboard-section-title text-xs font-semibold text-[var(--color-foreground)]">
-        {title}
+    <span className={styles.pickRate}>
+      <span>{value.toFixed(1)}%</span>
+      <span className={styles.pickRateTrack} aria-hidden="true">
+        <span style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
       </span>
-      <div className="flex-1 h-px bg-[var(--color-border)]" />
-    </div>
+    </span>
   );
 }
 
-// ─── 피라미드 트리 행 ──────────────────────────────────────────────────────────
-
-function TreeRow({
-  options,
-  traitNames,
-}: {
-  options: TraitSubOption[];
-  traitNames: Record<number, string>;
-}) {
-  if (options.length === 0) return null;
-  const maxPick = Math.max(...options.map((o) => o.pickRate));
+function BuildWinRate({ value }: { value: number }) {
   return (
-    <div className="flex w-full items-start justify-center gap-1.5 sm:gap-3">
-      {options.map((opt, i) => {
-        if (opt.code == null) return null;
-        const isTop = opt.pickRate === maxPick;
-        return (
-          <div key={i} className="flex flex-col items-center shrink-0 gap-1">
-            <div
-              className={cn(
-                "rounded-full",
-                isTop
-                  ? "outline outline-1 outline-[var(--color-border)] p-0.5"
-                  : "opacity-45 grayscale"
-              )}
-            >
-              <TraitIconSmall code={opt.code} size={isTop ? 36 : 28} />
-            </div>
-            <span
-              className={cn(
-                "max-w-[44px] truncate text-center text-[10px] font-medium sm:max-w-[56px]",
-                isTop ? "text-[var(--color-foreground)]" : "text-[var(--color-muted-foreground)]"
-              )}
-            >
-              {traitNames[opt.code] ?? opt.code}
-            </span>
-            <div className="flex gap-1 sm:gap-1.5">
-              <span
-                className={cn(
-                  "text-[9px]",
-                  isTop ? "text-[var(--color-foreground)]" : "text-[var(--color-muted-foreground)]"
-                )}
-              >
-                {opt.pickRate.toFixed(1)}%
-              </span>
-              <span
-                className={cn(
-                  "text-[9px]",
-                  opt.winRate >= 12.5 ? "text-[var(--color-stat-up)]" : "text-[var(--color-danger)]"
-                )}
-              >
-                {opt.winRate.toFixed(1)}%
-              </span>
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <span className={styles.winRate} data-positive={value >= 12.5}>
+      <WinRateSpan winRate={value} />
+    </span>
   );
 }
 
-// ─── 요약 패널 행 ──────────────────────────────────────────────────────────────
-
-function SummaryRow({
-  option,
-  label,
-  traitNames,
-}: {
-  option: TraitSubOption;
-  label: string;
-  traitNames: Record<number, string>;
-}) {
-  if (option.code == null) return null;
+function AverageRpBadge({ value }: { value: number }) {
+  const rounded = Number(value.toFixed(0));
   return (
-    <div className="flex items-center gap-2.5 px-3 py-1.5">
-      <TraitIconSmall code={option.code} size={24} />
-      <div className="flex flex-col min-w-0">
-        <span className="text-xs font-medium text-[var(--color-foreground)] truncate">
-          {traitNames[option.code] ?? option.code}
-        </span>
-        <span className="text-[10px] text-[var(--color-muted-foreground)]">{label}</span>
-      </div>
-      <div className="ml-auto flex items-center gap-2 shrink-0">
-        <span className="text-[10px] text-[var(--color-foreground)]">
-          {option.pickRate.toFixed(1)}%
-        </span>
-        <span
-          className={cn(
-            "text-[10px]",
-            option.winRate >= 12.5 ? "text-[var(--color-stat-up)]" : "text-[var(--color-danger)]"
-          )}
-        >
-          {option.winRate.toFixed(1)}%
-        </span>
-      </div>
-    </div>
+    <span
+      className={styles.rpBadge}
+      data-sign={rounded > 0 ? "positive" : rounded < 0 ? "negative" : "neutral"}
+    >
+      {rounded > 0 ? "+" : ""}
+      {rounded}
+    </span>
   );
 }
 
@@ -306,90 +97,96 @@ function TopBuildsTableFiltered({
 }) {
   const t = useTranslations("characterDetailed");
   const slotLabels = React.useMemo(() => createSlotLabels(t), [t]);
+  const headingId = React.useId();
   return (
-    <div className="overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)] px-4 py-2">
-        <span className="dashboard-section-title text-xs font-semibold text-[var(--color-foreground)]">
+    <section className={styles.card} aria-labelledby={headingId}>
+      <header className={cn(styles.heading, styles.cardHeading)}>
+        <h4 id={headingId} className={styles.title}>
+          <ListOrdered size={16} aria-hidden="true" />
           {t("sections.topBuilds")}
-        </span>
-      </div>
+        </h4>
+      </header>
 
       {/* 모바일 카드 레이아웃 */}
-      <div className="sm:hidden divide-y divide-[var(--color-border)]">
+      <div className={styles.mobileBuilds}>
         {builds.map((b, i) => (
-          <div key={i} className="space-y-1.5 px-2.5 py-2">
-            <div className="flex items-center justify-between">
-              <span className={cn("text-xs font-semibold text-[var(--color-muted-foreground)]")}>
-                #{i + 1}
-              </span>
-              <div className="flex items-center gap-2 text-[11px]">
-                <span className="text-[var(--color-foreground)]">
-                  {t("labels.pickShort", { value: b.pickRate.toFixed(1) })}
-                </span>
-                <WinRateSpan winRate={b.winRate} />
-              </div>
+          <article key={i} className={styles.mobileBuild}>
+            <div className={styles.mobileBuildHeading}>
+              {t("labels.buildNumber", { number: i + 1 })}
             </div>
-            <div className="flex items-center justify-center gap-0.5 pb-0.5">
+            <div className={styles.mobileItems}>
               {SLOTS.map((s) => {
                 const code = b[s];
                 return (
-                  <div key={s} className="flex min-w-0 flex-1 justify-center">
+                  <div key={s} className={styles.mobileItem}>
+                    <span title={slotLabels[s]}>{slotLabels[s]}</span>
                     <ItemIcon
                       code={code}
                       name={code != null ? itemNames[code] : undefined}
-                      size={28}
+                      size={36}
                     />
                   </div>
                 );
               })}
             </div>
-            <div className="flex items-center justify-center gap-2.5 text-[11px] text-[var(--color-foreground)]">
-              <span>{t("labels.rankValue", { value: b.averageRank.toFixed(1) })}</span>
-              <span>{t("labels.rpValue", { value: b.averageRP.toFixed(0) })}</span>
-            </div>
-          </div>
+            <dl className={styles.mobileStats}>
+              <div>
+                <dt>{t("stats.pickRate")}</dt>
+                <dd>
+                  <BuildPickRate value={b.pickRate} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t("stats.winRate")}</dt>
+                <dd>
+                  <BuildWinRate value={b.winRate} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t("stats.averageRank")}</dt>
+                <dd>#{b.averageRank.toFixed(1)}</dd>
+              </div>
+              <div>
+                <dt>{t("stats.averageRp")}</dt>
+                <dd>
+                  <AverageRpBadge value={b.averageRP} />
+                </dd>
+              </div>
+            </dl>
+          </article>
         ))}
       </div>
 
       {/* 데스크탑 테이블 레이아웃 */}
-      <div className="hidden sm:block overflow-x-auto">
-        <table className="w-full text-sm min-w-[640px]">
+      <div className={styles.tableScroll} role="region" aria-labelledby={headingId} tabIndex={0}>
+        <table className={styles.buildTable}>
           <thead>
-            <tr className="border-b border-[var(--color-border)] text-[var(--color-muted-foreground)] text-xs">
-              <th className="px-3 py-2 text-left font-medium w-8">#</th>
+            <tr>
+              <th scope="col" className={styles.buildRankCell}>
+                #
+              </th>
               {SLOTS.map((s) => (
-                <th key={s} className="min-w-24 px-2 py-2 text-center font-medium">
+                <th key={s} scope="col" className={styles.buildItemCell}>
                   {slotLabels[s]}
                 </th>
               ))}
-              <th className="px-3 py-2 text-right font-medium w-16">{t("stats.pickRate")}</th>
-              <th className="px-3 py-2 text-right font-medium w-16">{t("stats.winRate")}</th>
-              <th className="px-3 py-2 text-right font-medium w-16 whitespace-nowrap">
-                {t("stats.averageRank")}
-              </th>
-              <th className="px-3 py-2 text-right font-medium w-16">{t("stats.averageRp")}</th>
+              <th scope="col">{t("stats.pickRate")}</th>
+              <th scope="col">{t("stats.winRate")}</th>
+              <th scope="col">{t("stats.averageRank")}</th>
+              <th scope="col">{t("stats.averageRp")}</th>
             </tr>
           </thead>
           <tbody>
             {builds.map((b, i) => (
-              <tr
-                key={i}
-                className={cn(
-                  "border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-surface-2)]"
-                )}
-              >
-                <td className="px-3 py-2 text-left">
-                  <span
-                    className={cn("text-xs font-semibold text-[var(--color-muted-foreground)]")}
-                  >
-                    {i + 1}
-                  </span>
-                </td>
+              <tr key={i}>
+                <th scope="row" className={styles.buildRankCell}>
+                  {i + 1}
+                </th>
                 {SLOTS.map((s) => {
                   const code = b[s];
                   return (
-                    <td key={s} className="px-2 py-2 text-center align-top">
-                      <div className="flex min-w-24 justify-center">
+                    <td key={s} className={styles.buildItemCell}>
+                      <div className={styles.buildItemIcon}>
                         <ItemIcon
                           code={code}
                           name={code != null ? itemNames[code] : undefined}
@@ -399,24 +196,22 @@ function TopBuildsTableFiltered({
                     </td>
                   );
                 })}
-                <td className="px-3 py-2 text-right text-xs text-[var(--color-foreground)]">
-                  {b.pickRate.toFixed(1)}%
+                <td>
+                  <BuildPickRate value={b.pickRate} />
                 </td>
-                <td className="px-3 py-2 text-right text-xs">
-                  <WinRateSpan winRate={b.winRate} />
+                <td>
+                  <BuildWinRate value={b.winRate} />
                 </td>
-                <td className="px-3 py-2 text-right text-xs text-[var(--color-foreground)]">
-                  #{b.averageRank.toFixed(1)}
-                </td>
-                <td className="px-3 py-2 text-right text-xs text-[var(--color-foreground)]">
-                  {b.averageRP.toFixed(0)}
+                <td>#{b.averageRank.toFixed(1)}</td>
+                <td>
+                  <AverageRpBadge value={b.averageRP} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -432,83 +227,63 @@ function SlotPopularityGrid({
 }) {
   const t = useTranslations("characterDetailed");
   const slotLabels = React.useMemo(() => createSlotLabels(t), [t]);
-  const [selectedSlot, setSelectedSlot] = React.useState<(typeof SLOTS)[number]>(SLOTS[0]);
   const headingId = React.useId();
-  const items = [...slotPopularity[selectedSlot]].sort((a, b) => b.pickRate - a.pickRate);
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="min-w-0 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)]"
-    >
-      <h3
-        id={headingId}
-        className="dashboard-section-title px-4 py-3 text-sm font-semibold text-[var(--color-foreground)]"
-      >
-        {t("sections.slotPopularity")}
-      </h3>
-      <div
-        role="group"
-        aria-labelledby={headingId}
-        className="grid grid-cols-5 border-y border-[var(--color-border)]"
-      >
-        {SLOTS.map((slot) => (
-          <button
-            key={slot}
-            type="button"
-            aria-pressed={slot === selectedSlot}
-            onClick={() => setSelectedSlot(slot)}
-            className={cn(
-              "min-h-11 min-w-0 whitespace-nowrap border-b-2 px-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)] active:bg-[var(--color-surface-2)]",
-              slot === selectedSlot
-                ? "border-[var(--color-accent)] bg-[var(--color-surface-2)] text-[var(--color-foreground)]"
-                : "border-transparent text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)]"
-            )}
-          >
-            {slotLabels[slot]}
-          </button>
-        ))}
+    <section aria-labelledby={headingId} className={styles.card}>
+      <header className={cn(styles.heading, styles.cardHeading)}>
+        <h4 id={headingId} className={styles.title}>
+          <Layers size={16} aria-hidden="true" />
+          {t("sections.slotPopularity")}
+        </h4>
+      </header>
+      <div className={styles.slotGrid}>
+        {SLOTS.map((slot) => {
+          const items = [...slotPopularity[slot]]
+            .sort((a, b) => b.pickRate - a.pickRate)
+            .slice(0, 3);
+          const slotHeadingId = `${headingId}-${slot}`;
+          return (
+            <section key={slot} className={styles.slotColumn} aria-labelledby={slotHeadingId}>
+              <h5 id={slotHeadingId} className={styles.slotHeading}>
+                {slotLabels[slot]}
+              </h5>
+              {items.length > 0 ? (
+                <ol aria-labelledby={slotHeadingId} className={styles.slotItems}>
+                  {items.map((item, index) => {
+                    const name = itemNames[item.code] ?? String(item.code);
+                    return (
+                      <li key={item.code} className={styles.slotItem}>
+                        <div className={styles.slotItemIdentity}>
+                          <span className={styles.slotItemRank}>{index + 1}</span>
+                          <ItemIcon code={item.code} name={name} size={32} />
+                          <span className={styles.slotItemName} title={name}>
+                            {name}
+                          </span>
+                        </div>
+                        <dl className={styles.slotItemStats}>
+                          <div>
+                            <dt>{t("stats.pickRate")}</dt>
+                            <dd>{item.pickRate.toFixed(1)}%</dd>
+                          </div>
+                          <div>
+                            <dt>{t("stats.winRate")}</dt>
+                            <dd>
+                              <BuildWinRate value={item.winRate} />
+                            </dd>
+                          </div>
+                        </dl>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : (
+                <p className={styles.slotEmpty}>{t("empty.itemBuilds")}</p>
+              )}
+            </section>
+          );
+        })}
       </div>
-      <ol aria-label={slotLabels[selectedSlot]} className="divide-y divide-[var(--color-border)]">
-        {items.map((item, index) => (
-          <li
-            key={item.code}
-            className="grid grid-cols-[1rem_2.5rem_minmax(0,1fr)] items-center gap-3 px-3 py-3 sm:px-4"
-          >
-            <span className="text-xs tabular-nums text-[var(--color-muted-foreground)]">
-              {index + 1}
-            </span>
-            <ItemIcon code={item.code} name={itemNames[item.code]} size={40} />
-            <div className="min-w-0">
-              <dl className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs tabular-nums">
-                <div className="flex items-baseline gap-1 whitespace-nowrap">
-                  <dt className="text-[var(--color-muted-foreground)]">{t("stats.pickRate")}</dt>
-                  <dd className="font-semibold text-[var(--color-foreground)]">
-                    {item.pickRate.toFixed(1)}
-                    <span className="ml-0.5 font-normal text-[var(--color-muted-foreground)]">
-                      %
-                    </span>
-                  </dd>
-                </div>
-                <div className="flex items-baseline gap-1 whitespace-nowrap">
-                  <dt className="text-[var(--color-muted-foreground)]">{t("stats.winRate")}</dt>
-                  <dd className="font-semibold text-[var(--color-foreground)]">
-                    {item.winRate.toFixed(1)}
-                    <span className="ml-0.5 font-normal text-[var(--color-muted-foreground)]">
-                      %
-                    </span>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </li>
-        ))}
-      </ol>
-      {items.length === 0 && (
-        <p className="px-4 py-6 text-center text-sm text-[var(--color-muted-foreground)]">
-          {t("empty.itemBuilds")}
-        </p>
-      )}
     </section>
   );
 }
@@ -520,18 +295,20 @@ export function CharacterDetailedAnalyzer({
   tier,
   patchVersion,
   bestWeapon,
+  mainCore,
+  fallbackTacticalSkills,
 }: Props) {
   const { l10n } = useL10n();
   const { l10n: itemNamesL10n } = useL10nNamespace("item-names");
   const t = useTranslations("characterDetailed");
-  const [traitBuilds, setTraitBuilds] = React.useState<TraitMainGroupData[]>([]);
+  const [traitBuilds, setTraitBuilds] = React.useState<TraitMainGroup[]>([]);
+  const [coreRpMap, setCoreRpMap] = React.useState<Record<number, number>>({});
   const [selectedComboIdx, setSelectedComboIdx] = React.useState<number>(-1);
   const [equipData, setEquipData] = React.useState<EquipmentBuildResult | null>(null);
   const [traitLoading, setTraitLoading] = React.useState(false);
   const [equipLoading, setEquipLoading] = React.useState(false);
   const traitNames = useTraitNames(l10n);
   const itemNames = useLocalizedItemNames(itemNamesL10n);
-  const groupConfig = React.useMemo(() => createGroupConfig(t), [t]);
 
   // 메인 특성 그룹 로드
   React.useEffect(() => {
@@ -539,32 +316,54 @@ export function CharacterDetailedAnalyzer({
 
     setTraitLoading(true);
     setTraitBuilds([]);
+    setCoreRpMap({});
     setSelectedComboIdx(-1);
     setEquipData(null);
 
     const controller = new AbortController();
-    loadSnapshotTraits({ characterCode, tier, patchVersion, bestWeapon }, controller.signal)
-      .then(({ builds }) => {
+    const selection = { characterCode, tier, patchVersion, bestWeapon, mainCore };
+    Promise.all([
+      loadSnapshotTraits(selection, controller.signal),
+      loadSnapshotCoreRpMap(selection, controller.signal).catch(() => ({})),
+    ])
+      .then(([{ builds }, rpMap]) => {
         if (controller.signal.aborted) return;
         setTraitBuilds(builds);
+        setCoreRpMap(rpMap);
         if (builds.length > 0) setSelectedComboIdx(0);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setTraitBuilds([]);
+        if (!controller.signal.aborted) {
+          setTraitBuilds([]);
+          setCoreRpMap({});
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setTraitLoading(false);
       });
     return () => controller.abort();
-  }, [characterCode, tier, patchVersion, bestWeapon]);
+  }, [characterCode, tier, patchVersion, bestWeapon, mainCore]);
 
-  // 장비 빌드 로드 (조합 선택 시 — 가장 인기 있는 mainCore 기준)
-  const selectedGroup = selectedComboIdx >= 0 ? (traitBuilds[selectedComboIdx] ?? null) : null;
+  // 헤더에서 선택한 핵심 특성을 우선하고, 독립 사용 시에는 인기 특성을 선택한다.
+  const controlledGroup =
+    mainCore != null
+      ? (traitBuilds.find((group) =>
+          group.mainCoreOptions.some((option) => option.code === mainCore)
+        ) ?? null)
+      : null;
+  const selectedGroup =
+    mainCore != null
+      ? controlledGroup
+      : selectedComboIdx >= 0
+        ? (traitBuilds[selectedComboIdx] ?? null)
+        : null;
   const selectedMainCore =
+    mainCore ??
     selectedGroup?.mainCoreOptions.reduce<TraitSubOption | null>(
       (best, o) => (!best || o.pickRate > best.pickRate ? o : best),
       null
-    )?.code ?? null;
+    )?.code ??
+    null;
 
   React.useEffect(() => {
     if (selectedComboIdx < 0 || !patchVersion || selectedMainCore == null) return;
@@ -615,11 +414,6 @@ export function CharacterDetailedAnalyzer({
     );
   }
 
-  const hasPrimaryTraits =
-    selectedGroup && (selectedGroup.sub1Options.length > 0 || selectedGroup.sub2Options.length > 0);
-
-  const hasSecondaryTraits = selectedGroup && selectedGroup.secondaries.length > 0;
-
   const hasEquipData =
     equipData &&
     (equipData.topBuilds.length > 0 || SLOTS.some((s) => equipData.slotPopularity[s].length > 0));
@@ -627,281 +421,24 @@ export function CharacterDetailedAnalyzer({
   return (
     <GameDataTooltipProvider>
       <div className="space-y-3">
-        {/* 주특성 그룹 선택 */}
-        <div className="metric-card p-2.5 sm:p-3">
-          <p className="dashboard-section-title mb-1.5 text-[11px] font-semibold text-[var(--color-foreground)] sm:mb-3 sm:text-xs">
-            {t("stats.primaryTrait")}
+        {mainCore != null && !selectedGroup && (
+          <p className="py-3 text-sm text-[var(--color-muted-foreground)]">
+            {t("empty.detailed")}
           </p>
-
-          <div className="flex gap-1.5 sm:gap-2 overflow-x-auto sm:overflow-x-visible pb-1 sm:pb-0 scrollbar-hide sm:flex-wrap">
-            {traitBuilds.map((group, i) => {
-              const isSelected = selectedComboIdx === i;
-              const mConfig = groupConfig[group.mainGroup];
-              const topCore = group.mainCoreOptions.reduce<TraitSubOption | null>(
-                (best, o) => (!best || o.pickRate > best.pickRate ? o : best),
-                null
-              )?.code;
-              const barWidth = group.groupPickRate;
-              return (
-                <button
-                  key={i}
-                  onClick={() => setSelectedComboIdx(i)}
-                  className={cn(
-                    "flex flex-col rounded-md border px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs min-w-[90px] sm:min-w-[100px] shrink-0 sm:shrink touch-manipulation",
-                    isSelected
-                      ? "border-[var(--color-accent)] bg-[var(--color-accent-muted)] text-[var(--color-foreground)]"
-                      : "border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-foreground)] active:border-[var(--color-accent)] sm:hover:border-[var(--color-accent)]"
-                  )}
-                >
-                  <div className="flex items-center gap-1.5">
-                    {topCore != null && <TraitIconSmall code={topCore} size={22} />}
-                    <span className={cn("font-medium", mConfig.text)}>{mConfig.name}</span>
-                  </div>
-                  <div className="flex items-center gap-1 sm:gap-2 mt-0.5">
-                    <span
-                      className={cn(
-                        "text-[9px] sm:text-[10px]",
-                        isSelected
-                          ? "text-[var(--color-foreground)]"
-                          : "text-[var(--color-muted-foreground)]"
-                      )}
-                    >
-                      {t("labels.pickShort", { value: group.groupPickRate.toFixed(1) })}
-                    </span>
-                    <span
-                      className={cn(
-                        "text-[9px] sm:text-[10px]",
-                        group.groupWinRate >= 12.5
-                          ? "text-[var(--color-stat-up)]"
-                          : "text-[var(--color-danger)]"
-                      )}
-                    >
-                      {t("labels.winShort", { value: group.groupWinRate.toFixed(1) })}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 sm:mt-1 h-0.5 sm:h-1 w-full rounded-full bg-[var(--color-border)]">
-                    <div
-                      className={cn(
-                        "h-full rounded-full",
-                        isSelected
-                          ? "bg-[var(--color-accent)]"
-                          : "bg-[var(--color-muted-foreground)]"
-                      )}
-                      style={{ width: `${barWidth}%` }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 선택된 조합 요약 */}
-          {selectedGroup && (
-            <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] px-2.5 py-1.5 sm:justify-start sm:gap-3 sm:px-3">
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] sm:text-xs text-[var(--color-muted-foreground)]">
-                  {t("stats.total")}
-                </span>
-                <span className="text-[10px] sm:text-xs font-bold text-[var(--color-foreground)]">
-                  {t("labels.matches", { count: selectedGroup.totalGames.toLocaleString() })}
-                </span>
-              </div>
-              <div className="h-3 w-px bg-[var(--color-border)]" />
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] sm:text-xs text-[var(--color-muted-foreground)]">
-                  {t("stats.pickRate")}
-                </span>
-                <span className="text-[10px] sm:text-xs font-bold text-[var(--color-foreground)]">
-                  {selectedGroup.groupPickRate.toFixed(1)}%
-                </span>
-              </div>
-              <div className="h-3 w-px bg-[var(--color-border)]" />
-              <div className="flex items-center gap-1">
-                <span className="text-[10px] sm:text-xs text-[var(--color-muted-foreground)]">
-                  {t("stats.winRate")}
-                </span>
-                <span
-                  className={cn(
-                    "text-[10px] sm:text-xs font-bold",
-                    selectedGroup.groupWinRate >= 12.5
-                      ? "text-[var(--color-stat-up)]"
-                      : "text-[var(--color-danger)]"
-                  )}
-                >
-                  {selectedGroup.groupWinRate.toFixed(1)}%
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
+        )}
 
         {/* 선택된 조합 상세 */}
         {selectedGroup && (
           <>
-            {/* 특성 트리 + 요약 */}
-            {(hasPrimaryTraits || hasSecondaryTraits) &&
-              (() => {
-                const mainConfig = groupConfig[selectedGroup.mainGroup];
-                const topMainCore = selectedGroup.mainCoreOptions.reduce<TraitSubOption | null>(
-                  (best, o) => (!best || o.pickRate > best.pickRate ? o : best),
-                  null
-                )?.code;
-
-                return (
-                  <div className="space-y-3">
-                    <div className="flex flex-col gap-3 lg:flex-row">
-                      {/* 왼쪽: 주특성 트리 */}
-                      <div className="metric-card flex-1 p-3 sm:p-4">
-                        {hasPrimaryTraits && (
-                          <div className="flex flex-col items-center gap-2.5">
-                            {topMainCore != null && (
-                              <div className="rounded-md p-1 outline outline-1 outline-[var(--color-border)]">
-                                <TraitIconSmall code={topMainCore} size={40} />
-                              </div>
-                            )}
-                            <TreeRow
-                              options={selectedGroup.mainCoreOptions}
-                              traitNames={traitNames}
-                            />
-                            <TreeRow options={selectedGroup.sub1Options} traitNames={traitNames} />
-                            <TreeRow options={selectedGroup.sub2Options} traitNames={traitNames} />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* 오른쪽: 주특성 요약 */}
-                      <div className="metric-card shrink-0 overflow-hidden self-start lg:w-[240px]">
-                        {hasPrimaryTraits && (
-                          <>
-                            <div
-                              className={cn(
-                                "flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)]",
-                                mainConfig.bg
-                              )}
-                            >
-                              {topMainCore != null && (
-                                <TraitIconSmall code={topMainCore} size={18} />
-                              )}
-                              <span className={cn("text-xs font-semibold", mainConfig.text)}>
-                                {t("summaries.mainTrait", { name: mainConfig.name })}
-                              </span>
-                            </div>
-                            <div className="py-1 divide-y divide-[var(--color-border)]/30">
-                              {(() => {
-                                const top = [...selectedGroup.sub1Options].sort(
-                                  (a, b) => b.pickRate - a.pickRate
-                                )[0];
-                                return top ? (
-                                  <SummaryRow
-                                    option={top}
-                                    label={t("summaries.core", { name: mainConfig.name })}
-                                    traitNames={traitNames}
-                                  />
-                                ) : null;
-                              })()}
-                              {(() => {
-                                const top = [...selectedGroup.sub2Options].sort(
-                                  (a, b) => b.pickRate - a.pickRate
-                                )[0];
-                                return top ? (
-                                  <SummaryRow
-                                    option={top}
-                                    label={t("summaries.secondary", { name: mainConfig.name })}
-                                    traitNames={traitNames}
-                                  />
-                                ) : null;
-                              })()}
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* 부특성 3열 동시 표시 */}
-                    {hasSecondaryTraits && (
-                      <div className="metric-card overflow-hidden">
-                        <div className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 px-3 py-1.5">
-                          <span className="dashboard-section-title text-[11px] font-semibold text-[var(--color-foreground)] sm:text-xs">
-                            {t("sections.secondaryTraits")}
-                          </span>
-                        </div>
-                        <div className="overflow-x-auto pb-1">
-                          <div
-                            className={cn(
-                              "flex min-w-max gap-px bg-[var(--color-border)]/30 sm:grid sm:min-w-0",
-                              selectedGroup.secondaries.length === 1 && "sm:grid-cols-1",
-                              selectedGroup.secondaries.length === 2 && "sm:grid-cols-2",
-                              selectedGroup.secondaries.length >= 3 && "sm:grid-cols-3"
-                            )}
-                          >
-                            {selectedGroup.secondaries.map((sec, si) => {
-                              const secConfig = groupConfig[sec.secGroup];
-                              return (
-                                <div
-                                  key={si}
-                                  className="min-w-[220px] overflow-hidden bg-[var(--color-surface)] p-2.5 sm:min-w-0 sm:p-3"
-                                >
-                                  {/* 부특성 그룹 헤더 */}
-                                  <div className="mb-2.5 flex min-w-0 items-center justify-between gap-2">
-                                    <div className="flex min-w-0 items-center gap-2">
-                                      <div
-                                        className={cn(
-                                          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
-                                          secConfig.bg
-                                        )}
-                                      >
-                                        <span
-                                          className={cn("text-xs font-semibold", secConfig.text)}
-                                        >
-                                          {secConfig.letter}
-                                        </span>
-                                      </div>
-                                      <span
-                                        className={cn(
-                                          "truncate text-xs font-semibold",
-                                          secConfig.text
-                                        )}
-                                      >
-                                        {secConfig.name}
-                                      </span>
-                                    </div>
-                                    <div className="flex shrink-0 gap-1.5 text-[10px] sm:gap-2">
-                                      <span className="whitespace-nowrap text-[var(--color-muted-foreground)]">
-                                        {t("labels.pickShort", { value: sec.pickRate.toFixed(0) })}
-                                      </span>
-                                      <span
-                                        className={cn(
-                                          "whitespace-nowrap",
-                                          sec.winRate >= 12.5
-                                            ? "text-[var(--color-stat-up)]"
-                                            : "text-[var(--color-danger)]"
-                                        )}
-                                      >
-                                        {t("labels.winShort", { value: sec.winRate.toFixed(1) })}
-                                      </span>
-                                    </div>
-                                  </div>
-                                  {/* 부특성 트리 */}
-                                  <div className="flex min-w-0 flex-col items-center gap-2">
-                                    <TreeRow
-                                      options={sec.optionTrait1Options}
-                                      traitNames={traitNames}
-                                    />
-                                    <TreeRow
-                                      options={sec.optionTrait2Options}
-                                      traitNames={traitNames}
-                                    />
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
+            <TraitTreeMatrix
+              key={`${characterCode}:${tier}:${patchVersion}:${bestWeapon}`}
+              group={selectedGroup}
+              traitNames={traitNames}
+              coreRpMap={coreRpMap}
+              mainCore={selectedMainCore}
+              primaryGroups={mainCore == null ? traitBuilds : undefined}
+              onPrimaryChange={(group) => setSelectedComboIdx(traitBuilds.indexOf(group))}
+            />
 
             <CharacterSkillBuildAnalyzer
               characterCode={characterCode}
@@ -909,6 +446,7 @@ export function CharacterDetailedAnalyzer({
               patchVersion={patchVersion}
               bestWeapon={bestWeapon}
               mainCore={selectedMainCore}
+              fallbackTacticalSkills={fallbackTacticalSkills}
             />
 
             {/* 아이템 빌드 */}
@@ -919,7 +457,12 @@ export function CharacterDetailedAnalyzer({
               </div>
             ) : hasEquipData ? (
               <div className="space-y-3">
-                <SectionDivider title={t("sections.itemBuilds")} />
+                <header className={styles.heading}>
+                  <h3 className={styles.title}>
+                    <Layers size={16} aria-hidden="true" />
+                    {t("sections.itemBuilds")}
+                  </h3>
+                </header>
                 {equipData!.topBuilds.length > 0 && (
                   <TopBuildsTableFiltered builds={sortedTopBuilds} itemNames={itemNames} />
                 )}

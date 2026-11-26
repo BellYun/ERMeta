@@ -6,16 +6,20 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import type { CharacterSkillBuildResult } from "@/app/api/builds/skills/route";
 import { useL10nNamespace } from "@/components/L10nProvider";
+import type { TacticalSkillItem } from "@/lib/characterAnalysisData";
 import {
   getSkillSlotLabel,
   getSkillMasteryOrder,
   mergeSkillOrderChoices,
   normalizeSkillGroupCode,
+  resolveTacticalSkillGroupCode,
   type SkillOrderChoice,
+  type TacticalSkillChoice,
 } from "@/lib/characterBuildChoices";
 import { loadSnapshotSkills } from "@/lib/characterBuildSnapshot";
 import { getCharacterSkillIconUrl } from "@/lib/characterSkillIcons";
 import { cn } from "@/lib/utils";
+import styles from "./CharacterBuildAnalyzer.module.css";
 
 interface CharacterSkillBuildAnalyzerProps {
   characterCode: number;
@@ -23,6 +27,7 @@ interface CharacterSkillBuildAnalyzerProps {
   patchVersion: string | null;
   bestWeapon: number | null;
   mainCore: number | null;
+  fallbackTacticalSkills?: TacticalSkillItem[];
 }
 
 const EMPTY_RESULT: CharacterSkillBuildResult = {
@@ -67,27 +72,27 @@ function SkillOrderPanel({
   const visibleOrders = showAll ? orders : orders.slice(0, 2);
 
   return (
-    <div className="metric-card min-w-0 overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 px-3 py-2">
-        <GitBranch className="h-4 w-4 text-[var(--color-accent-foreground)]" />
-        <h3 className="dashboard-section-title text-xs font-semibold text-[var(--color-foreground)]">
+    <div className={cn(styles.card, "flex flex-col")}>
+      <header className={cn(styles.heading, styles.cardHeading)}>
+        <h4 className={styles.title}>
+          <GitBranch size={16} aria-hidden="true" />
           {t("sections.skillMasterOrder")}
-        </h3>
-      </div>
+        </h4>
+      </header>
 
       {orders.length === 0 ? (
         <div className="flex min-h-40 items-center justify-center px-4 py-8 text-center text-sm text-[var(--color-muted-foreground)]">
           {t("empty.skillBuilds")}
         </div>
       ) : (
-        <div>
-          <div className="hidden grid-cols-[minmax(174px,0.6fr)_minmax(0,1.65fr)_minmax(118px,0.45fr)] gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/30 px-3 py-1.5 text-[10px] font-medium text-[var(--color-muted-foreground)] md:grid">
+        <div className="flex flex-1 flex-col">
+          <div className="hidden grid-cols-[minmax(174px,0.6fr)_minmax(0,1.65fr)_minmax(118px,0.45fr)] gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/30 px-3 py-1.5 text-xs font-medium text-[var(--color-muted-foreground)] md:grid">
             <span>{t("labels.masterOrder")}</span>
             <span>{t("labels.levelOrder")}</span>
             <span>{t("labels.performance")}</span>
           </div>
 
-          <div className="divide-y divide-[var(--color-border)]">
+          <div className="flex-1 divide-y divide-[var(--color-border)]">
             {visibleOrders.map((order, orderIndex) => {
               const visibleSkills = order.skills.slice(0, SKILL_ORDER_LEVEL_LIMIT);
               const masteryOrder = getSkillMasteryOrder(characterCode, visibleSkills);
@@ -98,7 +103,7 @@ function SkillOrderPanel({
               return (
                 <article
                   key={`${order.skills.join("-")}-${orderIndex}`}
-                  className="grid min-w-0 gap-3 px-3 py-3 md:grid-cols-[minmax(174px,0.6fr)_minmax(0,1.65fr)_minmax(118px,0.45fr)] md:items-center"
+                  className="grid min-w-0 gap-3 px-3 py-3 md:min-h-24 md:grid-cols-[minmax(174px,0.6fr)_minmax(0,1.65fr)_minmax(118px,0.45fr)] md:items-center"
                 >
                   <div className="min-w-0">
                     <span className="mb-2 block text-[10px] font-medium text-[var(--color-muted-foreground)] md:hidden">
@@ -187,7 +192,7 @@ function SkillOrderPanel({
                     </ol>
                   </div>
 
-                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 border-t border-[var(--color-border)] pt-2 text-[10px] tabular-nums md:block md:border-l md:border-t-0 md:pl-3 md:pt-0">
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 border-t border-[var(--color-border)] pt-2 text-xs tabular-nums md:block md:border-l md:border-t-0 md:pl-3 md:pt-0">
                     <div className="flex items-center justify-between gap-2">
                       <dt className="text-[var(--color-muted-foreground)]">
                         {t("stats.pickRate")}
@@ -224,12 +229,12 @@ function SkillOrderPanel({
           </div>
 
           {orders.length > 2 && (
-            <div className="border-t border-[var(--color-border)] p-2">
+            <div className="mt-auto border-t border-[var(--color-border)] p-2">
               <button
                 type="button"
                 aria-expanded={showAll}
                 onClick={() => setShowAll((current) => !current)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-[11px] font-semibold text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 {showAll
                   ? tierRankingT("collapse")
@@ -247,21 +252,149 @@ function SkillOrderPanel({
   );
 }
 
-function TacticalSkillPanel() {
-  const t = useTranslations("characterDetailed");
+function TacticalSkillIcon({ code }: { code: number }) {
+  const [failed, setFailed] = React.useState(false);
 
   return (
-    <div className="metric-card min-w-0 overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60 px-3 py-2">
-        <Sparkles className="h-4 w-4 text-[var(--color-accent-foreground)]" />
-        <h3 className="dashboard-section-title text-xs font-semibold text-[var(--color-foreground)]">
-          {t("sections.tacticalSkills")}
-        </h3>
-      </div>
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-accent)]">
+      {failed ? (
+        <Sparkles size={16} aria-hidden="true" />
+      ) : (
+        <Image
+          src={`/images/tactical-skills/${code}.webp`}
+          alt=""
+          width={32}
+          height={32}
+          unoptimized
+          onError={() => setFailed(true)}
+        />
+      )}
+    </span>
+  );
+}
 
-      <div className="flex min-h-40 items-center justify-center px-4 py-8 text-center text-sm text-[var(--color-muted-foreground)]">
-        {t("empty.tacticalSkills")}
-      </div>
+export function TacticalSkillPanel({
+  skills,
+  skillNames,
+  fallbackTacticalSkills = [],
+}: {
+  skills: TacticalSkillChoice[];
+  skillNames: Map<string, string>;
+  fallbackTacticalSkills?: TacticalSkillItem[];
+}) {
+  const t = useTranslations("characterDetailed");
+  const cheatSheetT = useTranslations("characterRebuild.cheatSheet");
+  const synergyT = useTranslations("synergyResults");
+  const tierRankingT = useTranslations("tierRanking");
+  const [showAll, setShowAll] = React.useState(false);
+  const choices = skills.length > 0 ? skills : fallbackTacticalSkills;
+  const allSkills = [...choices].sort((left, right) => right.pickRate - left.pickRate);
+  const visibleSkills = showAll ? allSkills : allSkills.slice(0, 2);
+
+  return (
+    <div className={cn(styles.card, "flex flex-col")}>
+      <header className={cn(styles.heading, styles.cardHeading)}>
+        <h4 className={styles.title}>
+          <Sparkles size={16} aria-hidden="true" />
+          {t("sections.tacticalSkills")}
+        </h4>
+      </header>
+
+      {allSkills.length === 0 ? (
+        <div className="flex min-h-40 items-center justify-center px-4 py-8 text-center text-sm text-[var(--color-muted-foreground)]">
+          {t("empty.tacticalSkills")}
+        </div>
+      ) : (
+        <div className="flex flex-1 flex-col">
+          <ul className="m-0 grid flex-1 auto-rows-fr list-none divide-y divide-[var(--color-border)] p-0">
+            {visibleSkills.map((skill) => {
+              const groupCode = resolveTacticalSkillGroupCode(skill.code);
+              const name = stripGameMarkup(
+                skillNames.get(`Skill/Group/Name/${groupCode}`) ??
+                  skillNames.get(`Skill/Group/Name/${skill.code}`) ??
+                  skillNames.get(`Skill/Code/Name/${skill.code}`) ??
+                  skillNames.get(`TacticalSkillSet/Code/Name/${skill.code}`) ??
+                  String(skill.code)
+              );
+              const averageRP = "averageRP" in skill ? skill.averageRP : skill.avgRp;
+              const levelSource =
+                "totalGames" in skill
+                  ? fallbackTacticalSkills.find(
+                      (fallback) => resolveTacticalSkillGroupCode(fallback.code) === groupCode
+                    )
+                  : skill;
+              const level = levelSource?.maxLevel || levelSource?.avgLevel;
+
+              return (
+                <li
+                  key={skill.code}
+                  className="flex min-w-0 flex-col justify-center gap-2 px-3 py-3 md:min-h-24"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <TacticalSkillIcon code={groupCode} />
+                    <div className="min-w-0">
+                      <h5 className="text-xs font-semibold break-words text-[var(--color-foreground)]">
+                        {name}
+                      </h5>
+                      {level != null && level > 0 && (
+                        <span className="block text-[10px] leading-4 text-[var(--color-muted-foreground)]">
+                          {cheatSheetT("tacticalLevel", { level: Math.round(level) })}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <dl className="grid min-w-0 grid-cols-3 gap-2 text-xs leading-tight tabular-nums">
+                    <div>
+                      <dt className="text-[var(--color-muted-foreground)]">{t("stats.pickRate")}</dt>
+                      <dd className="mt-0.5 font-semibold text-[var(--color-accent)]">
+                        {skill.pickRate.toFixed(1)}%
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[var(--color-muted-foreground)]">{t("stats.winRate")}</dt>
+                      <dd
+                        className={cn(
+                          "mt-0.5 font-semibold",
+                          skill.winRate >= 12.5
+                            ? "text-[var(--color-stat-up)]"
+                            : "text-[var(--color-foreground)]"
+                        )}
+                      >
+                        {skill.winRate.toFixed(1)}%
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[var(--color-muted-foreground)]">{t("stats.averageRp")}</dt>
+                      <dd className="mt-0.5 font-semibold text-[var(--color-foreground)]">
+                        {averageRP != null ? formatSigned(averageRP) : "—"}
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+
+          {allSkills.length > 2 && (
+            <div className="mt-auto border-t border-[var(--color-border)] p-2">
+              <button
+                type="button"
+                aria-expanded={showAll}
+                onClick={() => setShowAll((current) => !current)}
+                className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-[11px] font-semibold text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+              >
+                {showAll
+                  ? tierRankingT("collapse")
+                  : synergyT("more", { visible: visibleSkills.length, total: allSkills.length })}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn("h-3.5 w-3.5 transition-transform", showAll && "rotate-180")}
+                />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -272,6 +405,7 @@ export function CharacterSkillBuildAnalyzer({
   patchVersion,
   bestWeapon,
   mainCore,
+  fallbackTacticalSkills,
 }: CharacterSkillBuildAnalyzerProps) {
   const t = useTranslations("characterDetailed");
   const { l10n: skillNames } = useL10nNamespace("skill-names");
@@ -313,12 +447,12 @@ export function CharacterSkillBuildAnalyzer({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 py-1">
-        <span className="dashboard-section-title text-xs font-semibold text-[var(--color-foreground)]">
+      <header className={styles.heading}>
+        <h3 className={styles.title}>
+          <GitBranch size={16} aria-hidden="true" />
           {t("sections.skillChoices")}
-        </span>
-        <div className="h-px flex-1 bg-[var(--color-border)]" />
-      </div>
+        </h3>
+      </header>
 
       {loading ? (
         <div className="grid gap-3 lg:grid-cols-[minmax(0,2.1fr)_minmax(220px,0.55fr)]">
@@ -334,7 +468,11 @@ export function CharacterSkillBuildAnalyzer({
             orders={mergedSkillOrders}
             skillNames={skillNames}
           />
-          <TacticalSkillPanel />
+          <TacticalSkillPanel
+            skills={data.tacticalSkills}
+            skillNames={skillNames}
+            fallbackTacticalSkills={fallbackTacticalSkills}
+          />
         </div>
       )}
     </div>
