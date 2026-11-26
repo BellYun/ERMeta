@@ -6,6 +6,12 @@ export function comparePatchVersionsDescending(left: string, right: string): num
   return rightMajor - leftMajor || rightMinor - leftMinor;
 }
 
+/** The same patch number in the previous season (12.7 → 11.7). */
+export function getPreviousSeasonPatchVersion(version: string): string {
+  const [major, minor] = version.split(".").map(Number);
+  return `${major - 1}.${minor}`;
+}
+
 export function isPublicPatchVersion(version: string): boolean {
   return (
     /^\d+\.\d+$/.test(version) &&
