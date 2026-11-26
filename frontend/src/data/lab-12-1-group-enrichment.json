@@ -1,0 +1,951 @@
+{
+  "탱커-4": {
+    "total12Games": 37148,
+    "radar": {
+      "firepower": 40,
+      "killDecisiveness": 47,
+      "ccContribution": 73,
+      "survivability": 78,
+      "lateGamePower": 54
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "탱커-8": {
+    "total12Games": 2939,
+    "radar": {
+      "firepower": 31,
+      "killDecisiveness": 37,
+      "ccContribution": 76,
+      "survivability": 74,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "탱커-12": {
+    "total12Games": 7519,
+    "radar": {
+      "firepower": 29,
+      "killDecisiveness": 38,
+      "ccContribution": 65,
+      "survivability": 71,
+      "lateGamePower": 54
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "탱커-10": {
+    "total12Games": 36814,
+    "radar": {
+      "firepower": 28,
+      "killDecisiveness": 51,
+      "ccContribution": 76,
+      "survivability": 72,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "탱커-1": {
+    "total12Games": 7519,
+    "radar": {
+      "firepower": 29,
+      "killDecisiveness": 38,
+      "ccContribution": 65,
+      "survivability": 71,
+      "lateGamePower": 54
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "탱커-9": {
+    "total12Games": 27494,
+    "radar": {
+      "firepower": 35,
+      "killDecisiveness": 37,
+      "ccContribution": 74,
+      "survivability": 68,
+      "lateGamePower": 54
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "탱커-11": {
+    "total12Games": 24437,
+    "radar": {
+      "firepower": 34,
+      "killDecisiveness": 42,
+      "ccContribution": 87,
+      "survivability": 71,
+      "lateGamePower": 55
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-13": {
+    "total12Games": 146917,
+    "radar": {
+      "firepower": 44,
+      "killDecisiveness": 61,
+      "ccContribution": 40,
+      "survivability": 50,
+      "lateGamePower": 48
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-14": {
+    "total12Games": 94311,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 51,
+      "ccContribution": 53,
+      "survivability": 59,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-8": {
+    "total12Games": 46223,
+    "radar": {
+      "firepower": 38,
+      "killDecisiveness": 59,
+      "ccContribution": 46,
+      "survivability": 54,
+      "lateGamePower": 48
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "전사-24": {
+    "total12Games": 57550,
+    "radar": {
+      "firepower": 47,
+      "killDecisiveness": 66,
+      "ccContribution": 40,
+      "survivability": 50,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-23": {
+    "total12Games": 57156,
+    "radar": {
+      "firepower": 38,
+      "killDecisiveness": 50,
+      "ccContribution": 54,
+      "survivability": 60,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "전사-11": {
+    "total12Games": 76148,
+    "radar": {
+      "firepower": 40,
+      "killDecisiveness": 49,
+      "ccContribution": 49,
+      "survivability": 54,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-2": {
+    "total12Games": 47876,
+    "radar": {
+      "firepower": 38,
+      "killDecisiveness": 53,
+      "ccContribution": 52,
+      "survivability": 54,
+      "lateGamePower": 46
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "전사-10": {
+    "total12Games": 119989,
+    "radar": {
+      "firepower": 43,
+      "killDecisiveness": 58,
+      "ccContribution": 43,
+      "survivability": 51,
+      "lateGamePower": 48
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-4": {
+    "total12Games": 27221,
+    "radar": {
+      "firepower": 42,
+      "killDecisiveness": 57,
+      "ccContribution": 50,
+      "survivability": 56,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "전사-17": {
+    "total12Games": 61310,
+    "radar": {
+      "firepower": 47,
+      "killDecisiveness": 58,
+      "ccContribution": 43,
+      "survivability": 52,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "전사-20": {
+    "total12Games": 29994,
+    "radar": {
+      "firepower": 36,
+      "killDecisiveness": 50,
+      "ccContribution": 58,
+      "survivability": 55,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-27": {
+    "total12Games": 25743,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 53,
+      "ccContribution": 52,
+      "survivability": 61,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "전사-6": {
+    "total12Games": 8544,
+    "radar": {
+      "firepower": 41,
+      "killDecisiveness": 52,
+      "ccContribution": 63,
+      "survivability": 62,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "frontToBack"
+  },
+  "전사-1": {
+    "total12Games": 39914,
+    "radar": {
+      "firepower": 36,
+      "killDecisiveness": 50,
+      "ccContribution": 65,
+      "survivability": 58,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "전사-12": {
+    "total12Games": 94178,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 46,
+      "ccContribution": 40,
+      "survivability": 51,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "전사-5": {
+    "total12Games": 99010,
+    "radar": {
+      "firepower": 43,
+      "killDecisiveness": 64,
+      "ccContribution": 39,
+      "survivability": 50,
+      "lateGamePower": 47
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-19": {
+    "total12Games": 6874,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 52,
+      "ccContribution": 53,
+      "survivability": 58,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-26": {
+    "total12Games": 10130,
+    "radar": {
+      "firepower": 44,
+      "killDecisiveness": 81,
+      "ccContribution": 32,
+      "survivability": 48,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-18": {
+    "total12Games": 56154,
+    "radar": {
+      "firepower": 42,
+      "killDecisiveness": 65,
+      "ccContribution": 46,
+      "survivability": 53,
+      "lateGamePower": 48
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-25": {
+    "total12Games": 17004,
+    "radar": {
+      "firepower": 42,
+      "killDecisiveness": 67,
+      "ccContribution": 43,
+      "survivability": 53,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-22": {
+    "total12Games": 26670,
+    "radar": {
+      "firepower": 54,
+      "killDecisiveness": 63,
+      "ccContribution": 31,
+      "survivability": 47,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-9": {
+    "total12Games": 61536,
+    "radar": {
+      "firepower": 41,
+      "killDecisiveness": 49,
+      "ccContribution": 41,
+      "survivability": 52,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "전사-16": {
+    "total12Games": 69665,
+    "radar": {
+      "firepower": 41,
+      "killDecisiveness": 46,
+      "ccContribution": 40,
+      "survivability": 50,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "전사-21": {
+    "total12Games": 51004,
+    "radar": {
+      "firepower": 47,
+      "killDecisiveness": 53,
+      "ccContribution": 43,
+      "survivability": 46,
+      "lateGamePower": 47
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "전사-3": {
+    "total12Games": 26043,
+    "radar": {
+      "firepower": 34,
+      "killDecisiveness": 47,
+      "ccContribution": 75,
+      "survivability": 46,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "암살자-1": {
+    "total12Games": 22545,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 56,
+      "ccContribution": 44,
+      "survivability": 46,
+      "lateGamePower": 47
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "암살자-4": {
+    "total12Games": 8382,
+    "radar": {
+      "firepower": 30,
+      "killDecisiveness": 51,
+      "ccContribution": 41,
+      "survivability": 52,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "암살자-3": {
+    "total12Games": 13778,
+    "radar": {
+      "firepower": 37,
+      "killDecisiveness": 62,
+      "ccContribution": 52,
+      "survivability": 52,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "암살자-2": {
+    "total12Games": 13778,
+    "radar": {
+      "firepower": 37,
+      "killDecisiveness": 62,
+      "ccContribution": 52,
+      "survivability": 52,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-13": {
+    "total12Games": 71263,
+    "radar": {
+      "firepower": 44,
+      "killDecisiveness": 44,
+      "ccContribution": 57,
+      "survivability": 40,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "long",
+    "combatPlan": "peel"
+  },
+  "스킬딜러-2": {
+    "total12Games": 20934,
+    "radar": {
+      "firepower": 45,
+      "killDecisiveness": 47,
+      "ccContribution": 39,
+      "survivability": 38,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "long",
+    "combatPlan": "zoneControl"
+  },
+  "스킬딜러-10": {
+    "total12Games": 29034,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 38,
+      "ccContribution": 54,
+      "survivability": 40,
+      "lateGamePower": 53
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "long",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-1": {
+    "total12Games": 105442,
+    "radar": {
+      "firepower": 45,
+      "killDecisiveness": 45,
+      "ccContribution": 53,
+      "survivability": 41,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-16": {
+    "total12Games": 34827,
+    "radar": {
+      "firepower": 45,
+      "killDecisiveness": 43,
+      "ccContribution": 40,
+      "survivability": 40,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "long",
+    "combatPlan": "frontToBack"
+  },
+  "스킬딜러-6": {
+    "total12Games": 24116,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 40,
+      "ccContribution": 49,
+      "survivability": 41,
+      "lateGamePower": 54
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-14": {
+    "total12Games": 8572,
+    "radar": {
+      "firepower": 51,
+      "killDecisiveness": 46,
+      "ccContribution": 43,
+      "survivability": 47,
+      "lateGamePower": 53
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "mid",
+    "combatPlan": "peel"
+  },
+  "스킬딜러-5": {
+    "total12Games": 70092,
+    "radar": {
+      "firepower": 42,
+      "killDecisiveness": 47,
+      "ccContribution": 47,
+      "survivability": 40,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-20": {
+    "total12Games": 41698,
+    "radar": {
+      "firepower": 50,
+      "killDecisiveness": 52,
+      "ccContribution": 41,
+      "survivability": 45,
+      "lateGamePower": 46
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "peel"
+  },
+  "스킬딜러-17": {
+    "total12Games": 27458,
+    "radar": {
+      "firepower": 46,
+      "killDecisiveness": 39,
+      "ccContribution": 39,
+      "survivability": 40,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "peel"
+  },
+  "스킬딜러-18": {
+    "total12Games": 58209,
+    "radar": {
+      "firepower": 46,
+      "killDecisiveness": 43,
+      "ccContribution": 43,
+      "survivability": 41,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "long",
+    "combatPlan": "frontToBack"
+  },
+  "스킬딜러-4": {
+    "total12Games": 2605,
+    "radar": {
+      "firepower": 33,
+      "killDecisiveness": 34,
+      "ccContribution": 41,
+      "survivability": 42,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "VULNERABLE",
+    "rangeProfile": "long",
+    "combatPlan": "peel"
+  },
+  "스킬딜러-11": {
+    "total12Games": 61348,
+    "radar": {
+      "firepower": 42,
+      "killDecisiveness": 47,
+      "ccContribution": 44,
+      "survivability": 40,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-12": {
+    "total12Games": 44403,
+    "radar": {
+      "firepower": 46,
+      "killDecisiveness": 48,
+      "ccContribution": 56,
+      "survivability": 42,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-19": {
+    "total12Games": 6621,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 47,
+      "ccContribution": 73,
+      "survivability": 44,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "mid",
+    "combatPlan": "peel"
+  },
+  "스킬딜러-8": {
+    "total12Games": 9369,
+    "radar": {
+      "firepower": 37,
+      "killDecisiveness": 45,
+      "ccContribution": 42,
+      "survivability": 40,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-15": {
+    "total12Games": 7720,
+    "radar": {
+      "firepower": 38,
+      "killDecisiveness": 41,
+      "ccContribution": 66,
+      "survivability": 40,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-9": {
+    "total12Games": 25952,
+    "radar": {
+      "firepower": 51,
+      "killDecisiveness": 51,
+      "ccContribution": 40,
+      "survivability": 39,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-3": {
+    "total12Games": 20939,
+    "radar": {
+      "firepower": 38,
+      "killDecisiveness": 41,
+      "ccContribution": 54,
+      "survivability": 42,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "스킬딜러-7": {
+    "total12Games": 61205,
+    "radar": {
+      "firepower": 45,
+      "killDecisiveness": 42,
+      "ccContribution": 55,
+      "survivability": 41,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "long",
+    "combatPlan": "peel"
+  },
+  "원거리 딜러-9": {
+    "total12Games": 42230,
+    "radar": {
+      "firepower": 60,
+      "killDecisiveness": 56,
+      "ccContribution": 43,
+      "survivability": 39,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "mid",
+    "combatPlan": "peel"
+  },
+  "원거리 딜러-5": {
+    "total12Games": 75310,
+    "radar": {
+      "firepower": 60,
+      "killDecisiveness": 57,
+      "ccContribution": 34,
+      "survivability": 39,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "long",
+    "combatPlan": "peel"
+  },
+  "원거리 딜러-10": {
+    "total12Games": 48110,
+    "radar": {
+      "firepower": 58,
+      "killDecisiveness": 58,
+      "ccContribution": 32,
+      "survivability": 40,
+      "lateGamePower": 48
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "mid",
+    "combatPlan": "zoneControl"
+  },
+  "원거리 딜러-4": {
+    "total12Games": 15362,
+    "radar": {
+      "firepower": 61,
+      "killDecisiveness": 58,
+      "ccContribution": 45,
+      "survivability": 40,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "long",
+    "combatPlan": "zoneControl"
+  },
+  "원거리 딜러-3": {
+    "total12Games": 6909,
+    "radar": {
+      "firepower": 59,
+      "killDecisiveness": 52,
+      "ccContribution": 28,
+      "survivability": 41,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "long",
+    "combatPlan": "frontToBack"
+  },
+  "원거리 딜러-2": {
+    "total12Games": 47324,
+    "radar": {
+      "firepower": 60,
+      "killDecisiveness": 55,
+      "ccContribution": 37,
+      "survivability": 39,
+      "lateGamePower": 51
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "mid",
+    "combatPlan": "peel"
+  },
+  "원거리 딜러-7": {
+    "total12Games": 4006,
+    "radar": {
+      "firepower": 42,
+      "killDecisiveness": 48,
+      "ccContribution": 36,
+      "survivability": 53,
+      "lateGamePower": 57
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "mid",
+    "combatPlan": "peel"
+  },
+  "원거리 딜러-8": {
+    "total12Games": 3647,
+    "radar": {
+      "firepower": 49,
+      "killDecisiveness": 54,
+      "ccContribution": 34,
+      "survivability": 41,
+      "lateGamePower": 59
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "dive"
+  },
+  "원거리 딜러-1": {
+    "total12Games": 7172,
+    "radar": {
+      "firepower": 39,
+      "killDecisiveness": 44,
+      "ccContribution": 47,
+      "survivability": 39,
+      "lateGamePower": 56
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "mid",
+    "combatPlan": "peel"
+  },
+  "지원가-1": {
+    "total12Games": 3567,
+    "radar": {
+      "firepower": 24,
+      "killDecisiveness": 38,
+      "ccContribution": 48,
+      "survivability": 50,
+      "lateGamePower": 48
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "지원가-2": {
+    "total12Games": 977,
+    "radar": {
+      "firepower": 21,
+      "killDecisiveness": 36,
+      "ccContribution": 73,
+      "survivability": 54,
+      "lateGamePower": 56
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "지원가-3": {
+    "total12Games": 4641,
+    "radar": {
+      "firepower": 20,
+      "killDecisiveness": 35,
+      "ccContribution": 43,
+      "survivability": 46,
+      "lateGamePower": 56
+    },
+    "clutchStyle": "VULNERABLE",
+    "rangeProfile": "melee",
+    "combatPlan": "peel"
+  },
+  "탱커-editorial-미르카-매그너스-망치": {
+    "total12Games": 39066,
+    "radar": {
+      "firepower": 33,
+      "killDecisiveness": 36,
+      "ccContribution": 68,
+      "survivability": 66,
+      "lateGamePower": 55
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "dive"
+  },
+  "탱커-editorial-레녹스-일레븐-에스텔": {
+    "total12Games": 71149,
+    "radar": {
+      "firepower": 30,
+      "killDecisiveness": 41,
+      "ccContribution": 65,
+      "survivability": 71,
+      "lateGamePower": 53
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "전사-editorial-선봉-지속-압박": {
+    "total12Games": 53910,
+    "radar": {
+      "firepower": 41,
+      "killDecisiveness": 54,
+      "ccContribution": 59,
+      "survivability": 60,
+      "lateGamePower": 49
+    },
+    "clutchStyle": "TACTICAL_BALANCED",
+    "rangeProfile": "melee",
+    "combatPlan": "zoneControl"
+  },
+  "전사-editorial-알렉스": {
+    "total12Games": 2817,
+    "radar": {
+      "firepower": 41,
+      "killDecisiveness": 44,
+      "ccContribution": 60,
+      "survivability": 52,
+      "lateGamePower": 50
+    },
+    "clutchStyle": "SURVIVAL_RUNNER",
+    "rangeProfile": "melee",
+    "combatPlan": "frontToBack"
+  },
+  "원거리 딜러-editorial-후열-사거리-압박": {
+    "total12Games": 81414,
+    "radar": {
+      "firepower": 63,
+      "killDecisiveness": 50,
+      "ccContribution": 31,
+      "survivability": 38,
+      "lateGamePower": 52
+    },
+    "clutchStyle": "CLUTCH_CARRY",
+    "rangeProfile": "long",
+    "combatPlan": "peel"
+  }
+}

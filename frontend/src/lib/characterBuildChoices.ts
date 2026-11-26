@@ -310,3 +310,28 @@ export function getSkillMasteryOrder(characterCode: number, skills: number[]): S
 export function normalizeSkillGroupCode(skillCode: number): number {
   return Math.floor(skillCode / 100) * 100;
 }
+
+// Tactical set IDs in build aggregates differ from the localized skill group codes.
+// Set IDs and icon resources: https://er.dakgg.io/api/v1/data/tactical-skills?hl=ko
+const TACTICAL_SKILL_GROUPS: Record<number, number> = {
+  30: 4000000,
+  40: 4001000,
+  50: 4101000,
+  60: 4102000,
+  70: 4103000,
+  80: 4104000,
+  90: 4105000,
+  110: 4107000,
+  120: 4114000,
+  130: 4112000,
+  140: 4113000,
+  150: 4108000,
+  160: 4115000,
+  170: 4116000,
+  180: 4117000,
+  190: 4118000,
+};
+
+export function resolveTacticalSkillGroupCode(code: number): number {
+  return TACTICAL_SKILL_GROUPS[code] ?? (code < 1000 ? code : normalizeSkillGroupCode(code));
+}
