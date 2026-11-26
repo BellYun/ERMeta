@@ -6,6 +6,7 @@ import {
   getSkillSlotLabel,
   mergeSkillOrderChoices,
   normalizeSkillGroupCode,
+  resolveTacticalSkillGroupCode,
 } from "@/lib/characterBuildChoices";
 
 describe("aggregateSkillOrderChoices", () => {
@@ -217,6 +218,21 @@ describe("aggregateTacticalSkillChoices", () => {
       averageRank: 2.5,
       averageRP: -2,
     });
+  });
+});
+
+describe("resolveTacticalSkillGroupCode", () => {
+  it.each([
+    [30, 4000000],
+    [70, 4103000],
+    [110, 4107000],
+  ])("전술 스킬 세트 ID %i를 그룹 코드 %i로 변환한다", (code, groupCode) => {
+    expect(resolveTacticalSkillGroupCode(code)).toBe(groupCode);
+  });
+
+  it("파생 스킬 코드를 정규화하고 미등록 세트 ID를 유지한다", () => {
+    expect(resolveTacticalSkillGroupCode(4103020)).toBe(4103000);
+    expect(resolveTacticalSkillGroupCode(999)).toBe(999);
   });
 });
 
