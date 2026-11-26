@@ -14,18 +14,21 @@ const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
   Japanese: "日本語",
 };
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ variant = "default" }: { variant?: "default" | "ghost" }) {
   const router = useRouter();
   const pathname = usePathname();
   const { language, setLanguage } = useL10n();
   const t = useTranslations("header");
+  const isGhost = variant === "ghost";
 
   return (
     <div className="relative shrink-0" translate="no">
-      <Globe2
-        aria-hidden="true"
-        className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-foreground)]"
-      />
+      {!isGhost && (
+        <Globe2
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--color-muted-foreground)]"
+        />
+      )}
       <Select
         value={language}
         onChange={(e) => {
@@ -40,8 +43,12 @@ export function LanguageSwitcher() {
         }}
         aria-label={`Language / ${t("languageSelectAria")}`}
         title="Language · 한국어 / English / 日本語"
-        className="min-h-11 pl-8 pr-6 text-xs sm:text-sm"
-        wrapperClassName="w-full min-w-[104px] sm:min-w-[120px]"
+        className={
+          isGhost
+            ? "site-header-utility min-h-11 pl-2 pr-8 text-xs"
+            : "min-h-11 pl-8 pr-6 text-xs sm:text-sm"
+        }
+        wrapperClassName={isGhost ? undefined : "w-full min-w-[104px] sm:min-w-[120px]"}
       >
         {SUPPORTED_LANGUAGES.map((lang) => (
           <SelectItem
