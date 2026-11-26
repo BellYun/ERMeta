@@ -20,7 +20,7 @@ export function MiniStat({
         className={cn(
           "text-[12px] font-bold tabular-nums leading-tight mt-1",
           gold
-            ? "text-[var(--color-accent-gold)]"
+            ? "text-[var(--color-accent-cyan)]"
             : highlight
               ? "text-[var(--color-foreground)]"
               : "text-[var(--color-foreground)]/90"

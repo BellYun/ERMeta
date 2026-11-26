@@ -1,12 +1,21 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ArrowUpDown, CircleHelp } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronDown,
+  ChevronUp,
+  CircleHelp,
+  RefreshCw,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 import { useL10n } from "@/components/L10nProvider";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -51,26 +60,26 @@ function getPatchChangeBadge(patchNote: NonNullable<DisplayRow["patchNote"]>) {
   if (types.length > 0 && types.every((type) => type === "buff")) {
     return {
       label: "버프",
-      icon: ArrowUp,
+      icon: TrendingUp,
       className:
-        "border-emerald-600/15 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400",
+        "border-[var(--color-stat-up)]/30 bg-[var(--color-stat-up)]/10 text-[var(--color-stat-up)] hover:bg-[var(--color-stat-up)]/20",
     };
   }
 
   if (types.length > 0 && types.every((type) => type === "nerf")) {
     return {
       label: "너프",
-      icon: ArrowDown,
+      icon: TrendingDown,
       className:
-        "border-rose-600/15 bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-400",
+        "border-[var(--color-stat-down)]/30 bg-[var(--color-stat-down)]/10 text-[var(--color-stat-down)] hover:bg-[var(--color-stat-down)]/20",
     };
   }
 
   return {
     label: "조정",
-    icon: ArrowUpDown,
+    icon: RefreshCw,
     className:
-      "border-amber-600/15 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400",
+      "border-[var(--color-accent-foreground)]/30 bg-[var(--color-accent)]/10 text-[var(--color-accent-foreground)] hover:bg-[var(--color-accent)]/20",
   };
 }
 
@@ -95,14 +104,14 @@ function RankChangeIndicator({ change }: { change: DisplayRow["rankChange"] }) {
     <span
       title={label}
       className={cn(
-        "font-mono text-[9px] font-semibold leading-none tabular-nums",
+        "text-[9px] font-semibold leading-none tabular-nums",
         isUp
           ? "text-[var(--color-stat-up)]"
           : isDown
             ? "text-[var(--color-stat-down)]"
             : isNew
-              ? "text-[var(--color-accent-gold)]"
-              : "text-[var(--color-muted-foreground)]"
+              ? "text-[var(--color-accent-foreground)]"
+              : "text-[var(--studio-muted)]"
       )}
     >
       <span aria-hidden="true">{value}</span>
@@ -294,72 +303,88 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs text-[var(--color-muted-foreground)]">
-        {locale === "ko"
-          ? "전 패치 대비 · 같은 티어·무기 기준 · 픽률 변화는 인기 증감"
-          : locale === "ja"
-            ? "前パッチ比 · 同ランク帯・武器 · ピック率は人気の変化"
-            : "Vs. previous patch · Same rank tier and weapon · Pick rate tracks popularity"}
-      </p>
-      {entryCost > 0 ? (
-        <p className="text-xs text-[var(--color-muted-foreground)]">
-          {locale === "ko"
-            ? `평균 RP는 경기 중 획득 점수에서 선택한 분석 티어의 고정 입장료 ${entryCost}점을 뺀 값입니다.`
-            : locale === "ja"
-              ? `平均RPは試合中の獲得RPから選択ランク帯の固定入場料${entryCost}を差し引いた値です。`
-              : locale === "zh-Hans"
-                ? `平均 RP 为比赛内获得的 RP 减去所选段位的固定入场费 ${entryCost}。`
-                : locale === "zh-Hant"
-                  ? `平均 RP 為對局中獲得的 RP 減去所選牌位的固定入場費 ${entryCost}。`
-                  : `Average RP is in-match earned RP minus this analysis tier's fixed ${entryCost} entry cost.`}
-        </p>
-      ) : null}
-      {/* ── Role Filter ── */}
-      <Tabs
-        value={activeRole}
-        onValueChange={(value) => {
-          const nextRole = value as RoleTabValue;
-          setActiveRole(nextRole);
-          analytics.rankingTierTabChanged(nextRole);
-        }}
-      >
-        <TabsList
-          aria-label={t("columns.character")}
-          className="tier-role-tabs !h-auto !flex-wrap !overflow-visible w-full sm:w-auto"
+    <div className="flex flex-col gap-2">
+      {/* ── Role Filter & Slim Guide Caption ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 min-w-0">
+        <Tabs
+          value={activeRole}
+          onValueChange={(value) => {
+            const nextRole = value as RoleTabValue;
+            setActiveRole(nextRole);
+            analytics.rankingTierTabChanged(nextRole);
+          }}
+          className="w-full sm:w-auto"
         >
-          {roleTabs.map(({ value, label }) => (
-            <TabsTrigger key={value} value={value} className="min-h-11 sm:min-h-10">
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+          <TabsList
+            aria-label={t("columns.character")}
+            className="tier-role-tabs flex !h-auto !flex-wrap gap-1 w-full sm:w-auto"
+          >
+            {roleTabs.map(({ value, label }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="min-h-8 h-8 px-2.5 py-1 select-none"
+              >
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        <div className="text-[11px] text-[var(--studio-muted)] font-sans flex items-center gap-1.5 flex-wrap sm:justify-end">
+          <span>
+            {locale === "ko"
+              ? "전 패치 대비 · 동일 티어·무기"
+              : locale === "ja"
+                ? "前パッチ比 · 同ランク帯・武器"
+                : "Vs. prev patch · Same rank tier & weapon"}
+          </span>
+          {entryCost > 0 ? (
+            <span
+              className="inline-flex items-center gap-0.5 cursor-help"
+              title={
+                locale === "ko"
+                  ? `평균 RP는 경기 중 획득 점수에서 선택한 분석 티어의 고정 입장료 ${entryCost}점을 뺀 값입니다.`
+                  : locale === "ja"
+                    ? `平均RPは試合中の獲得RPから選択ランク帯の固定入場料${entryCost}を差し引いた値です。`
+                    : locale === "zh-Hans"
+                      ? `平均 RP 为比赛内获得的 RP 减去所选段位的固定入场费 ${entryCost}。`
+                      : locale === "zh-Hant"
+                        ? `平均 RP 為對局中獲得的 RP 減去所選牌位的固定入場費 ${entryCost}。`
+                        : `Average RP is in-match earned RP minus this analysis tier's fixed ${entryCost} entry cost.`
+              }
+            >
+              · 평균 RP(입장료 {entryCost}점 차감)
+              <CircleHelp className="h-3 w-3 inline text-[var(--studio-muted)] opacity-75" aria-hidden="true" />
+            </span>
+          ) : null}
+        </div>
+      </div>
 
       {/* ── Table ── */}
-      <div className="tier-ranking-surface">
+      <div className="tier-ranking-surface shadow-sm">
         {/* Desktop Table */}
         <div className="hidden sm:block">
           <Table className="tier-ranking-table">
             <TableHeader>
-              <TableRow className="hover:bg-[var(--color-surface-2)]">
+              <TableRow className="border-b border-[var(--studio-rule)] bg-[var(--studio-surface)] hover:bg-[var(--studio-surface)]">
                 <SortableHead
                   label="#"
                   sortKey="rank"
                   currentKey={sortKey}
                   dir={sortDir}
                   onSort={handleSort}
-                  className="w-14 text-center"
+                  className="w-14 text-center text-[var(--studio-muted)] text-xs font-semibold"
                 />
-                <TableHead className="w-12 px-2">{t("columns.tier")}</TableHead>
-                <TableHead className="px-2">{t("columns.character")}</TableHead>
+                <TableHead className="w-12 px-2 text-center text-[var(--studio-muted)] text-xs font-semibold">{t("columns.tier")}</TableHead>
+                <TableHead className="px-3 text-[var(--studio-muted)] text-xs font-semibold">{t("columns.character")}</TableHead>
                 <SortableHead
                   label={t("columns.pickRate")}
                   sortKey="pickRate"
                   currentKey={sortKey}
                   dir={sortDir}
                   onSort={handleSort}
-                  className="w-28 text-left"
+                  className="w-28 text-left text-[var(--studio-muted)] text-xs font-semibold"
                   tooltip={t("tooltips.pickRate")}
                 />
                 <SortableHead
@@ -368,7 +393,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                   currentKey={sortKey}
                   dir={sortDir}
                   onSort={handleSort}
-                  className="w-28 text-left"
+                  className="w-28 text-left text-[var(--studio-muted)] text-xs font-semibold"
                   tooltip={t("tooltips.winRate")}
                 />
                 <SortableHead
@@ -377,7 +402,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                   currentKey={sortKey}
                   dir={sortDir}
                   onSort={handleSort}
-                  className="w-32 text-left"
+                  className="w-32 text-left text-[var(--studio-muted)] text-xs font-semibold"
                   tooltip={t("tooltips.averageRp")}
                 />
               </TableRow>
@@ -385,27 +410,27 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
             <TableBody>
               {isLoading
                 ? Array.from({ length: 10 }).map((_, i) => (
-                    <TableRow key={i} className="border-b border-[var(--color-border)]/30">
+                    <TableRow key={i} className="border-b border-[var(--studio-rule)]/50">
                       <TableCell className="px-3 py-2.5 text-center">
-                        <Skeleton className="h-4 w-5 mx-auto" />
+                        <Skeleton className="h-4 w-5 mx-auto bg-[var(--studio-raised)]" />
                       </TableCell>
                       <TableCell className="px-2 py-2.5">
-                        <Skeleton className="h-6 w-6 rounded" />
+                        <Skeleton className="h-6 w-6 rounded bg-[var(--studio-raised)]" />
                       </TableCell>
                       <TableCell className="px-2 py-2.5">
                         <div className="flex items-center gap-2.5">
-                          <Skeleton className="h-8 w-8 rounded-md shrink-0" />
-                          <Skeleton className="h-4 w-24" />
+                          <Skeleton className="h-8 w-8 rounded-md shrink-0 bg-[var(--studio-raised)]" />
+                          <Skeleton className="h-4 w-24 bg-[var(--studio-raised)]" />
                         </div>
                       </TableCell>
                       <TableCell className="px-3 py-2.5 text-left">
-                        <Skeleton className="h-4 w-12" />
+                        <Skeleton className="h-4 w-12 bg-[var(--studio-raised)]" />
                       </TableCell>
                       <TableCell className="px-3 py-2.5 text-left">
-                        <Skeleton className="h-4 w-12" />
+                        <Skeleton className="h-4 w-12 bg-[var(--studio-raised)]" />
                       </TableCell>
                       <TableCell className="px-3 py-2.5 text-left">
-                        <Skeleton className="h-4 w-14" />
+                        <Skeleton className="h-4 w-14 bg-[var(--studio-raised)]" />
                       </TableCell>
                     </TableRow>
                   ))
@@ -415,10 +440,10 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                       <TableRow
                         key={key}
                         className={cn(
-                          "group cursor-pointer border-b border-[var(--color-border)]/35 last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)]",
+                          "group cursor-pointer border-b border-[var(--studio-rule)] last:border-b-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent-foreground)]",
                           char.rank <= 3
                             ? "data-table-highlight"
-                            : "hover:bg-[var(--color-surface-2)]"
+                            : "hover:bg-[var(--studio-raised)]"
                         )}
                         role="link"
                         tabIndex={0}
@@ -439,14 +464,14 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                         }}
                       >
                         {/* Rank */}
-                        <TableCell className="px-3 py-1.5 text-center">
-                          <div className="flex flex-col items-center gap-0.5">
+                        <TableCell className="px-3 py-2 text-center">
+                          <div className="flex flex-col items-center gap-1">
                             <span
                               className={cn(
-                                "font-mono text-sm font-bold leading-none tabular-nums",
+                                "text-sm font-bold leading-none tabular-nums",
                                 char.rank <= 3
-                                  ? "text-[var(--color-accent-gold)]"
-                                  : "text-[var(--color-muted-foreground)]"
+                                  ? "text-[var(--color-accent-foreground)]"
+                                  : "text-[var(--studio-muted)]"
                               )}
                             >
                               {char.rank}
@@ -455,35 +480,32 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                           </div>
                         </TableCell>
                         {/* Tier */}
-                        <TableCell className="px-2 py-1.5">
+                        <TableCell className="px-2 py-2 text-center">
                           <TierBadge tier={char.tier} />
                         </TableCell>
                         {/* Character */}
-                        <TableCell className="px-2 py-1.5">
+                        <TableCell className="px-3 py-2">
                           <div className="relative flex items-center gap-2.5">
-                            <div className="relative h-7 w-7 shrink-0">
-                              <span className="absolute inset-0 overflow-hidden rounded-md bg-[var(--color-surface-2)]">
+                            <div className="relative h-[34px] w-[34px] shrink-0">
+                              <span className="absolute inset-0 overflow-hidden rounded-[6px] border border-[var(--studio-rule)] bg-[var(--studio-raised)]">
                                 <Image
                                   src={char.imageUrl}
                                   alt={char.name}
                                   fill
                                   unoptimized
                                   className="object-cover"
-                                  sizes="28px"
+                                  sizes="34px"
                                 />
                               </span>
-                              {char.patchNote && (
-                                <div className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded border border-[var(--color-surface)] bg-[var(--color-muted-foreground)]" />
-                              )}
                               {char.hasWeaponIcon ? (
-                                <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-4 w-4 place-items-center rounded-full border shadow-sm">
+                                <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-4 w-4 place-items-center rounded-[3px] border shadow-sm">
                                   <WeaponIconSprite code={char.weaponCode} size={12} />
                                 </span>
                               ) : null}
                             </div>
                             <div className="min-w-0">
                               <span className="flex items-center gap-1.5">
-                                <span className="text-sm font-medium text-[var(--color-foreground)] truncate block">
+                                <span className="text-[13px] font-bold text-[var(--studio-ink)] group-hover:text-[var(--color-accent-foreground)] transition-colors truncate block">
                                   {char.name}
                                 </span>
                                 {char.patchNote &&
@@ -499,13 +521,13 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                                         onClick={(e) => togglePatchNote(e, key)}
                                         aria-expanded={activeKey === key}
                                         className={cn(
-                                          "relative inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-[10px] font-semibold leading-none transition-colors after:absolute after:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]",
+                                          "relative inline-flex h-[18px] shrink-0 items-center gap-1 rounded-[4px] border px-1.5 text-[10px] font-bold leading-none transition-colors after:absolute after:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-foreground)]",
                                           badge.className
                                         )}
                                       >
                                         <BadgeIcon
-                                          className="h-3 w-3"
-                                          strokeWidth={2}
+                                          className="h-2.5 w-2.5"
+                                          strokeWidth={2.2}
                                           aria-hidden="true"
                                         />
                                         {badge.label}
@@ -513,7 +535,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                                     );
                                   })()}
                               </span>
-                              <span className="text-[11px] text-[var(--color-muted-foreground)] truncate block">
+                              <span className="text-[11px] font-medium text-[var(--studio-muted)] truncate block">
                                 {char.weaponName}
                               </span>
                             </div>
@@ -523,9 +545,11 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                           </div>
                         </TableCell>
                         {/* Pick Rate */}
-                        <TableCell className="px-3 py-1.5 text-left">
+                        <TableCell className="px-3 py-2 text-left">
                           <span className="tier-ranking-value">
-                            <span>{char.pickRate.toFixed(1)}%</span>
+                            <span className="text-xs font-bold tabular-nums text-[var(--studio-ink)]">
+                              {char.pickRate.toFixed(1)}%
+                            </span>
                             <DeltaIndicator
                               current={char.pickRate}
                               previous={char.prev?.pickRate}
@@ -534,9 +558,18 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                           </span>
                         </TableCell>
                         {/* Win Rate */}
-                        <TableCell className="px-3 py-1.5 text-left">
+                        <TableCell className="px-3 py-2 text-left">
                           <span className="tier-ranking-value">
-                            <span>{char.winRate.toFixed(1)}%</span>
+                            <span
+                              className={cn(
+                                "text-xs font-bold tabular-nums",
+                                char.winRate >= 50
+                                  ? "text-[var(--color-stat-up)]"
+                                  : "text-[var(--studio-ink)]"
+                              )}
+                            >
+                              {char.winRate.toFixed(1)}%
+                            </span>
                             <DeltaIndicator
                               current={char.winRate}
                               previous={char.prev?.winRate}
@@ -545,13 +578,14 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                           </span>
                         </TableCell>
                         {/* Average RP */}
-                        <TableCell className="px-3 py-1.5 text-left">
+                        <TableCell className="px-3 py-2 text-left">
                           <span className="tier-ranking-value">
                             <span
                               className={cn(
+                                "text-xs font-bold tabular-nums",
                                 char.averageRP >= 0
-                                  ? "text-[var(--color-accent-gold)]"
-                                  : "text-[var(--color-muted-foreground)]"
+                                  ? "text-[var(--color-stat-up)]"
+                                  : "text-[var(--color-stat-down)]"
                               )}
                             >
                               {char.averageRP >= 0 ? "+" : ""}
@@ -571,7 +605,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                 <TableRow>
                   <TableCell
                     colSpan={6}
-                    className="text-center text-sm text-[var(--color-muted-foreground)] py-16"
+                    className="text-center text-sm text-[var(--studio-muted)] py-16"
                   >
                     {t("empty")}
                   </TableCell>
@@ -583,16 +617,18 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
 
         {/* Mobile List */}
         <div className="sm:hidden">
-          <div className="grid grid-cols-3 items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/72 px-3 py-2 text-xs font-semibold text-[var(--color-muted-foreground)]">
+          <div className="grid grid-cols-[30px_minmax(0,1fr)_56px_56px_64px] items-center gap-1.5 border-b border-[var(--studio-rule)] bg-[var(--studio-surface)] px-3 py-2 text-[11px] font-semibold text-[var(--studio-muted)]">
+            <span className="text-center select-none">#</span>
+            <span className="select-none">{t("columns.character")}</span>
             <button
               type="button"
               onClick={() => handleSort("winRate")}
               aria-pressed={sortKey === "winRate"}
               className={cn(
-                "min-h-11 whitespace-nowrap text-right",
+                "min-h-9 whitespace-nowrap text-right font-semibold transition-colors",
                 sortKey === "winRate"
                   ? "text-[var(--color-accent-foreground)]"
-                  : "text-[var(--color-muted-foreground)]"
+                  : "text-[var(--studio-muted)] hover:text-[var(--studio-ink)]"
               )}
             >
               {t("columns.winRate")}
@@ -602,10 +638,10 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
               onClick={() => handleSort("pickRate")}
               aria-pressed={sortKey === "pickRate"}
               className={cn(
-                "min-h-11 whitespace-nowrap text-right",
+                "min-h-9 whitespace-nowrap text-right font-semibold transition-colors",
                 sortKey === "pickRate"
                   ? "text-[var(--color-accent-foreground)]"
-                  : "text-[var(--color-muted-foreground)]"
+                  : "text-[var(--studio-muted)] hover:text-[var(--studio-ink)]"
               )}
             >
               {t("columns.pickRate")}
@@ -615,10 +651,10 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
               onClick={() => handleSort("averageRP")}
               aria-pressed={sortKey === "averageRP"}
               className={cn(
-                "min-h-11 whitespace-nowrap text-right",
+                "min-h-9 whitespace-nowrap text-right font-semibold transition-colors",
                 sortKey === "averageRP"
                   ? "text-[var(--color-accent-foreground)]"
-                  : "text-[var(--color-muted-foreground)]"
+                  : "text-[var(--studio-muted)] hover:text-[var(--studio-ink)]"
               )}
             >
               {t("sort.averageRP")}
@@ -626,26 +662,26 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
           </div>
 
           {/* Mobile rows */}
-          <div className="divide-y divide-[var(--color-border)]/30">
+          <div className="divide-y divide-[var(--studio-rule)]">
             {isLoading ? (
               Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
-                  className="grid grid-cols-[34px_minmax(0,1.7fr)_48px_48px_60px] items-center gap-1.5 px-2.5 py-2"
+                  className="grid grid-cols-[30px_minmax(0,1fr)_56px_56px_64px] items-center gap-1.5 px-3 py-2.5"
                 >
-                  <Skeleton className="h-4 w-5 shrink-0" />
+                  <Skeleton className="h-4 w-5 shrink-0 bg-[var(--studio-raised)]" />
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <Skeleton className="h-5 w-5 rounded shrink-0" />
-                    <Skeleton className="h-8 w-8 rounded-md shrink-0" />
-                    <Skeleton className="h-3 w-18" />
+                    <Skeleton className="h-5 w-5 rounded shrink-0 bg-[var(--studio-raised)]" />
+                    <Skeleton className="h-8 w-8 rounded-[6px] shrink-0 bg-[var(--studio-raised)]" />
+                    <Skeleton className="h-3 w-16 bg-[var(--studio-raised)]" />
                   </div>
-                  <Skeleton className="ml-auto h-3 w-9" />
-                  <Skeleton className="ml-auto h-3 w-9" />
-                  <Skeleton className="ml-auto h-3 w-11" />
+                  <Skeleton className="ml-auto h-3 w-10 bg-[var(--studio-raised)]" />
+                  <Skeleton className="ml-auto h-3 w-10 bg-[var(--studio-raised)]" />
+                  <Skeleton className="ml-auto h-3 w-12 bg-[var(--studio-raised)]" />
                 </div>
               ))
             ) : visible.length === 0 ? (
-              <div className="text-center text-sm text-[var(--color-muted-foreground)] py-12">
+              <div className="text-center text-sm text-[var(--studio-muted)] py-12">
                 {t("empty")}
               </div>
             ) : (
@@ -655,8 +691,10 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                   <div
                     key={key}
                     className={cn(
-                      "relative grid grid-cols-[28px_repeat(3,minmax(0,1fr))] items-center gap-x-2 gap-y-3 px-3 py-3 cursor-pointer touch-manipulation active:bg-[var(--color-surface-2)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus)]",
-                      char.rank <= 3 && "data-table-highlight"
+                      "relative grid grid-cols-[30px_minmax(0,1fr)_56px_56px_64px] items-center gap-1.5 px-3 py-2.5 cursor-pointer touch-manipulation transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent-foreground)]",
+                      char.rank <= 3
+                        ? "bg-[var(--color-accent)]/[0.04] active:bg-[var(--color-accent)]/[0.08]"
+                        : "active:bg-[var(--studio-raised)]"
                     )}
                     role="link"
                     tabIndex={0}
@@ -675,21 +713,21 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                     <div className="flex flex-col items-center gap-0.5 text-center">
                       <span
                         className={cn(
-                          "font-mono text-xs font-bold leading-none tabular-nums",
+                          "text-xs font-bold leading-none tabular-nums",
                           char.rank <= 3
-                            ? "text-[var(--color-accent-gold)]"
-                            : "text-[var(--color-muted-foreground)]"
+                            ? "text-[var(--color-accent-foreground)]"
+                            : "text-[var(--studio-muted)]"
                         )}
                       >
                         {char.rank}
                       </span>
                       <RankChangeIndicator change={char.rankChange} />
                     </div>
-                    {/* Tier */}
-                    <div className="col-span-3 flex min-w-0 items-center gap-2">
-                      <TierBadge tier={char.tier} className="text-[10px]" />
+                    {/* Tier & Character */}
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <TierBadge tier={char.tier} className="h-5 min-w-7 px-1 text-[10px] shrink-0" />
                       <div className="relative h-8 w-8 shrink-0">
-                        <span className="absolute inset-0 overflow-hidden rounded-md bg-[var(--color-surface-2)]">
+                        <span className="absolute inset-0 overflow-hidden rounded-[6px] border border-[var(--studio-rule)] bg-[var(--studio-raised)]">
                           <Image
                             src={char.imageUrl}
                             alt={char.name}
@@ -699,18 +737,15 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                             sizes="32px"
                           />
                         </span>
-                        {char.patchNote && (
-                          <div className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded border border-[var(--color-surface)] bg-[var(--color-muted-foreground)]" />
-                        )}
                         {char.hasWeaponIcon ? (
-                          <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-4 w-4 place-items-center rounded-full border shadow-sm">
-                            <WeaponIconSprite code={char.weaponCode} size={12} />
+                          <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 z-10 grid h-3.5 w-3.5 place-items-center rounded-[2px] border shadow-sm">
+                            <WeaponIconSprite code={char.weaponCode} size={10} />
                           </span>
                         ) : null}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="truncate text-xs font-semibold leading-tight text-[var(--color-foreground)]">
+                        <div className="flex items-center gap-1">
+                          <p className="truncate text-xs font-bold leading-tight text-[var(--studio-ink)]">
                             {char.name}
                           </p>
                           {char.patchNote &&
@@ -726,59 +761,69 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                                   onClick={(e) => togglePatchNote(e, key)}
                                   aria-expanded={activeKey === key}
                                   className={cn(
-                                    "relative grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors after:absolute after:-inset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]",
+                                    "relative grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[4px] border transition-colors after:absolute after:-inset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-foreground)]",
                                     badge.className
                                   )}
                                 >
-                                  <BadgeIcon className="h-3 w-3" aria-hidden="true" />
+                                  <BadgeIcon className="h-2.5 w-2.5" strokeWidth={2.2} aria-hidden="true" />
                                   <span className="sr-only">{badge.label}</span>
                                 </button>
                               );
                             })()}
                         </div>
-                        <p className="truncate text-[9px] text-[var(--color-muted-foreground)]">
+                        <p className="truncate text-[10px] text-[var(--studio-muted)]">
                           {char.weaponName}
                         </p>
                       </div>
                     </div>
-                    <span className="col-start-2 text-right font-mono text-xs font-medium tabular-nums text-[var(--color-foreground)]">
-                      <span className="block text-[10px] font-sans text-[var(--color-muted-foreground)]">
-                        {t("columns.winRate")}
+                    {/* Win Rate */}
+                    <div className="text-right">
+                      <span
+                        className={cn(
+                          "block text-xs font-bold tabular-nums",
+                          char.winRate >= 50
+                            ? "text-[var(--color-stat-up)]"
+                            : "text-[var(--studio-ink)]"
+                        )}
+                      >
+                        {char.winRate.toFixed(1)}%
                       </span>
-                      {char.winRate.toFixed(1)}%
                       <DeltaIndicator
                         current={char.winRate}
                         previous={char.prev?.winRate}
                         suffix="%p"
                       />
-                    </span>
-                    <span className="text-right font-mono text-[11px] font-medium tabular-nums text-[var(--color-foreground)]">
-                      <span className="block text-[10px] font-sans text-[var(--color-muted-foreground)]">
-                        {t("columns.pickRate")}
+                    </div>
+                    {/* Pick Rate */}
+                    <div className="text-right">
+                      <span className="block text-xs font-bold tabular-nums text-[var(--studio-ink)]">
+                        {char.pickRate.toFixed(1)}%
                       </span>
-                      {char.pickRate.toFixed(1)}%
                       <DeltaIndicator
                         current={char.pickRate}
                         previous={char.prev?.pickRate}
                         suffix="%p"
                       />
-                    </span>
-                    <span
-                      className={cn(
-                        "text-right font-mono text-xs font-semibold tabular-nums",
-                        char.averageRP >= 0
-                          ? "text-[var(--color-accent-gold)]"
-                          : "text-[var(--color-muted-foreground)]"
-                      )}
-                    >
-                      {char.averageRP >= 0 ? "+" : ""}
-                      {char.averageRP.toFixed(1)}
+                    </div>
+                    {/* Average RP */}
+                    <div className="text-right">
+                      <span
+                        className={cn(
+                          "block text-xs font-bold tabular-nums",
+                          char.averageRP >= 0
+                            ? "text-[var(--color-stat-up)]"
+                            : "text-[var(--color-stat-down)]"
+                        )}
+                      >
+                        {char.averageRP >= 0 ? "+" : ""}
+                        {char.averageRP.toFixed(1)}
+                      </span>
                       <DeltaIndicator
                         current={char.averageRP}
                         previous={char.prev?.averageRP}
                         suffix=" RP"
                       />
-                    </span>
+                    </div>
                     {char.patchNote && activeKey === key && (
                       <PatchNoteTooltip patchNote={char.patchNote} />
                     )}
@@ -792,14 +837,18 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
 
       {/* ── 전체 보기 토글 ── */}
       {!isLoading && hasMore && (
-        <Button
+        <button
           type="button"
-          variant="outline"
           onClick={() => setShowAll((v) => !v)}
-          className="w-full text-xs text-[var(--color-muted-foreground)]"
+          className="lolps-more-button"
         >
-          {showAll ? t("collapse") : t("showAll", { count: filtered.length })}
-        </Button>
+          <span>{showAll ? t("collapse") : t("showAll", { count: filtered.length })}</span>
+          {showAll ? (
+            <ChevronUp className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+          )}
+        </button>
       )}
     </div>
   );
@@ -834,7 +883,7 @@ function SortableHead({
         type="button"
         data-voc-action="tier_ranking_sort"
         className={cn(
-          "group/th inline-flex min-h-10 w-full select-none items-center gap-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]",
+          "group/th inline-flex min-h-10 w-full select-none items-center gap-1 whitespace-nowrap text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-foreground)]",
           className?.includes("text-right")
             ? "justify-end"
             : className?.includes("text-left")
@@ -842,22 +891,22 @@ function SortableHead({
               : "justify-center",
           isActive
             ? "text-[var(--color-accent-foreground)]"
-            : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+            : "text-[var(--studio-muted)] hover:text-[var(--studio-ink)]"
         )}
         onClick={() => onSort(sortKey)}
         aria-label={tooltip ? `${label} — ${tooltip}` : label}
       >
         {label}
-        {tooltip && <CircleHelp className="h-3 w-3 shrink-0 opacity-55" aria-hidden="true" />}
+        {tooltip && <CircleHelp className="h-3 w-3 shrink-0 opacity-60 text-[var(--studio-muted)]" aria-hidden="true" />}
         {isActive ? (
           dir === "asc" ? (
-            <ArrowUp className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <ArrowUp className="h-3 w-3 shrink-0 text-[var(--color-accent-foreground)]" aria-hidden="true" />
           ) : (
-            <ArrowDown className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <ArrowDown className="h-3 w-3 shrink-0 text-[var(--color-accent-foreground)]" aria-hidden="true" />
           )
         ) : (
           <ArrowUpDown
-            className="h-3 w-3 shrink-0 opacity-0 group-hover/th:opacity-45 group-focus-visible/th:opacity-45"
+            className="h-3 w-3 shrink-0 opacity-0 group-hover/th:opacity-60 group-focus-visible/th:opacity-60 text-[var(--studio-muted)]"
             aria-hidden="true"
           />
         )}

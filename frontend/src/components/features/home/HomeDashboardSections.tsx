@@ -12,6 +12,7 @@ import { FilterProvider, useFilter } from "@/components/features/FilterContext";
 import { GlobalFilter } from "@/components/features/GlobalFilter";
 import { HomeFilterAside } from "@/components/features/HomeFilterAside";
 import { HoneyPicksSection } from "@/components/features/HoneyPicksSection";
+import { RankingsHeader } from "@/components/features/rankings/RankingsHeader";
 import { TierRankingTable } from "@/components/features/TierRankingTable";
 import {
   buildHomeMetaView,
@@ -86,6 +87,60 @@ function HomeDashboardSectionsBody({
     0
   );
   const isLoading = !selectedStats && !statsError;
+
+  const ESTIMATED_PARTICIPANTS_PER_MATCH = 21;
+  const collectedGames = selectedStats?.collectedGames ?? homeMetaStats.collectedGames ?? 0;
+  const trackedMatches = collectedGames > 0
+    ? new Intl.NumberFormat("en-US").format(Math.round(collectedGames / ESTIMATED_PARTICIPANTS_PER_MATCH))
+    : "";
+
+  if (rankingOnly) {
+    return (
+      <div className="flex flex-col gap-2 sm:gap-2.5 w-full min-w-0">
+        <RankingsHeader
+          sampleCount={sampleCount}
+          trackedMatches={trackedMatches}
+          previousPatch={selectedStats?.previousPatch ?? null}
+          isLoading={isLoading}
+        />
+
+        {isPreseasonPatch ? (
+          <p className="p-2 text-xs text-[var(--studio-muted)] bg-[var(--studio-surface)] border border-[var(--studio-rule)] rounded-[6px]">
+            {t("preseasonNotice")}
+          </p>
+        ) : null}
+        {isLoading ? (
+          <p className="p-2 text-xs text-[var(--studio-muted)] bg-[var(--studio-surface)] border border-[var(--studio-rule)] rounded-[6px]" role="status">
+            {t("analysis.loading")}
+          </p>
+        ) : null}
+        {statsError ? (
+          <p className="p-2 text-xs text-[var(--color-danger)] bg-[var(--studio-surface)] border border-[var(--studio-rule)] rounded-[6px]" role="alert">
+            {t("analysis.error")}
+          </p>
+        ) : null}
+
+        {canRenderAdSlot(ADSENSE_SLOTS.homeRanking) ? (
+          <AdSlot
+            slot={ADSENSE_SLOTS.homeRanking}
+            slotName="home_ranking"
+            className="home-data-ad px-3 py-2 sm:px-4"
+            reservation={ADSENSE_SLOT_RESERVATIONS.contentHorizontal}
+          />
+        ) : null}
+
+        <section
+          className="w-full min-w-0"
+          aria-label={t("rankingTitle")}
+          aria-busy={isLoading}
+        >
+          {selectedStats && !statsError ? (
+            <DeferredTierRankingTable initialData={computedView.rankingData} />
+          ) : null}
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="home-dashboard">

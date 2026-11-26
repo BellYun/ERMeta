@@ -11,6 +11,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import * as React from "react";
 import { TierBadge } from "@/components/features/TierBadge";
 import { useL10n } from "@/components/L10nProvider";
+import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import { useFocusCharWeapons } from "@/hooks/useFocusCharWeapons";
 import { analytics } from "@/lib/analytics";
 import {
@@ -110,7 +111,7 @@ function PerformanceCard({
           </span>
           {weaponIconUrl ? (
             <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border shadow-sm">
-              <Image src={weaponIconUrl} alt="" width={14} height={14} aria-hidden="true" />
+              <WeaponIcon src={weaponIconUrl} size={14} />
             </span>
           ) : null}
         </span>
@@ -119,7 +120,7 @@ function PerformanceCard({
           <span className="block truncate text-xs text-[var(--studio-muted)]">{weaponName}</span>
         </span>
         <ArrowRight
-          className="h-4 w-4 shrink-0 text-[var(--studio-muted)] group-hover:text-[var(--studio-accent)]"
+          className="h-4 w-4 shrink-0 text-[var(--studio-muted)] group-hover:text-[var(--color-accent-foreground)]"
           aria-hidden="true"
         />
       </div>
@@ -141,7 +142,18 @@ function PerformanceCard({
             <div className="min-w-0">
               <dt className="text-xs text-[var(--studio-muted)]">{t("averageRp")}</dt>
               <dd className="mt-1 flex flex-col gap-1 font-mono tabular-nums">
-                <strong className="text-base leading-6">
+                <strong
+                  className="text-base leading-6"
+                  data-rp={
+                    performance.averageRP === null
+                      ? undefined
+                      : performance.averageRP > 0
+                        ? "positive"
+                        : performance.averageRP < 0
+                          ? "negative"
+                          : "neutral"
+                  }
+                >
                   {format.number(performance.averageRP ?? 0, { maximumFractionDigits: 1 })}
                 </strong>
                 <Delta
@@ -225,7 +237,7 @@ export function HomePersonalizedPerformance({
         aria-label={t("registerTitle")}
       >
         <div className="flex min-w-0 items-start gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[var(--studio-accent-soft)] text-[var(--studio-accent)]">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[var(--studio-accent-soft)] text-[var(--color-accent-foreground)]">
             <UserRoundPlus className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -237,7 +249,7 @@ export function HomePersonalizedPerformance({
         </div>
         <Link
           href={poolHref}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-md border border-[var(--studio-accent)] px-4 text-sm font-bold text-[var(--studio-accent)] outline-none transition-[background-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--studio-accent-soft)] focus-visible:ring-2 focus-visible:ring-[var(--studio-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--studio-surface)] active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:self-center"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-md border border-[var(--studio-accent)] px-4 text-sm font-bold text-[var(--color-accent-foreground)] outline-none transition-[background-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--studio-accent-soft)] focus-visible:ring-2 focus-visible:ring-[var(--studio-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--studio-surface)] active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:self-center"
         >
           {t("registerCta")}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -266,7 +278,7 @@ export function HomePersonalizedPerformance({
         </div>
         <Link
           href={poolHref}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-md px-2 text-sm font-semibold text-[var(--studio-accent)] outline-none transition-[background-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--studio-accent-soft)] focus-visible:ring-2 focus-visible:ring-[var(--studio-accent)] active:translate-y-px sm:self-auto"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-md px-2 text-sm font-semibold text-[var(--color-accent-foreground)] outline-none transition-[background-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--studio-accent-soft)] focus-visible:ring-2 focus-visible:ring-[var(--studio-accent)] active:translate-y-px sm:self-auto"
         >
           <Settings2 className="h-4 w-4" aria-hidden="true" />
           {t("editCta")}

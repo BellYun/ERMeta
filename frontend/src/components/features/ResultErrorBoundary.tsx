@@ -35,7 +35,7 @@ export class ResultErrorBoundary extends React.Component<Props, State> {
           </p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="mt-4 rounded-md bg-[var(--color-foreground)] px-4 py-2 text-sm font-medium text-white"
+            className="mt-4 rounded-md bg-[var(--color-foreground)] px-4 py-2 text-sm font-medium text-[var(--color-background)]"
           >
             다시 시도
           </button>
