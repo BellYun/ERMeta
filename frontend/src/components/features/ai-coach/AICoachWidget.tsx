@@ -10,6 +10,14 @@ import {
 import copyByLocale from "../../../../messages/ai-coach.json";
 
 export function AICoachWidget() {
+  if (process.env.NEXT_PUBLIC_AI_COACH_ENABLED !== "true") {
+    return null;
+  }
+
+  return <AICoachPanel />;
+}
+
+function AICoachPanel() {
   const locale = useLocale() as keyof typeof copyByLocale;
   const copy = copyByLocale[locale] ?? copyByLocale.ko;
   const [isOpen, setIsOpen] = useState(false);

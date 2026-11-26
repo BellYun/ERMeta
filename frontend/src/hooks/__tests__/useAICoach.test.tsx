@@ -1,6 +1,6 @@
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AICoachWidget } from "@/components/features/ai-coach/AICoachWidget";
 import {
   AI_COACH_MESSAGE_MAX_LENGTH,
@@ -47,7 +47,18 @@ describe("useAICoach - parseEvent", () => {
 });
 
 describe("AICoachWidget - render", () => {
-  it("초기 상태에서 닫힌 플로팅 버튼을 렌더링한다", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("NEXT_PUBLIC_AI_COACH_ENABLED가 true가 아니면 렌더링하지 않는다", () => {
+    vi.stubEnv("NEXT_PUBLIC_AI_COACH_ENABLED", "");
+    const html = renderToStaticMarkup(<AICoachWidget />);
+    expect(html).toBe("");
+  });
+
+  it("NEXT_PUBLIC_AI_COACH_ENABLED가 true면 초기 상태에서 닫힌 플로팅 버튼을 렌더링한다", () => {
+    vi.stubEnv("NEXT_PUBLIC_AI_COACH_ENABLED", "true");
     const html = renderToStaticMarkup(<AICoachWidget />);
     expect(html).toContain("💬");
     expect(html).toContain("button");
