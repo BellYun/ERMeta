@@ -2,16 +2,15 @@ import { AD_PLACEMENT_STORAGE_KEY, resolveAdPlacementMode } from "@/lib/adPlacem
 
 const THEME_INIT_SCRIPT = `
 (function () {
+  var theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   try {
     var storedTheme = localStorage.getItem("ergg-theme");
-    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var theme = storedTheme === "dark" || storedTheme === "light" ? storedTheme : prefersDark ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-  } catch (error) {
-    document.documentElement.dataset.theme = "light";
-    document.documentElement.style.colorScheme = "light";
+    if (storedTheme === "dark" || storedTheme === "light") theme = storedTheme;
+  } catch {
+    // The system preference also applies when storage is unavailable.
   }
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
 })();
 `;
 

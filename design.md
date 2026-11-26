@@ -88,6 +88,10 @@ Use the named 4-point scale in `tokens.css`. Components consume `var(--space-*)`
 ## Per-page allowances
 
 - App pages use no decorative enrichment; game data and character art carry the interface.
+- Character analysis uses the requested Obsidian pre-game variant: scoped navy canvas `#0F131D`, surfaces `#161B26`, rules `#262F40`, gold `#EAB308` for skill investments and recommendations, red `#EF4444` and green `#22C55E` for matchup semantics. Keep the existing fonts and spacing; use a compact hero/KPI strip, a 4:8 trait/skill-and-equipment workbench, split counters and a three-part synergy strip. Other routes retain Open Studio.
+- Character lab (`/character-lab`) follows `docs/design-system-lolps.md`: scoped Obsidian canvas, 8px panels, compact role/type index, gold leading combat axes and primary slots, cobalt partner slots, and green/red RP status. Keep the frozen data and native disclosures.
+- Composition Studio (`/synergy-detail`) follows `docs/design-system-lolps.md`: scoped Obsidian surfaces and tokens, a compact introduction and horizontal step bar, a single pool accordion header, a 300px selector at XL with paired ally slots and a virtualized portrait grid, and compact comparison rows. Gold identifies the first rank and recommended portraits; green marks win rates of at least 12.5% and positive RP, with red badges for negative RP. Preserve all selection, sharing, filtering, analysis, and virtualization behavior.
+- Home (`/`) follows `docs/design-system-lolps.md` as a Meta Intelligence hub: scoped Obsidian canvas/surfaces, gold recommendations and cobalt analysis links, a compact patch/search header, observed rising/falling picks, a linked top-meta preview, and a three-player Composition Studio preview. Keep RP as clean text without a badge background; retain existing data sources, localization, links, personalization, and home ad placement experiments.
 - Content pages are typography-first.
 - Existing analytics, ads, data fetching, routing, and localization remain unchanged.
 - Redirect and performance-lab routes inherit the shell when rendered; redirect behavior and experiment logic remain unchanged.

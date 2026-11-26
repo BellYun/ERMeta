@@ -12,11 +12,11 @@
   --color-neutral: oklch(34% 0.032 250);
   --color-ink-2: oklch(25% 0.03 252);
   --color-ink: oklch(17% 0.025 252);
-  --color-accent: oklch(43% 0.15 245);
-  --color-accent-hover: oklch(37% 0.16 245);
-  --color-accent-soft: oklch(92% 0.035 245);
-  --color-accent-ink: oklch(98% 0.006 245);
-  --color-focus: oklch(43% 0.18 245);
+  --color-accent: #facc15;
+  --color-accent-hover: #fde047;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, var(--studio-surface));
+  --color-accent-ink: #0f131d;
+  --color-focus: #fde047;
   --color-graphite: oklch(18% 0.028 252);
   --color-graphite-2: oklch(23% 0.032 252);
   --color-on-graphite: oklch(97% 0.008 245);
@@ -34,8 +34,8 @@
   --color-home-ink-2: oklch(27% 0.03 250);
   --color-home-muted: oklch(44% 0.035 248);
   --color-brand-deep: oklch(18% 0.03 252);
-  --color-brand-medium: oklch(68% 0.15 245);
-  --color-brand-bright: oklch(83% 0.15 245);
+  --color-brand-medium: #facc15;
+  --color-brand-bright: #fde047;
   --color-on-brand: oklch(97% 0.012 245);
   --color-home-search-surface: oklch(99% 0.006 245);
   --color-home-search-ink: oklch(17% 0.025 252);
@@ -125,11 +125,11 @@
   --color-neutral: oklch(82% 0.024 245);
   --color-ink-2: oklch(88% 0.02 245);
   --color-ink: oklch(96% 0.016 245);
-  --color-accent: oklch(83% 0.15 245);
-  --color-accent-hover: oklch(88% 0.13 245);
-  --color-accent-soft: oklch(27% 0.045 245);
-  --color-accent-ink: oklch(14% 0.018 252);
-  --color-focus: oklch(72% 0.18 245);
+  --color-accent: #facc15;
+  --color-accent-hover: #fde047;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, var(--studio-surface));
+  --color-accent-ink: #0f131d;
+  --color-focus: #fde047;
   --color-graphite: oklch(9% 0.018 252);
   --color-graphite-2: oklch(14% 0.022 252);
   --color-on-graphite: oklch(96% 0.016 245);
@@ -148,8 +148,8 @@
   --color-home-ink-2: oklch(88% 0.02 245);
   --color-home-muted: oklch(74% 0.032 248);
   --color-brand-deep: oklch(10% 0.028 252);
-  --color-brand-medium: oklch(68% 0.15 245);
-  --color-brand-bright: oklch(83% 0.15 245);
+  --color-brand-medium: #facc15;
+  --color-brand-bright: #fde047;
   --color-on-brand: oklch(96% 0.016 245);
   --color-home-search-surface: oklch(24% 0.035 250);
   --color-home-search-ink: oklch(94% 0.018 245);
@@ -167,7 +167,7 @@
   --color-home-rule: var(--color-rule);
 }
 
-/* Open Studio · neutral canvas / clear blue / generous editorial rhythm */
+/* Open Studio · neutral canvas / clean neon lemon / generous editorial rhythm */
 :root {
   --studio-canvas: #f7f8fa;
   --studio-surface: #ffffff;
@@ -177,9 +177,13 @@
   --studio-muted: #626d7c;
   --studio-rule: #e3e7ed;
   --studio-control: #a8b2c0;
-  --studio-accent: #285cda;
-  --studio-accent-hover: #1d46ad;
-  --studio-accent-soft: #edf2ff;
+  --studio-accent: #facc15;
+  --studio-accent-hover: #fde047;
+  --studio-accent-soft: color-mix(in srgb, var(--studio-accent) 10%, var(--studio-surface));
+  --studio-analysis-accent: #285cda;
+  --studio-analysis-accent-hover: #1d46ad;
+  --studio-analysis-accent-soft: #edf2ff;
+  --studio-analysis-on-accent: var(--studio-surface);
   --studio-shadow: 0 8px 32px #18202d06;
   --studio-radius: 1rem;
   --studio-title: clamp(2rem, 4vw, 3.25rem);
@@ -196,7 +200,7 @@
   --color-home-search-ink: var(--studio-ink);
   --color-brand-deep: var(--studio-surface);
   --color-on-brand: var(--studio-ink);
-  --color-brand-bright: var(--studio-accent);
+  --color-brand-bright: var(--studio-accent-hover);
   --color-brand-medium: var(--studio-accent);
   --color-app-accent: var(--studio-accent);
   --color-app-accent-hover: var(--studio-accent-hover);
@@ -216,9 +220,13 @@
   --studio-muted: #a8b4c5;
   --studio-rule: #303b4b;
   --studio-control: #64758d;
-  --studio-accent: #9abaff;
-  --studio-accent-hover: #bed2ff;
-  --studio-accent-soft: #273957;
+  --studio-accent: #facc15;
+  --studio-accent-hover: #fde047;
+  --studio-accent-soft: color-mix(in srgb, var(--studio-accent) 10%, var(--studio-surface));
+  --studio-analysis-accent: #9abaff;
+  --studio-analysis-accent-hover: #bed2ff;
+  --studio-analysis-accent-soft: #273957;
+  --studio-analysis-on-accent: var(--studio-surface);
   --studio-shadow: none;
   --color-home-canvas: var(--studio-canvas);
   --color-home-surface: var(--studio-surface);
@@ -232,7 +240,7 @@
   --color-home-search-ink: var(--studio-ink);
   --color-brand-deep: var(--studio-surface);
   --color-on-brand: var(--studio-ink);
-  --color-brand-bright: var(--studio-accent);
+  --color-brand-bright: var(--studio-accent-hover);
   --color-brand-medium: var(--studio-accent);
   --color-accent: var(--studio-accent);
   --color-accent-hover: var(--studio-accent-hover);
