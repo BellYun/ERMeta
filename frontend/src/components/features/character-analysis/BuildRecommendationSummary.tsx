@@ -58,6 +58,7 @@ export function BuildRecommendationDetails({
         <span className={styles.traitRing} data-active={code != null || undefined}>
           {code != null && hasTraitIcon(code) ? (
             <Image
+              className="game-icon-art"
               src={`/TraitSkill/TraitSkillIcon_${code}.png`}
               alt=""
               aria-hidden="true"

@@ -256,7 +256,7 @@ function TacticalSkillIcon({ code }: { code: number }) {
   const [failed, setFailed] = React.useState(false);
 
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-accent)]">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-accent-foreground)]">
       {failed ? (
         <Sparkles size={16} aria-hidden="true" />
       ) : (
@@ -265,6 +265,7 @@ function TacticalSkillIcon({ code }: { code: number }) {
           alt=""
           width={32}
           height={32}
+          className="game-icon-art"
           unoptimized
           onError={() => setFailed(true)}
         />

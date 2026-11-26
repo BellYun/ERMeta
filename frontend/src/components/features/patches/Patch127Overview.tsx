@@ -22,13 +22,15 @@ function Equipment({ item }: { item: EquipmentChange }) {
     <article className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
       <div className="flex min-w-0 items-center gap-3">
         {path ? (
-          <Image
-            src={path.split("/").map(encodeURIComponent).join("/")}
-            alt=""
-            width={56}
-            height={56}
-            className="h-14 w-14 shrink-0 rounded-md bg-[var(--color-surface-2)] object-contain"
-          />
+          <span className="h-14 w-14 shrink-0 rounded-md bg-[var(--color-surface-2)]">
+            <Image
+              src={path.split("/").map(encodeURIComponent).join("/")}
+              alt=""
+              width={56}
+              height={56}
+              className="game-icon-art h-full w-full object-contain"
+            />
+          </span>
         ) : (
           <div
             className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-[var(--color-surface-2)] text-[var(--color-muted-foreground)]"

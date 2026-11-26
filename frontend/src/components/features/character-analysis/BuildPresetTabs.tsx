@@ -142,15 +142,16 @@ export function BuildPresetTabs({
             className={styles.weaponList}
           >
             {weapons.map((weapon, index) => {
-              const icon = getWeaponGroupImageUrl(weapon.code);
+              const icon = weapon.iconUrl ?? getWeaponGroupImageUrl(weapon.code);
               const name = weapon.name || resolveWeaponName(weapon.code, l10n);
               const content = (
                 <>
-                  {weapon.iconUrl != null ? (
-                    <Image src={weapon.iconUrl} alt="" width={20} height={20} />
-                  ) : icon ? (
-                    <WeaponIcon src={icon} size={20} />
-                  ) : null}
+                  {icon &&
+                    (weapon.iconUrl ? (
+                      <Image src={icon} alt="" width={20} height={20} />
+                    ) : (
+                      <WeaponIcon src={icon} size={20} />
+                    ))}
                   <span>{name}</span>
                   <span className={styles.weaponShare} title={t("pickRate")}>
                     {weapon.pickRate == null ? "—" : `${weapon.pickRate.toFixed(1)}%`}
@@ -270,7 +271,7 @@ export function BuildPresetTabs({
                   alt=""
                   width={24}
                   height={24}
-                  className={styles.traitIcon}
+                  className={`game-icon-art ${styles.traitIcon}`}
                 />
               )}
               <strong>{name}</strong>
