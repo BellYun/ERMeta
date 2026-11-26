@@ -6,7 +6,7 @@ import itemImageMap from "@/../const/itemImageMap.json";
 import { encodePublicAssetPath } from "@/components/character/shared/item-utils";
 
 const KNOWN_ITEM_CODES_WITHOUT_IMAGE = [
-  103506, 103507, 109503, 120408, 120503, 131101, 131102, 201111, 201112,
+  131101, 131102, 201111, 201112,
 ];
 
 describe("itemImageMap", () => {
