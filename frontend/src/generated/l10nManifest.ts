@@ -4,20 +4,20 @@
 export const L10N_CHUNK_MANIFEST = {
   "Korean": {
     "core": "/l10n/chunks/Korean/core.b4166adf0f40.json",
-    "item-names": "/l10n/chunks/Korean/item-names.5e59b6ad4c65.json",
-    "game-descriptions": "/l10n/chunks/Korean/game-descriptions.404003e72ab1.json",
+    "item-names": "/l10n/chunks/Korean/item-names.0c6c3ef9cd64.json",
+    "game-descriptions": "/l10n/chunks/Korean/game-descriptions.0734bd59e186.json",
     "skill-names": "/l10n/chunks/Korean/skill-names.75b2912b688b.json"
   },
   "English": {
     "core": "/l10n/chunks/English/core.a25935ee8b2a.json",
-    "item-names": "/l10n/chunks/English/item-names.806b5eaa0b2e.json",
-    "game-descriptions": "/l10n/chunks/English/game-descriptions.5463292f1ed9.json",
+    "item-names": "/l10n/chunks/English/item-names.725427edba6d.json",
+    "game-descriptions": "/l10n/chunks/English/game-descriptions.da5f69fa9c7e.json",
     "skill-names": "/l10n/chunks/English/skill-names.2943eff416f2.json"
   },
   "Japanese": {
     "core": "/l10n/chunks/Japanese/core.96608bcdf07e.json",
-    "item-names": "/l10n/chunks/Japanese/item-names.6aa049500b50.json",
-    "game-descriptions": "/l10n/chunks/Japanese/game-descriptions.9bd48ba55082.json",
+    "item-names": "/l10n/chunks/Japanese/item-names.0a72b231d517.json",
+    "game-descriptions": "/l10n/chunks/Japanese/game-descriptions.6d943bbc1052.json",
     "skill-names": "/l10n/chunks/Japanese/skill-names.0755e135b5f6.json"
   }
 } as const;
