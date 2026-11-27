@@ -4,7 +4,9 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import { CharacterSearchCombobox } from "@/components/features/character-analysis/CharacterSearchCombobox";
 import { useFilter } from "@/components/features/FilterContext";
+import { TierFilterIcon } from "@/components/features/TierFilterIcon";
 import { analytics } from "@/lib/analytics";
+import { TIER_FILTER_LABEL_KEY, VISIBLE_TIER_FILTER_OPTIONS } from "@/lib/characterTier";
 import { recordFeedbackBreadcrumb, setFeedbackContextState } from "@/lib/feedbackContext";
 import styles from "./RankingsHeader.module.css";
 
@@ -47,15 +49,6 @@ export function RankingsHeader({
   const tierRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const selectedPatch = patch || patches[0] || "";
 
-  const tierOptions = React.useMemo(
-    () => [
-      { value: "DIAMOND_PLUS", label: `${tFilter("tiers.DIAMOND")}+` },
-      { value: "METEORITE_PLUS", label: `${tFilter("tiers.METEORITE")}+` },
-      { value: "MITHRIL_PLUS", label: `${tFilter("tiers.MITHRIL")}+` },
-    ],
-    [tFilter]
-  );
-
   React.useEffect(() => {
     setFeedbackContextState("global_filter", { patch: selectedPatch, tier });
   }, [selectedPatch, tier]);
@@ -74,10 +67,10 @@ export function RankingsHeader({
   );
 
   const handleTierKey = (e: React.KeyboardEvent, index: number) => {
-    const next = radioGroupKeyIndex(e.key, index, tierOptions.length);
+    const next = radioGroupKeyIndex(e.key, index, VISIBLE_TIER_FILTER_OPTIONS.length);
     if (next === null) return;
     e.preventDefault();
-    const nextTier = tierOptions[next].value;
+    const nextTier = VISIBLE_TIER_FILTER_OPTIONS[next];
     selectTier(nextTier);
     tierRefs.current[next]?.focus();
   };
@@ -135,11 +128,11 @@ export function RankingsHeader({
             aria-label={tFilter("tierAria")}
             className={styles.headerRadioGroup}
           >
-            {tierOptions.map((opt, index) => {
-              const isSelected = tier === opt.value;
+            {VISIBLE_TIER_FILTER_OPTIONS.map((option, index) => {
+              const isSelected = tier === option;
               return (
                 <button
-                  key={opt.value}
+                  key={option}
                   ref={(el) => {
                     tierRefs.current[index] = el;
                   }}
@@ -148,11 +141,12 @@ export function RankingsHeader({
                   data-voc-action="rankings_header_tier"
                   aria-checked={isSelected}
                   tabIndex={isSelected ? 0 : -1}
-                  onClick={() => selectTier(opt.value)}
+                  onClick={() => selectTier(option)}
                   onKeyDown={(e) => handleTierKey(e, index)}
                   className={styles.headerOption}
                 >
-                  {opt.label}
+                  <TierFilterIcon tier={option} />
+                  {`${tFilter(TIER_FILTER_LABEL_KEY[option])}+`}
                 </button>
               );
             })}

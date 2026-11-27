@@ -160,6 +160,7 @@ interface ComboWeaponCardProps {
   getWeaponName: (code: number) => string;
   getTraitName: (code: number) => string | null;
   selectedCharCodes: number[];
+  prefetchCharacterLinks?: boolean;
   isFocusPoolCombo?: boolean;
   loadTraitVariants?: (group: GroupedCombo, signal?: AbortSignal) => Promise<TrioWeaponResult[]>;
   /** 추천(gold ring) 실험체 Link 클릭 시 호출. 부모가 analytics 발화. 메모이제이션 유지를 위해 ref-stable하게 전달할 것. */
@@ -179,6 +180,7 @@ function ComboWeaponCardImpl({
   getWeaponName,
   getTraitName,
   selectedCharCodes,
+  prefetchCharacterLinks,
   isFocusPoolCombo = false,
   loadTraitVariants,
   onRecommendationClick,
@@ -421,6 +423,12 @@ function ComboWeaponCardImpl({
               className="h-5 min-w-7 px-1 text-[9px] sm:h-6 sm:min-w-8 sm:px-1.5"
             />
           </span>
+        ) : isSmallSample ? (
+          <span className="composition-result-card__tier inline-flex shrink-0">
+            <span className="inline-flex h-5 min-w-7 items-center justify-center whitespace-nowrap rounded-md border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10 px-1 text-[9px] font-bold text-[var(--color-warning)] sm:h-6 sm:min-w-8 sm:px-1.5">
+              {t("smallSample")}
+            </span>
+          </span>
         ) : null}
 
         {/* 3실험체 + 무기 */}
@@ -433,6 +441,7 @@ function ComboWeaponCardImpl({
                 <React.Fragment key={`${m.char}-${m.weapon}`}>
                   <Link
                     href={`/character/${m.char}${m.weapon > 0 ? `?weapon=${m.weapon}` : ""}`}
+                    prefetch={prefetchCharacterLinks}
                     onClick={(e) => {
                       e.stopPropagation();
                       if (isRecommended) onRecommendationClick?.(m.char, rank);
@@ -504,18 +513,8 @@ function ComboWeaponCardImpl({
           </div>
         </div>
 
-        {/* 소표본 배지 */}
-        {isSmallSample && (
-          <span className="composition-result-card__warning rounded-md border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10 px-1.5 py-0.5 text-[8.5px] sm:text-[9.5px] font-bold text-[var(--color-warning)] shrink-0">
-            {t("smallSample")}
-          </span>
-        )}
-
         {/* 스탯 */}
-        <div
-          data-combo-toggle-hit-area
-          className="composition-result-card__metrics ml-auto flex items-center gap-1.5 sm:gap-4 text-right"
-        >
+        <div className="composition-result-card__metrics ml-auto flex items-center gap-1.5 sm:gap-4 text-right">
           <StatCol
             metric="win-rate"
             label={t("winRate")}
@@ -528,13 +527,18 @@ function ComboWeaponCardImpl({
             rp={group.averageRP}
           />
           <div className="composition-result-card__sample hidden sm:flex">
-            <StatCol label={t("games")} value={group.totalGames.toLocaleString()} />
+            <StatCol
+              metric="totalGames"
+              label={t("games")}
+              value={group.totalGames.toLocaleString()}
+            />
           </div>
           <div className="hidden sm:flex flex-col">
             <span className="text-[10px] font-medium text-[var(--color-foreground)]/55">
               {t("averageRank")}
             </span>
             <span
+              data-stat="averageRank"
               data-metric-emphasis={group.averageRank <= 3.5 || undefined}
               className="text-sm font-bold text-[var(--color-foreground)]"
             >
@@ -544,6 +548,7 @@ function ComboWeaponCardImpl({
 
           <span className="composition-result-card__action">{resultLabels[2]}</span>
           <ChevronRight
+            data-combo-toggle-hit-area
             className={cn(
               "h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-[var(--color-foreground)]/55",
               showTraits && "rotate-90 text-[var(--color-accent-foreground)]"
@@ -623,6 +628,9 @@ function ComboWeaponCardImpl({
                 <div className="composition-trait-row__metric-games hidden sm:flex">
                   <StatCol label={t("games")} value={v.totalGames.toLocaleString()} small />
                 </div>
+                <div className="composition-trait-row__metric-rank hidden">
+                  <StatCol label={t("averageRank")} value={`#${v.averageRank.toFixed(1)}`} small />
+                </div>
               </div>
             </div>
           ))}
@@ -657,6 +665,7 @@ export const ComboWeaponCard = React.memo(ComboWeaponCardImpl, (prev, next) => {
   if (prev.getCharName !== next.getCharName) return false;
   if (prev.getWeaponName !== next.getWeaponName) return false;
   if (prev.getTraitName !== next.getTraitName) return false;
+  if (prev.prefetchCharacterLinks !== next.prefetchCharacterLinks) return false;
   if (prev.isFocusPoolCombo !== next.isFocusPoolCombo) return false;
   if (prev.loadTraitVariants !== next.loadTraitVariants) return false;
   if (prev.affinityEvidence !== next.affinityEvidence) return false;
@@ -708,7 +717,7 @@ function StatCol({
   color?: string;
   highlight?: "gold" | "muted";
   emphasized?: boolean;
-  metric?: "win-rate";
+  metric?: "win-rate" | "totalGames";
   rp?: number;
   small?: boolean;
 }) {

@@ -10,9 +10,11 @@ import type { TacticalSkillItem } from "@/lib/characterAnalysisData";
 import {
   getSkillSlotLabel,
   getSkillMasteryOrder,
+  getTacticalSkillLevel,
   mergeSkillOrderChoices,
   normalizeSkillGroupCode,
   resolveTacticalSkillGroupCode,
+  selectTacticalSkillChoices,
   type SkillOrderChoice,
   type TacticalSkillChoice,
 } from "@/lib/characterBuildChoices";
@@ -27,7 +29,8 @@ interface CharacterSkillBuildAnalyzerProps {
   patchVersion: string | null;
   bestWeapon: number | null;
   mainCore: number | null;
-  fallbackTacticalSkills?: TacticalSkillItem[];
+  coreTacticalSkills?: TacticalSkillItem[];
+  weaponTacticalSkills?: TacticalSkillItem[];
 }
 
 const EMPTY_RESULT: CharacterSkillBuildResult = {
@@ -277,19 +280,20 @@ function TacticalSkillIcon({ code }: { code: number }) {
 export function TacticalSkillPanel({
   skills,
   skillNames,
-  fallbackTacticalSkills = [],
+  coreTacticalSkills,
+  weaponTacticalSkills,
 }: {
   skills: TacticalSkillChoice[];
   skillNames: Map<string, string>;
-  fallbackTacticalSkills?: TacticalSkillItem[];
+  coreTacticalSkills?: TacticalSkillItem[];
+  weaponTacticalSkills?: TacticalSkillItem[];
 }) {
   const t = useTranslations("characterDetailed");
   const cheatSheetT = useTranslations("characterRebuild.cheatSheet");
   const synergyT = useTranslations("synergyResults");
   const tierRankingT = useTranslations("tierRanking");
   const [showAll, setShowAll] = React.useState(false);
-  const choices = skills.length > 0 ? skills : fallbackTacticalSkills;
-  const allSkills = [...choices].sort((left, right) => right.pickRate - left.pickRate);
+  const allSkills = selectTacticalSkillChoices(coreTacticalSkills, skills, weaponTacticalSkills);
   const visibleSkills = showAll ? allSkills : allSkills.slice(0, 2);
 
   return (
@@ -318,13 +322,7 @@ export function TacticalSkillPanel({
                   String(skill.code)
               );
               const averageRP = "averageRP" in skill ? skill.averageRP : skill.avgRp;
-              const levelSource =
-                "totalGames" in skill
-                  ? fallbackTacticalSkills.find(
-                      (fallback) => resolveTacticalSkillGroupCode(fallback.code) === groupCode
-                    )
-                  : skill;
-              const level = levelSource?.maxLevel || levelSource?.avgLevel;
+              const level = getTacticalSkillLevel(skill, weaponTacticalSkills);
 
               return (
                 <li
@@ -337,9 +335,9 @@ export function TacticalSkillPanel({
                       <h5 className="text-xs font-semibold break-words text-[var(--color-foreground)]">
                         {name}
                       </h5>
-                      {level != null && level > 0 && (
+                      {level != null && (
                         <span className="block text-[10px] leading-4 text-[var(--color-muted-foreground)]">
-                          {cheatSheetT("tacticalLevel", { level: Math.round(level) })}
+                          {cheatSheetT("tacticalLevel", { level })}
                         </span>
                       )}
                     </div>
@@ -376,6 +374,11 @@ export function TacticalSkillPanel({
             })}
           </ul>
 
+          {!coreTacticalSkills?.length && (
+            <p className="px-3 py-2 text-xs text-[var(--color-muted-foreground)]">
+              {cheatSheetT("tacticalScope")}
+            </p>
+          )}
           {allSkills.length > 2 && (
             <div className="mt-auto border-t border-[var(--color-border)] p-2">
               <button
@@ -406,7 +409,8 @@ export function CharacterSkillBuildAnalyzer({
   patchVersion,
   bestWeapon,
   mainCore,
-  fallbackTacticalSkills,
+  coreTacticalSkills,
+  weaponTacticalSkills,
 }: CharacterSkillBuildAnalyzerProps) {
   const t = useTranslations("characterDetailed");
   const { l10n: skillNames } = useL10nNamespace("skill-names");
@@ -455,13 +459,10 @@ export function CharacterSkillBuildAnalyzer({
         </h3>
       </header>
 
-      {loading ? (
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,2.1fr)_minmax(220px,0.55fr)]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,2.1fr)_minmax(220px,0.55fr)]">
+        {loading ? (
           <div className="h-64 rounded-md bg-[var(--color-surface)]" />
-          <div className="h-64 rounded-md bg-[var(--color-surface)]" />
-        </div>
-      ) : (
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,2.1fr)_minmax(220px,0.55fr)]">
+        ) : (
           <SkillOrderPanel
             key={`${characterCode}-${tier}-${patchVersion}-${bestWeapon}-${mainCore}`}
             characterCode={characterCode}
@@ -469,13 +470,18 @@ export function CharacterSkillBuildAnalyzer({
             orders={mergedSkillOrders}
             skillNames={skillNames}
           />
+        )}
+        {loading && !coreTacticalSkills?.length && !weaponTacticalSkills?.length ? (
+          <div className="h-64 rounded-md bg-[var(--color-surface)]" />
+        ) : (
           <TacticalSkillPanel
             skills={data.tacticalSkills}
             skillNames={skillNames}
-            fallbackTacticalSkills={fallbackTacticalSkills}
+            coreTacticalSkills={coreTacticalSkills}
+            weaponTacticalSkills={weaponTacticalSkills}
           />
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

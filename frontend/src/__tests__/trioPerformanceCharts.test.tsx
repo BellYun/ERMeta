@@ -91,8 +91,8 @@ describe("trio performance charts", () => {
       { charCode: 87, weaponCode: 24 },
     ]);
     const [group] = groupTrioWeaponResults(matching.map(trioWeaponTupleToResult));
-    expect(group.totalGames).toBe(106);
-    expect(group.averageRank).toBeCloseTo(455 / 106);
+    expect(group.totalGames).toBe(111);
+    expect(group.averageRank).toBeCloseTo(469 / 111);
     const detailGames = group.rankCounts!.reduce((sum, count) => sum + count, 0);
     const html = render(
       <>
@@ -105,14 +105,14 @@ describe("trio performance charts", () => {
       "상위 1%",
       "상위 50%",
       "하위 100%",
-      "10판+ 조합 19,013개 기준 · 12.1–12.2 세부 수집 4판",
-      "평균 총 팀 킬 9.5킬",
-      "2일차 상위 4%",
-      "4일차+ 상위 67%",
-      "1일차: 상위 15% (#2,807 / 19,013 · 평균 4.3킬)",
-      "2일차: 상위 4% (#744 / 19,013 · 평균 3.3킬)",
-      "3일차: 상위 64% (#12,260 / 19,013 · 평균 1.3킬)",
-      "4일차+: 상위 67% (#12,650 / 19,013 · 평균 0.8킬)",
+      "10판+ 조합 19,013개 기준 · 12.1–12.3 세부 수집 9판",
+      "평균 총 팀 킬 9.6킬",
+      "2일차 상위 1%",
+      "3일차 상위 57%",
+      "1일차: 상위 48% (#9,172 / 19,013 · 평균 3.6킬)",
+      "2일차: 상위 1% (#105 / 19,013 · 평균 3.8킬)",
+      "3일차: 상위 57% (#10,887 / 19,013 · 평균 1.3킬)",
+      "4일차+: 상위 55% (#10,425 / 19,013 · 평균 0.9킬)",
     ]) {
       expect(html).toContain(label);
     }
@@ -120,9 +120,10 @@ describe("trio performance charts", () => {
     expect(html).toContain('preserveAspectRatio="none"');
     expect(html).toContain('vector-effect="non-scaling-stroke"');
     expect(html.match(/stroke-dasharray="4 4"/g)).toHaveLength(3);
-    expect(html.match(/12\.1–12\.2 세부 수집 4판/g)).toHaveLength(2);
-    expect(html).toContain("평균 #3.8등");
-    expect(html).toContain("TOP 3 진입률 50.0%");
+    expect(html.match(/12\.1–12\.3 세부 수집 9판/g)).toHaveLength(2);
+    expect(html.match(/>BETA</g)).toHaveLength(2);
+    expect(html).toContain("평균 #3.2등");
+    expect(html).toContain("TOP 3 진입률 66.7%");
     expect(html).not.toMatch(/<title>|\stitle=|role="tooltip"/);
     expect(html.match(/data-rank-band="top"/g)).toHaveLength(3);
     expect(html.match(/data-rank-band="middle"/g)).toHaveLength(3);
@@ -160,7 +161,7 @@ describe("trio performance charts", () => {
     expect(html).not.toMatch(/NaN|Infinity/);
   });
 
-  it("adds both patches to legacy totals and weights detail kills by patch games", async () => {
+  it("adds the 12.1–12.3 patches to legacy totals and weights detail kills by patch games", async () => {
     const json = await readTrioBucket("6-8");
     const { items } = parseTrioWeaponTupleBucket(JSON.parse(json));
     const matching = filterTrioWeaponTuples(items, [
@@ -169,22 +170,22 @@ describe("trio performance charts", () => {
     ]);
     expect(matching).toHaveLength(1);
     expect(matching[0].slice(6)).toEqual([
-      121,
-      21,
-      486,
-      490,
-      [1, 1, 1, 1, 0, 2, 0, 1],
-      [3.29, 2.86, 1.28, 0.72],
+      142,
+      25,
+      1758.6,
+      584,
+      [5, 5, 3, 2, 1, 3, 3, 6],
+      [3.32, 2.03, 1.32, 1.18],
     ]);
-    expect(trioWeaponTupleToResult(matching[0]).averageRP).toBeCloseTo(486 / 121 / 3);
+    expect(trioWeaponTupleToResult(matching[0]).averageRP).toBeCloseTo(1758.6 / 142 / 3);
   });
 
-  it("renders a collection notice for missing 12.1–12.2 details", () => {
+  it("renders a collection notice for missing 12.1–12.3 details", () => {
     const html = render(<TrioDetailCollectingNotice />);
 
-    expect(html).toContain("12.1–12.2 세부 데이터 수집 중");
+    expect(html).toContain("12.1–12.3 세부 데이터 수집 중");
     expect(html).toContain(
-      "일차별 팀 킬 파워그래프와 1~8등 등수 분포는 12.1–12.2 패치 경기가 누적되는 대로 자동 표시됩니다."
+      "일차별 팀 킬 파워그래프와 1~8등 등수 분포는 12.1–12.3 패치 경기가 누적되는 대로 자동 표시됩니다."
     );
   });
 });

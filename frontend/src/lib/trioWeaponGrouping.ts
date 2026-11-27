@@ -6,6 +6,49 @@ export function recommendationWeapon(characterCode: number, weaponCode: number):
   return isWeaponAgnosticCharacter(characterCode) ? 0 : weaponCode;
 }
 
+type TrioMembers = Pick<
+  GroupedCombo,
+  "character1" | "character2" | "character3" | "weaponType1" | "weaponType2" | "weaponType3"
+>;
+
+export function isFocusPoolCombo(
+  group: TrioMembers,
+  selectedCharCodes: number[],
+  focus: { charCode: number; weaponCode: number }[]
+) {
+  if (focus.length === 0 || selectedCharCodes.length === 0) return false;
+  const matchesPick = (charCode: number, weaponCode: number) =>
+    !selectedCharCodes.includes(charCode) &&
+    focus.some(
+      (entry) =>
+        entry.charCode === charCode &&
+        (entry.weaponCode === 0 ||
+          entry.weaponCode === weaponCode ||
+          isWeaponAgnosticCharacter(charCode))
+    );
+
+  return (
+    matchesPick(group.character1, group.weaponType1) ||
+    matchesPick(group.character2, group.weaponType2) ||
+    matchesPick(group.character3, group.weaponType3)
+  );
+}
+
+export function prioritizeFocusGroups<T>(
+  groups: T[],
+  matchesPool: (group: T) => boolean,
+  focusOnly: boolean
+): T[] {
+  if (focusOnly) return groups.filter(matchesPool);
+
+  const matches: T[] = [];
+  const rest: T[] = [];
+  for (const group of groups) {
+    (matchesPool(group) ? matches : rest).push(group);
+  }
+  return [...matches, ...rest];
+}
+
 interface WeightedGroup {
   representative: TrioWeaponResult;
   totalGames: number;

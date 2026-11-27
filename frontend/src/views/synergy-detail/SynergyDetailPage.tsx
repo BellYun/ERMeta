@@ -1,4 +1,4 @@
-import { Crosshair, Swords, Users2 } from "lucide-react";
+import { Crosshair, Users2 } from "lucide-react";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -111,7 +111,7 @@ export default function SynergyDetailPage() {
   const t = useTranslations("synergyPage");
 
   return (
-    <div className="page-shell composition-studio flex flex-col gap-5 lg:gap-6">
+    <div className="page-shell composition-studio flex flex-col">
       <RecommendationNavigation active="pick" />
       <section className="composition-studio__intro">
         <header className="composition-studio__intro-heading">
@@ -129,21 +129,13 @@ export default function SynergyDetailPage() {
           <FlowStep
             step={1}
             icon={
-              <Swords className="h-4 w-4 text-[var(--color-muted-foreground)]" strokeWidth={2.2} />
-            }
-            label={t("steps.pool.label")}
-            sublabel={t("steps.pool.sublabel")}
-          />
-          <FlowStep
-            step={2}
-            icon={
               <Users2 className="h-4 w-4 text-[var(--color-muted-foreground)]" strokeWidth={2.2} />
             }
             label={t("steps.allies.label")}
             sublabel={t("steps.allies.sublabel")}
           />
           <FlowStep
-            step={3}
+            step={2}
             icon={
               <Crosshair
                 className="h-4 w-4 text-[var(--color-muted-foreground)]"

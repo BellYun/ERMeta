@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TrioBuilder } from "@/components/features/trio-builder/TrioBuilder";
 import { isRouteLocale } from "@/i18n/routing";
+import "@/views/synergy-detail/composition-studio.css";
 
 export const dynamic = "force-static";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {

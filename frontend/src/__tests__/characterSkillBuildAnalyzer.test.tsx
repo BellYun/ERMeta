@@ -1,15 +1,22 @@
 import { NextIntlClientProvider } from "next-intl";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import en from "@/../messages/en.json";
 import ja from "@/../messages/ja.json";
 import ko from "@/../messages/ko.json";
 import zhHans from "@/../messages/zh-Hans.json";
 import zhHant from "@/../messages/zh-Hant.json";
-import { TacticalSkillPanel } from "@/components/character/CharacterSkillBuildAnalyzer";
+import {
+  CharacterSkillBuildAnalyzer,
+  TacticalSkillPanel,
+} from "@/components/character/CharacterSkillBuildAnalyzer";
 import type { TacticalSkillItem } from "@/lib/characterAnalysisData";
 import type { TacticalSkillChoice } from "@/lib/characterBuildChoices";
+
+vi.mock("@/components/L10nProvider", () => ({
+  useL10nNamespace: () => ({ l10n: names }),
+}));
 
 function choice(code: number, pickRate = 75): TacticalSkillChoice {
   return { code, pickRate, totalGames: 100, winRate: 14.5, averageRank: 3, averageRP: 4.2 };
@@ -24,11 +31,23 @@ const fallback: TacticalSkillItem = {
   avgLevel: 2.1,
   maxLevel: 3,
 };
-const names = new Map([["Skill/Group/Name/4000000", "<color=#fff>블링크</color>"]]);
+const coreSkill: TacticalSkillItem = {
+  code: 70,
+  games: 26,
+  pickRate: 86,
+  winRate: 12.1,
+  avgRp: 2.5,
+  avgLevel: 1.8,
+};
+const names = new Map([
+  ["Skill/Group/Name/4000000", "<color=#fff>블링크</color>"],
+  ["Skill/Group/Name/4103000", "초월"],
+]);
 
 function render(
   skills: TacticalSkillChoice[] = [],
-  fallbackTacticalSkills: TacticalSkillItem[] = [],
+  weaponTacticalSkills: TacticalSkillItem[] = [],
+  coreTacticalSkills?: TacticalSkillItem[],
   locale = "ko",
   messages = ko
 ) {
@@ -37,15 +56,44 @@ function render(
       <TacticalSkillPanel
         skills={skills}
         skillNames={names}
-        fallbackTacticalSkills={fallbackTacticalSkills}
+        coreTacticalSkills={coreTacticalSkills}
+        weaponTacticalSkills={weaponTacticalSkills}
       />
     </NextIntlClientProvider>
   );
 }
 
 describe("detailed tactical skill choices", () => {
-  it("prefers snapshot metrics and matches fallback level metadata by tactical group", () => {
-    const html = render([choice(4000000)], [fallback]);
+  it("uses only the selected core's choices, rates, RP and levels when available", () => {
+    const html = render([choice(4000000)], [fallback], [coreSkill]);
+    for (const value of ["초월", "86.0%", "12.1%", "+2.5", "레벨 2"]) {
+      expect(html).toContain(value);
+    }
+    for (const value of ["블링크", "75.0%", "35.0%", "레벨 3"]) expect(html).not.toContain(value);
+    expect(html).toContain('src="/images/tactical-skills/4103000.webp"');
+    expect(html).not.toContain(ko.characterRebuild.cheatSheet.tacticalScope);
+  });
+
+  it("shows the core's tactical stats while the snapshot skill order loads", () => {
+    const html = renderToStaticMarkup(
+      <NextIntlClientProvider locale="ko" messages={ko} timeZone="Asia/Seoul">
+        <CharacterSkillBuildAnalyzer
+          characterCode={10}
+          tier="DIAMOND_PLUS"
+          patchVersion="13.2"
+          bestWeapon={1}
+          mainCore={7200301}
+          coreTacticalSkills={[coreSkill]}
+        />
+      </NextIntlClientProvider>
+    );
+    expect(html).toContain("초월");
+    expect(html).toContain("86.0%");
+    expect(html).not.toContain(ko.characterRebuild.cheatSheet.tacticalScope);
+  });
+
+  it("labels snapshot metrics as weapon data when the core has no choices", () => {
+    const html = render([choice(4000000)], [fallback], []);
     expect(html).toContain("블링크");
     expect(html).not.toContain("color=#fff");
     expect(html).toContain("75.0%");
@@ -56,16 +104,18 @@ describe("detailed tactical skill choices", () => {
     expect(html).toContain("레벨 3");
     expect(html).toContain('src="/images/tactical-skills/4000000.webp"');
     expect(html).not.toContain(ko.characterDetailed.empty.tacticalSkills);
+    expect(html).toContain(ko.characterRebuild.cheatSheet.tacticalScope);
   });
 
   it("shows fallback choices, their average RP and the highest recorded level when snapshots are empty", () => {
-    const html = render([], [fallback]);
+    const html = render([], [fallback], []);
     expect(html).toContain("블링크");
     expect(html).toContain("35.0%");
     expect(html).toContain("11.2%");
     expect(html).toContain("-2.3");
     expect(html).toContain("레벨 3");
     expect(html).toContain('src="/images/tactical-skills/4000000.webp"');
+    expect(html).toContain(ko.characterRebuild.cheatSheet.tacticalScope);
   });
 
   it("resolves three-digit tactical IDs and their matching group level metadata", () => {
@@ -115,6 +165,7 @@ describe("detailed tactical skill choices", () => {
   it("retains the empty message when neither source has choices", () => {
     const html = render();
     expect(html).toContain(ko.characterDetailed.empty.tacticalSkills);
+    expect(html).not.toContain(ko.characterRebuild.cheatSheet.tacticalScope);
     expect(html).not.toContain("<li");
   });
 
@@ -126,11 +177,12 @@ describe("detailed tactical skill choices", () => {
       "zh-Hans": zhHans,
       "zh-Hant": zhHant,
     })) {
-      const html = render([], [fallback], locale, messages);
+      const html = render([], [fallback], [], locale, messages);
       expect(html).toContain(messages.characterDetailed.sections.tacticalSkills);
       expect(html).toContain(messages.characterDetailed.stats.pickRate);
       expect(html).toContain(messages.characterDetailed.stats.winRate);
       expect(html).toContain(messages.characterDetailed.stats.averageRp);
+      expect(html).toContain(messages.characterRebuild.cheatSheet.tacticalScope);
       expect(html).toContain(
         messages.characterRebuild.cheatSheet.tacticalLevel.replace("{level}", "3")
       );

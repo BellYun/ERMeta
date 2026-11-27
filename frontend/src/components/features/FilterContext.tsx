@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { replaceTierFilterQuery, useTierFilterQuery } from "@/hooks/useTierFilterQuery";
+import { type CharacterAnalysisTier, normalizeVisibleTier } from "@/lib/characterTier";
 import { DEFAULT_HOME_TIER } from "@/lib/homeMetaShared";
 
 interface FilterState {
   patch: string;
-  tier: string;
+  tier: CharacterAnalysisTier;
   patches: string[];
   setPatch: (patch: string) => void;
   setTier: (tier: string) => void;
@@ -20,7 +22,14 @@ interface FilterProviderProps {
 
 export function FilterProvider({ initialPatches, children }: FilterProviderProps) {
   const [patch, setPatch] = React.useState(initialPatches[0] ?? "");
-  const [tier, setTier] = React.useState<string>(DEFAULT_HOME_TIER);
+  const [selectedTier, setSelectedTier] = React.useState(DEFAULT_HOME_TIER);
+  const requestedTier = useTierFilterQuery();
+  const tier = requestedTier ?? selectedTier;
+  const setTier = React.useCallback((value: string) => {
+    const nextTier = normalizeVisibleTier(value);
+    setSelectedTier(nextTier);
+    replaceTierFilterQuery(nextTier);
+  }, []);
 
   const value = React.useMemo(
     () => ({ patch, tier, patches: initialPatches, setPatch, setTier }),

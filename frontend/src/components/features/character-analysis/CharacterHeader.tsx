@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import * as React from "react";
@@ -7,20 +8,27 @@ import type { CharacterStatsResponse } from "@/app/api/character/stats/[characte
 import { useL10n } from "@/components/L10nProvider";
 import { analytics } from "@/lib/analytics";
 import { buildFallbackMap, getCharacterImageUrl, resolveCharacterName } from "@/lib/characterMap";
-import { CHARACTER_ANALYSIS_TIERS } from "@/lib/characterTier";
+import {
+  type CharacterAnalysisTier,
+  TIER_FILTER_LABEL_KEY,
+  VISIBLE_TIER_FILTER_OPTIONS,
+} from "@/lib/characterTier";
 import type { Tier } from "@/lib/design-tokens";
 import { TierBadge } from "../TierBadge";
+import { TierFilterIcon } from "../TierFilterIcon";
 import styles from "./CharacterAnalysis.module.css";
 import { winRateTone } from "./PreGameSkillMatrix";
 
 const FALLBACK_MAP = buildFallbackMap();
+
+type KpiTooltipKey = "averageRpTooltip" | "earlyDeathRateTooltip";
 
 interface CharacterHeaderProps {
   earlyDeathRate: number | null;
   loading: boolean;
   selectedCode: number;
   selectedTier: string;
-  setSelectedTier: (tier: string) => void;
+  setSelectedTier: (tier: CharacterAnalysisTier) => void;
   patches: string[];
   selectedPatch: string | null;
   setSelectedPatch: (patch: string) => void;
@@ -64,6 +72,7 @@ export function CharacterHeader({
 }: CharacterHeaderProps) {
   const { l10n } = useL10n();
   const t = useTranslations("characterHeader");
+  const filterT = useTranslations("globalFilter");
   const rebuildT = useTranslations("characterRebuild");
   const displayStat =
     selectedWeapon != null
@@ -71,27 +80,15 @@ export function CharacterHeader({
       : stats;
   const characterName = resolveCharacterName(selectedCode, l10n, FALLBACK_MAP);
   const tierRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
-
-  // 누적(+) 티어 옵션 (다이아+ / 메테오+ / 미스릴+)
-  const tierOptionsList = React.useMemo(
-    () =>
-      CHARACTER_ANALYSIS_TIERS.map((value) => {
-        if (value === "DIAMOND_PLUS") {
-          return { value, label: `${t("tiers.DIAMOND")}+` };
-        }
-        if (value === "METEORITE_PLUS") {
-          return { value, label: `${t("tiers.METEORITE")}+` };
-        }
-        return { value, label: t("tiers.MITHRIL") };
-      }),
-    [t]
-  );
+  const tooltipId = React.useId();
+  const [activeTooltip, setActiveTooltip] = React.useState<KpiTooltipKey | null>(null);
+  const tapStartedOpen = React.useRef(false);
 
   const handleTierKey = (e: React.KeyboardEvent, index: number) => {
-    const next = radioGroupKeyIndex(e.key, index, tierOptionsList.length);
+    const next = radioGroupKeyIndex(e.key, index, VISIBLE_TIER_FILTER_OPTIONS.length);
     if (next === null) return;
     e.preventDefault();
-    const nextTier = tierOptionsList[next].value;
+    const nextTier = VISIBLE_TIER_FILTER_OPTIONS[next];
     setSelectedTier(nextTier);
     analytics.analysisTierChanged(nextTier);
     tierRefs.current[next]?.focus();
@@ -141,6 +138,7 @@ export function CharacterHeader({
             },
             {
               label: t("averageRp"),
+              tooltip: "averageRpTooltip" as const,
               value:
                 displayStat?.averageRP == null
                   ? "—"
@@ -148,14 +146,63 @@ export function CharacterHeader({
             },
             {
               label: rebuildT("earlyDeathRate"),
+              tooltip: "earlyDeathRateTooltip" as const,
               value: earlyDeathRate == null ? "—" : `${earlyDeathRate.toFixed(1)}%`,
             },
-          ].map((metric) => (
-            <div key={metric.label}>
-              <dt>{metric.label}</dt>
-              <dd data-tone={!loading ? metric.tone : undefined}>{loading ? "—" : metric.value}</dd>
-            </div>
-          ))}
+          ].map(({ label, tooltip, value, tone }) => {
+            const descriptionId = `${tooltipId}-${tooltip}`;
+            const isOpen = activeTooltip === tooltip;
+            const closeTooltip = () =>
+              setActiveTooltip((current) => (current === tooltip ? null : current));
+
+            return (
+              <div key={label}>
+                <dt>
+                  {tooltip ? (
+                    <>
+                      <button
+                        type="button"
+                        className={styles.kpiTooltipTrigger}
+                        aria-describedby={descriptionId}
+                        onMouseEnter={() => setActiveTooltip(tooltip)}
+                        onMouseLeave={closeTooltip}
+                        onFocus={() => setActiveTooltip(tooltip)}
+                        onBlur={closeTooltip}
+                        onPointerDown={(event) => {
+                          // A tap can focus or hover the button before click.
+                          tapStartedOpen.current = event.pointerType !== "mouse" && isOpen;
+                        }}
+                        onClick={(event) => {
+                          const shouldClose = event.detail === 0 ? isOpen : tapStartedOpen.current;
+                          setActiveTooltip(shouldClose ? null : tooltip);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape" && isOpen) {
+                            event.stopPropagation();
+                            closeTooltip();
+                          }
+                        }}
+                      >
+                        <span>{label}</span>
+                        <Info size={12} aria-hidden="true" />
+                      </button>
+                      <span
+                        id={descriptionId}
+                        role={isOpen ? "tooltip" : undefined}
+                        hidden={!isOpen}
+                        className={styles.kpiTooltip}
+                      >
+                        {t(tooltip)}
+                      </span>
+                    </>
+                  ) : (
+                    label
+                  )}
+                </dt>
+                <dd data-tone={!loading ? tone : undefined}>{loading ? "—" : value}</dd>
+              </div>
+            );
+          })}
         </dl>
       </div>
       <div className={styles.headerControls}>
@@ -164,25 +211,26 @@ export function CharacterHeader({
           aria-label={t("tierSelectorAria")}
           className={styles.headerRadioGroup}
         >
-          {tierOptionsList.map((opt, index) => (
+          {VISIBLE_TIER_FILTER_OPTIONS.map((tier, index) => (
             <button
-              key={opt.value}
+              key={tier}
               ref={(el) => {
                 tierRefs.current[index] = el;
               }}
               type="button"
               role="radio"
               data-voc-action="character_analysis_tier"
-              aria-checked={selectedTier === opt.value}
-              tabIndex={selectedTier === opt.value ? 0 : -1}
+              aria-checked={selectedTier === tier}
+              tabIndex={selectedTier === tier ? 0 : -1}
               onClick={() => {
-                setSelectedTier(opt.value);
-                analytics.analysisTierChanged(opt.value);
+                setSelectedTier(tier);
+                analytics.analysisTierChanged(tier);
               }}
               onKeyDown={(event) => handleTierKey(event, index)}
               className={styles.headerOption}
             >
-              {opt.label}
+              <TierFilterIcon tier={tier} />
+              {`${filterT(TIER_FILTER_LABEL_KEY[tier])}+`}
             </button>
           ))}
         </div>

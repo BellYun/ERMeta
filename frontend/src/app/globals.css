@@ -4320,17 +4320,39 @@ body,
 .composition-comparison-scroll {
   container: composition-results / inline-size;
   min-width: 0;
-  --comparison-columns: 1.5rem 1.25rem minmax(0, 1fr) repeat(4, 4.5rem) 1rem;
+  --comparison-columns: 1.5rem 2.5rem minmax(0, 1fr) repeat(4, 3.6rem) 1rem;
   position: relative;
-  max-height: min(65dvh, 720px);
+  max-height: min(80dvh, 1080px);
   overflow-anchor: none;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
   border: var(--rule-hair) solid var(--studio-rule);
   border-radius: var(--radius-input);
   background: var(--studio-surface);
+}
+.composition-comparison-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.composition-comparison-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.composition-comparison-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--studio-muted) 22%, transparent);
+}
+.composition-comparison-scroll:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--studio-muted) 42%, transparent);
+}
+.composition-comparison-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--studio-muted) 64%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .composition-comparison-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--studio-muted) 32%, transparent) transparent;
+  }
 }
 .composition-comparison-heading,
 .composition-comparison-list {
@@ -4532,18 +4554,38 @@ body,
 }
 @container composition-results (max-width: 30rem) {
   .composition-comparison-heading,
-  .composition-comparison-scroll .composition-result-card__summary {
-    grid-template-columns: 1rem 1rem minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)) 0.5rem;
-    gap: 2px;
-    padding: 6px 4px;
+  .composition-comparison-scroll .composition-result-card__summary,
+  .composition-comparison-scroll .composition-trait-row {
+    grid-template-columns: 1.375rem 2.5rem minmax(0, 1fr) repeat(3, minmax(3.375rem, 0.55fr)) 0.75rem;
+    gap: 2px 4px;
+    padding: 6px;
   }
   .composition-comparison-heading {
     align-items: center;
     font-size: 10px;
   }
   .composition-comparison-heading > button {
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+  }
+  .composition-comparison-heading > [data-sort-metric="averageRank"],
+  .composition-comparison-scroll .composition-result-card__metrics > div:nth-child(4),
+  .composition-comparison-scroll[data-sort-by="averageRank"] :is(
+    .composition-comparison-heading > [data-sort-metric="totalGames"],
+    .composition-result-card__metrics > div:nth-child(3),
+    .composition-trait-row__metric-games
+  ) {
+    display: none;
+  }
+  .composition-comparison-scroll[data-sort-by="averageRank"]
+    .composition-comparison-heading > [data-sort-metric="averageRank"] {
+    display: block;
+  }
+  .composition-comparison-scroll[data-sort-by="averageRank"] :is(
+    .composition-result-card__metrics > div:nth-child(4),
+    .composition-trait-row__metric-rank
+  ) {
+    display: flex;
+    grid-column: 6;
   }
   .composition-comparison-scroll .composition-result-card__summary {
     align-items: center;
@@ -4552,6 +4594,10 @@ body,
   .composition-comparison-scroll .composition-result-card__tier {
     font-size: 10px;
     width: auto;
+  }
+  .composition-comparison-scroll .composition-result-card__tier {
+    grid-column: 2 / 4;
+    justify-self: start;
   }
   .composition-comparison-scroll .composition-result-card__members {
     grid-column: 1 / 4;
@@ -4570,22 +4616,22 @@ body,
     height: 26px;
   }
   .composition-comparison-scroll .composition-result-card__members a > div {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     flex-shrink: 0;
   }
   .composition-comparison-scroll .composition-result-card__members .weapon-icon-backdrop {
-    width: 10px;
-    height: 10px;
+    width: 14px;
+    height: 14px;
     right: -1px;
     bottom: -1px;
   }
   .composition-comparison-scroll .composition-result-card__members .weapon-icon-backdrop img {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
   }
   .composition-comparison-scroll .composition-result-card__members a > span {
-    font-size: 10px;
+    font-size: 11px;
     text-align: left;
   }
   .composition-comparison-scroll .composition-result-card__member-label {
@@ -4602,24 +4648,28 @@ body,
     padding-left: 2px;
   }
   .composition-comparison-scroll .composition-result-card__metrics > div > span:last-child,
-  .composition-comparison-scroll .composition-result-card__sample > div > span:last-child {
-    font-size: 11px;
-    white-space: normal;
-    overflow-wrap: anywhere;
+  .composition-comparison-scroll .composition-result-card__sample > div > span:last-child,
+  .composition-comparison-scroll .composition-trait-row__metrics > div > div > span:last-child {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .composition-comparison-scroll .composition-trait-row__metrics > div > div > span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .composition-comparison-scroll .composition-result-card__metrics > svg {
-    width: 8px;
+    grid-column: 7;
+    width: 12px;
     align-self: center;
   }
   .composition-comparison-scroll .composition-result-card__warning {
     grid-column: 1 / 4;
     grid-row: 3;
     white-space: normal;
-  }
-  .composition-comparison-scroll .composition-trait-row {
-    grid-template-columns: 1rem 1rem minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)) 0.5rem;
-    gap: 2px;
-    padding: 6px 4px;
   }
   .composition-comparison-scroll .composition-trait-row__traits {
     grid-column: 1 / 4;
@@ -4628,8 +4678,8 @@ body,
   .composition-comparison-scroll .composition-trait-row__item {
     padding: 0;
   }
-  .composition-comparison-scroll .composition-trait-row__metric-games {
-    display: flex;
+  .composition-comparison-scroll .composition-trait-row__metric-rank {
+    justify-self: end;
   }
 }
 
@@ -4649,6 +4699,7 @@ body,
 }
 .composition-results-header {
   display: flex;
+  min-height: 36px;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -4673,7 +4724,9 @@ body,
   flex-shrink: 0;
 }
 .composition-results-actions button {
-  min-height: 36px;
+  min-height: 34px;
+  font-size: var(--text-xs);
+  line-height: 1.25;
   white-space: nowrap;
 }
 .composition-results-filters {
@@ -4683,6 +4736,36 @@ body,
 }
 .composition-results-filters > div {
   min-width: 0;
+}
+
+@media (width < 40rem) {
+  .composition-results-controls {
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .composition-results-header {
+    gap: 0.5rem;
+  }
+  .composition-results-heading h2 {
+    font-size: 0.875rem;
+  }
+  .composition-results-actions {
+    gap: 0.25rem;
+  }
+  .composition-results-actions button {
+    max-width: 100%;
+    padding-inline: 0.5rem;
+    white-space: normal;
+  }
+  .composition-results-filters {
+    flex-direction: row;
+    align-items: center;
+    padding-top: 0.5rem;
+  }
+  .composition-results-sort {
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
 }
 
 .composition-result-card [data-metric-emphasis],

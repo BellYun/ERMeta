@@ -617,6 +617,7 @@
   bottom: -4px;
 }
 .kpiStrip {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   min-width: 0;
@@ -632,6 +633,49 @@
   color: var(--studio-muted);
   font-size: 11px;
   overflow-wrap: anywhere;
+}
+.kpiTooltipTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: help;
+}
+.kpiTooltipTrigger svg {
+  flex: none;
+}
+.kpiTooltipTrigger:focus-visible {
+  outline: 1px dashed var(--studio-accent-hover);
+  outline-offset: 2px;
+}
+.kpiTooltip {
+  --kpi-tooltip-width: min(15rem, 100%);
+
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--space-2xs));
+  right: clamp(0px, var(--kpi-tooltip-inset, 0%), calc(100% - var(--kpi-tooltip-width)));
+  box-sizing: border-box;
+  width: var(--kpi-tooltip-width);
+  padding: 0.375rem 0.5rem;
+  border: var(--rule-hair) solid var(--studio-rule);
+  border-radius: 7px;
+  background: var(--studio-raised);
+  box-shadow: 0 0.25rem 0.75rem color-mix(in srgb, var(--studio-ink) 14%, transparent);
+  color: var(--studio-ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.kpiStrip > :nth-child(3) {
+  --kpi-tooltip-inset: 25%;
 }
 .kpiStrip dd {
   margin-top: 2px;
@@ -661,20 +705,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2xs);
-  min-height: 32px;
+  gap: 8px;
+  min-height: 40px;
   max-width: 100%;
   border: var(--rule-hair) solid var(--studio-rule);
   border-radius: var(--radius-input);
-  padding: 0 var(--space-xs);
-  background: var(--studio-canvas);
-  color: var(--studio-muted);
-  font-size: 12px;
-  line-height: 16px;
+  padding: 0 12px;
+  background: var(--studio-surface);
+  color: var(--studio-secondary);
+  font-size: 13px;
+  line-height: 18px;
   white-space: nowrap;
 }
 .headerOption {
   cursor: pointer;
+  font-weight: 600;
 }
 .headerOption:hover {
   background: var(--studio-raised);
@@ -696,7 +741,7 @@
 }
 .patchSelect select {
   min-height: 0;
-  height: 30px;
+  height: 38px;
   max-width: 100%;
   padding: 0;
   border: 0;
@@ -1308,7 +1353,7 @@
 }
 
 /* Hallmark · component: power card · genre: modern-minimal · theme: Obsidian
- * pre-emit critique: P5 H5 E4 S5 R5 V4 · static chart with keyboard scroll access */
+ * pre-emit critique: P5 H5 E4 S5 R5 V4 · chart with keyboard scroll and point access */
 .powerCard {
   container-type: inline-size;
   min-width: 0;
@@ -1373,7 +1418,8 @@
   min-width: 0;
 }
 .powerAxis,
-.powerPlot {
+.powerPlot,
+.powerPointTargets {
   position: absolute;
   top: 0;
   height: 196px;
@@ -1382,10 +1428,54 @@
   inset: 0;
   width: 100%;
 }
-.powerPlot {
+.powerPlot,
+.powerPointTargets {
   left: 72px;
   width: calc(100% - 100px);
+}
+.powerPlot {
   overflow: visible;
+}
+.powerPointTargets {
+  pointer-events: none;
+}
+.powerPointTarget {
+  position: absolute;
+  width: 50px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+.powerPointTarget:focus-visible {
+  outline: 1px dashed var(--studio-accent-hover);
+  outline-offset: 2px;
+}
+.powerTooltip {
+  --power-tooltip-width: min(10rem, 100%);
+
+  position: absolute;
+  left: clamp(
+    0px,
+    calc(var(--power-point-x) - var(--power-tooltip-width) / 2),
+    calc(100% - var(--power-tooltip-width))
+  );
+  z-index: 1;
+  width: var(--power-tooltip-width);
+  padding: 4px 8px;
+  border: var(--rule-hair) solid var(--studio-rule);
+  border-radius: 7px;
+  background: var(--studio-raised);
+  color: var(--studio-ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 .powerGeometry,
 .powerRankTag {
@@ -1399,9 +1489,6 @@
   fill: var(--studio-muted);
   font-size: 11px;
   font-weight: 500;
-}
-.powerAxisLabel tspan {
-  font-size: 10px;
 }
 .powerPhaseLabel {
   fill: var(--studio-secondary);

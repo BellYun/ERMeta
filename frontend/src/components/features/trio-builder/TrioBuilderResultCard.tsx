@@ -1,98 +1,139 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useL10n } from "@/components/L10nProvider";
+import { memo, useMemo } from "react";
 import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import { Link } from "@/i18n/navigation";
-import { getCharacterMiniWebpUrl, resolveCharacterName } from "@/lib/characterMap";
+import { getCharacterMiniWebpUrl } from "@/lib/characterMap";
 import type { TeamAssignment } from "@/lib/trioBuilder";
-import { getWeaponGroupImageUrl, resolveWeaponName } from "@/lib/weaponMap";
-import { getFallbackMap } from "../synergy/constants";
+import { loadSnapshotCoreVariants } from "@/lib/trioCoreSnapshot";
+import { groupTrioCoreVariants } from "@/lib/trioWeaponGrouping";
+import { getWeaponGroupImageUrl } from "@/lib/weaponMap";
+import { ComboWeaponCard, type GroupedCombo } from "../synergy-detail/ComboWeaponCard";
 import styles from "./TrioBuilder.module.css";
 
-export function TrioBuilderResultCard({ row, rank }: { row: TeamAssignment; rank: number }) {
-  const t = useTranslations("trioBuilder");
-  const { l10n } = useL10n();
-  const metrics = row.metrics;
-  const values = [
-    {
-      key: "winRate",
-      label: t("winRate"),
-      value: metrics ? `${metrics.winRate.toFixed(1)}%` : "—",
-      emphasized: metrics != null && metrics.winRate >= 12.5,
-    },
-    {
-      key: "averageRP",
-      label: t("averageRP"),
-      value: metrics ? `${metrics.averageRP > 0 ? "+" : ""}${metrics.averageRP.toFixed(2)}` : "—",
-      rp: metrics
-        ? metrics.averageRP > 0
-          ? "positive"
-          : metrics.averageRP < 0
-            ? "negative"
-            : "neutral"
-        : undefined,
-    },
-    {
-      key: "totalGames",
-      label: t("totalGames"),
-      value: metrics ? metrics.totalGames.toLocaleString() : "—",
-    },
-    {
-      key: "averageRank",
-      label: t("averageRank"),
-      value: metrics ? metrics.averageRank.toFixed(2) : "—",
-      emphasized: metrics != null && metrics.averageRank <= 3.5,
-    },
+async function loadTraitVariants(group: GroupedCombo, signal?: AbortSignal) {
+  const allies = [
+    { charCode: group.character1, weaponCode: group.weaponType1 || null },
+    { charCode: group.character2, weaponCode: group.weaponType2 || null },
   ];
+  // The weapon bucket index already deduplicates raw trios across anchors.
+  const variants = await Promise.all(
+    group.traitVariants.map((variant) => loadSnapshotCoreVariants(variant, allies, signal))
+  );
+  const rows = variants.flat();
+  return groupTrioCoreVariants(rows.length ? rows : group.traitVariants);
+}
+
+interface TrioBuilderResultCardProps {
+  row: TeamAssignment;
+  rank: number;
+  getCharName: (code: number) => string;
+  getWeaponName: (code: number) => string;
+  getTraitName: (code: number) => string | null;
+}
+
+export const TrioBuilderResultCard = memo(function TrioBuilderResultCard({
+  row,
+  rank,
+  getCharName,
+  getWeaponName,
+  getTraitName,
+}: TrioBuilderResultCardProps) {
+  const t = useTranslations("trioBuilder");
+  const group = useMemo<GroupedCombo | null>(() => {
+    if (!row.metrics) return null;
+    const [a, b, c] = row.members;
+    return {
+      character1: a.charCode,
+      character2: b.charCode,
+      character3: c.charCode,
+      weaponType1: a.weaponCode,
+      weaponType2: b.weaponCode,
+      weaponType3: c.weaponCode,
+      ...row.metrics,
+    };
+  }, [row]);
+
+  if (group) {
+    return (
+      <ComboWeaponCard
+        group={group}
+        rank={rank}
+        selectedCharCodes={row.members.map((pick) => pick.charCode)}
+        getCharName={getCharName}
+        getWeaponName={getWeaponName}
+        getTraitName={getTraitName}
+        loadTraitVariants={loadTraitVariants}
+        prefetchCharacterLinks={false}
+      />
+    );
+  }
+
   return (
-    <article
-      className={styles.resultCard}
-      data-rank={rank <= 3 ? rank : undefined}
-      data-testid="trio-assignment"
-    >
-      <div className={styles.resultSummary}>
-        <span className={styles.rank}>{rank}</span>
-        <div className={styles.resultMembers}>
-          {row.members.map((pick, index) => {
-            const name = resolveCharacterName(pick.charCode, l10n, getFallbackMap());
-            const weapon = pick.weaponCode ? resolveWeaponName(pick.weaponCode, l10n) : "";
-            const icon = getWeaponGroupImageUrl(pick.weaponCode);
-            return (
-              <Link
-                key={index}
-                href={`/character/${pick.charCode}${pick.weaponCode ? `?weapon=${pick.weaponCode}` : ""}`}
-                prefetch={false}
-                aria-label={`${["A", "B", "C"][index]} · ${name}${weapon ? ` · ${weapon}` : ""}`}
-                className={styles.memberLink}
-                title={`${name}${weapon ? ` · ${weapon}` : ""}`}
-              >
-                <div className={styles.memberPortrait}>
-                  <span className={styles.memberImage}>
-                    <Image src={getCharacterMiniWebpUrl(pick.charCode)} alt="" fill sizes="36px" />
-                  </span>
-                  {icon && (
-                    <span className={`weapon-icon-backdrop ${styles.memberWeapon}`}>
-                      <WeaponIcon src={icon} size={12} />
-                    </span>
-                  )}
-                </div>
-                <span className={styles.memberName}>{name}</span>
-              </Link>
-            );
-          })}
+    <article className="composition-result-card">
+      <div className="composition-result-card__summary grid items-center">
+        <span className="composition-result-card__rank text-center text-xs font-bold text-[var(--studio-muted)]">
+          {rank}
+        </span>
+        <div className="composition-result-card__tier min-w-0">
+          <span className={`block ${styles.noData}`} title={t("noData")}>
+            {t("noData")}
+          </span>
         </div>
-        {!metrics && <span className={styles.noData}>{t("noData")}</span>}
-        <div className={styles.resultMetrics}>
-          {values.map(({ key, label, value, emphasized, rp }) => (
-            <div key={key}>
-              <span>{label}</span>
-              <span data-stat={key} data-metric-emphasis={emphasized || undefined} data-rp={rp}>
-                {value}
-              </span>
-            </div>
-          ))}
+        <div className="composition-result-card__members flex flex-col">
+          <div>
+            {row.members.map(({ charCode, weaponCode }, index) => {
+              const name = getCharName(charCode);
+              const weapon = weaponCode ? getWeaponName(weaponCode) : "";
+              const icon = getWeaponGroupImageUrl(weaponCode);
+              return (
+                <Link
+                  key={charCode}
+                  href={`/character/${charCode}${weaponCode ? `?weapon=${weaponCode}` : ""}`}
+                  prefetch={false}
+                  aria-label={`${"ABC"[index]} · ${name}${weapon ? ` · ${weapon}` : ""}`}
+                  className="flex flex-col items-center gap-0.5"
+                >
+                  <div className="relative shrink-0">
+                    <span className="relative block h-full w-full overflow-hidden rounded-md ring-1 ring-[var(--color-border)]">
+                      <Image
+                        src={getCharacterMiniWebpUrl(charCode)}
+                        alt=""
+                        fill
+                        sizes="(max-width: 640px) 26px, 36px"
+                        className="object-cover"
+                      />
+                    </span>
+                    {icon && (
+                      <span className="weapon-icon-backdrop absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full border sm:h-5 sm:w-5">
+                        <WeaponIcon src={icon} size={16} />
+                      </span>
+                    )}
+                  </div>
+                  <span className="truncate text-center text-[var(--studio-ink)]">{name}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+        <div
+          className={`composition-result-card__metrics ${styles.noDataMetrics}`}
+          aria-hidden="true"
+        >
+          <div>
+            <span>—</span>
+          </div>
+          <div>
+            <span>—</span>
+          </div>
+          <div>
+            <span>—</span>
+          </div>
+          <div>
+            <span>—</span>
+          </div>
         </div>
       </div>
     </article>
   );
-}
+});

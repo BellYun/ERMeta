@@ -3,7 +3,7 @@ import trioSnapshot from "@/data/trio-builder-snapshot.json";
 import { fetchWithRetry } from "./fetchWithRetry";
 import { parseTrioWeaponTupleBucket, type CachedTrioWeaponTuple } from "./trioWeaponTuple";
 
-export const TRIO_BUCKET_PATCH = "12.1–12.2";
+export const TRIO_BUCKET_PATCH = "12.1–12.3";
 const MAX_CACHED_BUCKETS = 8;
 const weaponsByCharacter: Record<string, { weaponCode: number }[]> = characterBestWeapons;
 const cache = new Map<string, CachedTrioWeaponTuple[]>();

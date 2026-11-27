@@ -18,13 +18,19 @@ import {
   getVisibleTraitPresets,
 } from "@/components/features/character-analysis/BuildPresetTabs";
 import { BuildRecommendationDetails } from "@/components/features/character-analysis/BuildRecommendationSummary";
+import { QuickRecommendationSummary } from "@/components/features/character-analysis/CharacterAnalysisClient";
 import { CharacterHeader } from "@/components/features/character-analysis/CharacterHeader";
 import {
   PreGameSkillMatrix,
   TacticalSkillRecommendation,
   winRateTone,
 } from "@/components/features/character-analysis/PreGameSkillMatrix";
-import type { CharacterLabBuild, CharacterResilience } from "@/lib/characterAnalysisData";
+import {
+  normalizeCharacterLabData,
+  type CharacterLabBuild,
+  type CharacterResilience,
+  type TacticalSkillItem,
+} from "@/lib/characterAnalysisData";
 import type { CharacterStatsResponse } from "@/lib/characterStats";
 
 vi.mock("@/components/L10nProvider", () => ({
@@ -73,6 +79,11 @@ const skills: CharacterSkillBuildResult = {
     { code: 4000000, totalGames: 170, pickRate: 72, winRate: 54, averageRank: 3, averageRP: 5 },
   ],
 };
+
+const weaponTacticalSkills: TacticalSkillItem[] = [
+  { code: 70, games: 60, pickRate: 60, winRate: 9, maxLevel: 1 },
+  { code: 30, games: 40, pickRate: 40, winRate: 10, maxLevel: 3 },
+];
 
 const matchupBuild = {
   counters: [
@@ -266,6 +277,79 @@ describe("pre-game cheat sheet", () => {
     const emptyHtml = render(<TacticalSkillRecommendation data={null} status="ready" />);
     expect(emptyHtml).toContain(ko.characterRebuild.cheatSheet.tacticalUnavailable);
     expect(emptyHtml).toContain("lucide-zap");
+    expect(emptyHtml).not.toContain(ko.characterRebuild.cheatSheet.tacticalScope);
+  });
+
+  it("uses the selected core skill and all its own metrics ahead of both weapon sources", () => {
+    const html = render(
+      <TacticalSkillRecommendation
+        data={skills}
+        status="ready"
+        coreTacticalSkills={[
+          { code: 70, games: 26, pickRate: 86, winRate: 12.1, avgLevel: 1.3, maxLevel: 2 },
+        ]}
+        weaponTacticalSkills={weaponTacticalSkills}
+      />
+    );
+    expect(html).toContain("<strong>초월</strong>");
+    expect(html).toContain('src="/images/tactical-skills/4103000.webp"');
+    for (const metric of ["86.0%", "12.1%", "레벨 2"]) expect(html).toContain(metric);
+    for (const metric of ["72.0%", "54.0%", "60.0%", "레벨 1"]) expect(html).not.toContain(metric);
+    expect(html).not.toContain(ko.characterRebuild.cheatSheet.tacticalScope);
+    expect(html).not.toContain(ko.characterRebuild.cheatSheet.tacticalLevelUnavailable);
+  });
+
+  it("uses the selected build's tactical skill immediately when the core changes", () => {
+    const { builds } = normalizeCharacterLabData(
+      10,
+      {
+        "10_1_7100201": {
+          sampleGames: 100,
+          tacticalSkills: [{ code: 30, games: 95, pickRate: 95, winRate: 11.2, maxLevel: 3 }],
+        },
+        "10_1_7200301": {
+          sampleGames: 50,
+          tacticalSkills: [{ code: 70, games: 43, pickRate: 86, winRate: 12.1, avgLevel: 1.8 }],
+        },
+      },
+      {}
+    );
+
+    const renderCore = (build: CharacterLabBuild) =>
+      render(
+        <QuickRecommendationSummary
+          build={build}
+          selectedTrait={build.traitCode}
+          characterCode={10}
+          patchVersion="13.2"
+          tier="DIAMOND_PLUS"
+          bestWeapon={1}
+          unavailable=""
+        />
+      );
+    const first = renderCore(builds[0]);
+    const second = renderCore(builds[1]);
+
+    for (const value of ["블링크", "95.0%", "11.2%", "레벨 3"]) expect(first).toContain(value);
+    for (const value of ["초월", "86.0%", "12.1%", "레벨 2"]) expect(second).toContain(value);
+    expect(second).not.toContain("95.0%");
+    expect(second).not.toContain(ko.characterRebuild.cheatSheet.tacticalScope);
+  });
+
+  it.each([
+    [skills, "블링크", "72.0%", "54.0%", "레벨 3"],
+    [{ ...skills, tacticalSkills: [] }, "초월", "60.0%", "9.0%", "레벨 1"],
+  ] as const)("labels weapon data when the selected core has no skills", (data, name, pick, win, level) => {
+    const html = render(
+      <TacticalSkillRecommendation
+        data={data}
+        status="ready"
+        coreTacticalSkills={[]}
+        weaponTacticalSkills={weaponTacticalSkills}
+      />
+    );
+    for (const value of [name, pick, win, level]) expect(html).toContain(value);
+    expect(html).toContain(ko.characterRebuild.cheatSheet.tacticalScope);
   });
 
   it.each([
@@ -397,6 +481,10 @@ describe("pre-game cheat sheet", () => {
     for (const value of ["8.4%", "+0.0", "0.0%", "평균 RP", "사출률"])
       expect(html).toContain(value);
     expect(html).toContain('role="radiogroup"');
+    expect(html.match(/role="radio"/g)).toHaveLength(2);
+    expect(html).toContain('src="/images/tiers/diamond.webp"');
+    expect(html).toContain('src="/images/tiers/meteorite.webp"');
+    expect(html).not.toContain("미스릴+");
   });
 
   it.each([

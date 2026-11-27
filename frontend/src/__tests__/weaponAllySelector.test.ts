@@ -138,6 +138,44 @@ describe("computeNextAllies", () => {
     // same char+weapon → remove
     expect(next).toEqual([null, null]);
   });
+
+  describe("slot replacement", () => {
+    const a1: AllySelection = { charCode: 10, weaponCode: 2 };
+    const a2: AllySelection = { charCode: 20, weaponCode: 5 };
+
+    it("replaces either slot without moving the other selection", () => {
+      expect(computeNextAllies(a1, a2, item(30, 7), 0)).toEqual([
+        { charCode: 30, weaponCode: 7 },
+        a2,
+      ]);
+      expect(computeNextAllies(a1, a2, item(27, 0), 1)).toEqual([
+        a1,
+        { charCode: 27, weaponCode: null },
+      ]);
+    });
+
+    it("lets the selected ally change weapons", () => {
+      expect(computeNextAllies(a1, a2, item(10, 7), 0)).toEqual([
+        { charCode: 10, weaponCode: 7 },
+        a2,
+      ]);
+    });
+
+    it("leaves the slots intact when the replacement is the current pick", () => {
+      expect(computeNextAllies(a1, a2, item(10, 2), 0)).toBeNull();
+      const alex: AllySelection = { charCode: 27, weaponCode: null };
+      expect(computeNextAllies(a1, alex, item(27, 0), 1)).toBeNull();
+    });
+
+    it("rejects the other ally with either the same or a different weapon", () => {
+      expect(computeNextAllies(a1, a2, item(20, 5), 0)).toBeNull();
+      expect(computeNextAllies(a1, a2, item(10, 7), 1)).toBeNull();
+    });
+
+    it("keeps normal toggle behavior when the replacement slot is null", () => {
+      expect(computeNextAllies(a1, a2, item(10, 2), null)).toEqual([a2, null]);
+    });
+  });
 });
 
 describe("handleSelect callback stability (integration)", () => {

@@ -152,25 +152,38 @@ export async function loadTrioPickPartners(
 }
 
 export type PartnerSort = "tierScore" | "averageRP" | "winRate" | "averageRank" | "totalGames";
+
+export function isFocusPoolPartner(
+  partner: PickPartner,
+  focus: { charCode: number; weaponCode: number }[]
+) {
+  return focus.some(
+    (entry) =>
+      entry.charCode === partner.characterCode &&
+      (entry.weaponCode === 0 ||
+        partner.weaponCode === 0 ||
+        entry.weaponCode === partner.weaponCode)
+  );
+}
+
 export function sortPickPartners(
   partners: PickPartner[],
   sort: PartnerSort,
   minimumGames: number,
-  focus: { charCode: number; weaponCode: number }[]
+  focus: { charCode: number; weaponCode: number }[],
+  focusOnly = false
 ) {
-  const isFocus = (partner: PickPartner) =>
-    focus.some(
-      (entry) =>
-        entry.charCode === partner.characterCode &&
-        (entry.weaponCode === 0 ||
-          partner.weaponCode === 0 ||
-          entry.weaponCode === partner.weaponCode)
-    );
   return partners
-    .filter((partner) => partner.totalGames >= minimumGames)
+    .filter(
+      (partner) =>
+        partner.totalGames >= minimumGames && (!focusOnly || isFocusPoolPartner(partner, focus))
+    )
     .sort((a, b) => {
-      const focusDifference = Number(isFocus(b)) - Number(isFocus(a));
-      if (focusDifference) return focusDifference;
+      if (!focusOnly && focus.length > 0) {
+        const focusDifference =
+          Number(isFocusPoolPartner(b, focus)) - Number(isFocusPoolPartner(a, focus));
+        if (focusDifference) return focusDifference;
+      }
       if (sort === "tierScore") return comparePerformanceTierStats(a, b);
       if (sort !== "totalGames" && a.totalGames < 10 !== b.totalGames < 10)
         return a.totalGames < 10 ? 1 : -1;

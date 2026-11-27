@@ -1,3 +1,5 @@
+import type { TacticalSkillItem } from "./characterAnalysisData";
+
 export interface SkillOrderStatsRow {
   best_weapon?: number | null;
   skill_order: unknown;
@@ -334,4 +336,31 @@ const TACTICAL_SKILL_GROUPS: Record<number, number> = {
 
 export function resolveTacticalSkillGroupCode(code: number): number {
   return TACTICAL_SKILL_GROUPS[code] ?? (code < 1000 ? code : normalizeSkillGroupCode(code));
+}
+
+export function selectTacticalSkillChoices(
+  coreTacticalSkills: TacticalSkillItem[] | undefined,
+  snapshotTacticalSkills: TacticalSkillChoice[] | undefined,
+  weaponTacticalSkills: TacticalSkillItem[] | undefined
+) {
+  const choices = coreTacticalSkills?.length
+    ? coreTacticalSkills
+    : snapshotTacticalSkills?.length
+      ? snapshotTacticalSkills
+      : (weaponTacticalSkills ?? []);
+  return [...choices].sort((left, right) => right.pickRate - left.pickRate);
+}
+
+export function getTacticalSkillLevel(
+  skill: TacticalSkillItem | TacticalSkillChoice,
+  weaponTacticalSkills?: TacticalSkillItem[]
+) {
+  const levels = "totalGames" in skill
+    ? weaponTacticalSkills?.find(
+        (entry) =>
+          resolveTacticalSkillGroupCode(entry.code) === resolveTacticalSkillGroupCode(skill.code)
+      )
+    : skill;
+  const level = levels?.maxLevel || levels?.avgLevel;
+  return level != null && level > 0 ? Math.round(level) : undefined;
 }

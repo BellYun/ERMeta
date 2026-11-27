@@ -41,7 +41,8 @@ interface Props {
   patchVersion: string | null;
   bestWeapon: number | null;
   mainCore?: number | null;
-  fallbackTacticalSkills?: TacticalSkillItem[];
+  coreTacticalSkills?: TacticalSkillItem[];
+  weaponTacticalSkills?: TacticalSkillItem[];
 }
 
 function createSlotLabels(t: (key: string) => string): Record<(typeof SLOTS)[number], string> {
@@ -296,7 +297,8 @@ export function CharacterDetailedAnalyzer({
   patchVersion,
   bestWeapon,
   mainCore,
-  fallbackTacticalSkills,
+  coreTacticalSkills,
+  weaponTacticalSkills,
 }: Props) {
   const { l10n } = useL10n();
   const { l10n: itemNamesL10n } = useL10nNamespace("item-names");
@@ -305,7 +307,7 @@ export function CharacterDetailedAnalyzer({
   const [coreRpMap, setCoreRpMap] = React.useState<Record<number, number>>({});
   const [selectedComboIdx, setSelectedComboIdx] = React.useState<number>(-1);
   const [equipData, setEquipData] = React.useState<EquipmentBuildResult | null>(null);
-  const [traitLoading, setTraitLoading] = React.useState(false);
+  const [traitLoading, setTraitLoading] = React.useState(Boolean(patchVersion));
   const [equipLoading, setEquipLoading] = React.useState(false);
   const traitNames = useTraitNames(l10n);
   const itemNames = useLocalizedItemNames(itemNamesL10n);
@@ -366,7 +368,7 @@ export function CharacterDetailedAnalyzer({
     null;
 
   React.useEffect(() => {
-    if (selectedComboIdx < 0 || !patchVersion || selectedMainCore == null) return;
+    if (!patchVersion || traitLoading) return;
 
     setEquipLoading(true);
     setEquipData(null);
@@ -386,7 +388,7 @@ export function CharacterDetailedAnalyzer({
         if (!controller.signal.aborted) setEquipLoading(false);
       });
     return () => controller.abort();
-  }, [selectedComboIdx, selectedMainCore, characterCode, tier, patchVersion, bestWeapon]);
+  }, [selectedMainCore, characterCode, tier, patchVersion, bestWeapon, traitLoading]);
 
   const sortedTopBuilds = React.useMemo(() => {
     if (!equipData?.topBuilds) return [];
@@ -404,16 +406,6 @@ export function CharacterDetailedAnalyzer({
     );
   }
 
-  // ── 표본 확인 중 ─────────────────────────────────────────────────────────────
-  if (traitBuilds.length === 0) {
-    return (
-      <div className="metric-card flex flex-col items-center gap-2 p-6 text-[var(--color-muted-foreground)]">
-        <Layers className="h-8 w-8 opacity-40" />
-        <p className="text-sm">{t("empty.detailed")}</p>
-      </div>
-    );
-  }
-
   const hasEquipData =
     equipData &&
     (equipData.topBuilds.length > 0 || SLOTS.some((s) => equipData.slotPopularity[s].length > 0));
@@ -421,64 +413,56 @@ export function CharacterDetailedAnalyzer({
   return (
     <GameDataTooltipProvider>
       <div className="space-y-3">
-        {mainCore != null && !selectedGroup && (
+        {selectedGroup ? (
+          <TraitTreeMatrix
+            key={`${characterCode}:${tier}:${patchVersion}:${bestWeapon}`}
+            group={selectedGroup}
+            traitNames={traitNames}
+            coreRpMap={coreRpMap}
+            mainCore={selectedMainCore}
+            primaryGroups={mainCore == null ? traitBuilds : undefined}
+            onPrimaryChange={(group) => setSelectedComboIdx(traitBuilds.indexOf(group))}
+          />
+        ) : (
           <p className="py-3 text-sm text-[var(--color-muted-foreground)]">
             {t("empty.detailed")}
           </p>
         )}
 
-        {/* 선택된 조합 상세 */}
-        {selectedGroup && (
-          <>
-            <TraitTreeMatrix
-              key={`${characterCode}:${tier}:${patchVersion}:${bestWeapon}`}
-              group={selectedGroup}
-              traitNames={traitNames}
-              coreRpMap={coreRpMap}
-              mainCore={selectedMainCore}
-              primaryGroups={mainCore == null ? traitBuilds : undefined}
-              onPrimaryChange={(group) => setSelectedComboIdx(traitBuilds.indexOf(group))}
-            />
+        <CharacterSkillBuildAnalyzer
+          characterCode={characterCode}
+          tier={tier}
+          patchVersion={patchVersion}
+          bestWeapon={bestWeapon}
+          mainCore={selectedMainCore}
+          coreTacticalSkills={coreTacticalSkills}
+          weaponTacticalSkills={weaponTacticalSkills}
+        />
 
-            <CharacterSkillBuildAnalyzer
-              characterCode={characterCode}
-              tier={tier}
-              patchVersion={patchVersion}
-              bestWeapon={bestWeapon}
-              mainCore={selectedMainCore}
-              fallbackTacticalSkills={fallbackTacticalSkills}
-            />
-
-            {/* 아이템 빌드 */}
-            {equipLoading ? (
-              <div className="space-y-3">
-                <div className="h-40 rounded-md bg-[var(--color-surface)]" />
-                <div className="h-60 rounded-md bg-[var(--color-surface)]" />
-              </div>
-            ) : hasEquipData ? (
-              <div className="space-y-3">
-                <header className={styles.heading}>
-                  <h3 className={styles.title}>
-                    <Layers size={16} aria-hidden="true" />
-                    {t("sections.itemBuilds")}
-                  </h3>
-                </header>
-                {equipData!.topBuilds.length > 0 && (
-                  <TopBuildsTableFiltered builds={sortedTopBuilds} itemNames={itemNames} />
-                )}
-                {SLOTS.some((s) => equipData!.slotPopularity[s].length > 0) && (
-                  <SlotPopularityGrid
-                    slotPopularity={equipData!.slotPopularity}
-                    itemNames={itemNames}
-                  />
-                )}
-              </div>
-            ) : (
-              <div className="metric-card p-5 text-center text-sm text-[var(--color-muted-foreground)]">
-                {t("empty.itemBuilds")}
-              </div>
+        {equipLoading ? (
+          <div className="space-y-3">
+            <div className="h-40 rounded-md bg-[var(--color-surface)]" />
+            <div className="h-60 rounded-md bg-[var(--color-surface)]" />
+          </div>
+        ) : hasEquipData ? (
+          <div className="space-y-3">
+            <header className={styles.heading}>
+              <h3 className={styles.title}>
+                <Layers size={16} aria-hidden="true" />
+                {t("sections.itemBuilds")}
+              </h3>
+            </header>
+            {equipData.topBuilds.length > 0 && (
+              <TopBuildsTableFiltered builds={sortedTopBuilds} itemNames={itemNames} />
             )}
-          </>
+            {SLOTS.some((s) => equipData.slotPopularity[s].length > 0) && (
+              <SlotPopularityGrid slotPopularity={equipData.slotPopularity} itemNames={itemNames} />
+            )}
+          </div>
+        ) : (
+          <div className="metric-card p-5 text-center text-sm text-[var(--color-muted-foreground)]">
+            {t("empty.itemBuilds")}
+          </div>
         )}
       </div>
     </GameDataTooltipProvider>
