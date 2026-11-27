@@ -37,7 +37,7 @@ function serveSnapshotFiles() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("loadSnapshotCoreVariants", () => {
-  it("loads a trait row merged from the legacy shard and both patches", async () => {
+  it("loads a trait row merged from the legacy shard and patches 12.1–12.3", async () => {
     const fetchShard = serveSnapshotFiles();
     const trio = trioWeaponTupleToResult([84, 18, 17, 5, 42, 24, 32, 3, 270, 138]);
     const rows = await loadSnapshotCoreVariants(trio, [
@@ -56,11 +56,11 @@ describe("loadSnapshotCoreVariants", () => {
       character2: 42,
       mainCore2: 7200201,
       character3: 84,
-      totalGames: 30,
-      winRate: 10,
+      totalGames: 32,
+      winRate: 12.5,
     });
-    expect(combined?.averageRP).toBeCloseTo(244.77777777777777 / 30 / 3);
-    expect(combined?.averageRank).toBeCloseTo(131 / 30);
+    expect(combined?.averageRP).toBeCloseTo(417.77777777777777 / 32 / 3);
+    expect(combined?.averageRank).toBeCloseTo(137 / 32);
     expect(rows).toHaveLength(2);
   });
 
