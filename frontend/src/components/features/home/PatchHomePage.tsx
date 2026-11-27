@@ -5,7 +5,13 @@ import { ADSENSE_SLOTS, canRenderAdSlot } from "@/components/ads/adsenseConfig";
 import { TierRankingTable } from "@/components/features/TierRankingTable";
 import { getPatchTierForecastVersions } from "@/data/patch-tier-forecasts";
 import type { ActiveRouteLocale } from "@/i18n/routing";
-import { buildHomeMetaView, DEFAULT_HOME_TIER, type HomeMetaStats } from "@/lib/homeMetaShared";
+import { getPatchPageMetaStats } from "@/lib/homeMetaServer";
+import {
+  buildHomeMetaView,
+  createEmptyHomeMetaStats,
+  DEFAULT_HOME_TIER,
+  type HomeMetaStats,
+} from "@/lib/homeMetaShared";
 import { localizeRoutePath } from "@/lib/seoLocales";
 import { HomeAdPlacementSlot } from "./HomeAdPlacementSlot";
 import { HomeCompositionPreview } from "./HomeCompositionPreview";
@@ -26,6 +32,9 @@ export async function PatchHomePage({
   const view = buildHomeMetaView(homeMetaStats, DEFAULT_HOME_TIER);
   const rankingsHref = localizeRoutePath("/rankings", locale);
   const forecastPatch = getPatchTierForecastVersions()[0];
+  const forecastStats = forecastPatch && forecastPatch !== homeMetaStats.patchVersion
+    ? await getPatchPageMetaStats(forecastPatch).catch(() => createEmptyHomeMetaStats(forecastPatch))
+    : homeMetaStats;
   return (
     <div className={`page-shell home-shell patch-home patch-home--editorial ${styles.hub}`}>
       <HomePersonalizedPerformance
@@ -42,7 +51,7 @@ export async function PatchHomePage({
             <PatchForecastComparison
               locale={locale}
               currentPatch={forecastPatch}
-              homeMetaStats={homeMetaStats}
+              homeMetaStats={forecastStats}
               preview
             />
           ) : null}

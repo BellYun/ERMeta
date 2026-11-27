@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  CHARACTER_LAB_PATCH,
   normalizeCharacterLabData,
   POWER_PHASES,
   selectCharacterLabBuild,
@@ -20,7 +21,7 @@ describe("character analysis public aggregates", () => {
   it.skipIf(!hasLocalAggregates)(
     "joins the actual local schema by canonical build key and isolates one character",
     () => {
-      const data = normalizeCharacterLabData(10, lab, team);
+      const data = normalizeCharacterLabData(10, lab, team, "12.1");
       expect(data.patch).toBe("12.1");
       expect(data.builds).toHaveLength(13);
       expect(data.builds.every((build) => build.characterNum === 10)).toBe(true);
@@ -41,7 +42,7 @@ describe("character analysis public aggregates", () => {
   it.skipIf(!hasLocalAggregates)(
     "labels daily shares separately and never fabricates day/night kill pace or item recommendations",
     () => {
-      const build = normalizeCharacterLabData(10, lab, team).builds[0];
+      const build = normalizeCharacterLabData(10, lab, team, "12.1").builds[0];
       expect(build.power.metric).toBe("killShare");
       expect(build.power.points).toEqual([
         { phase: "day1", value: 40.7 },
@@ -57,6 +58,75 @@ describe("character analysis public aggregates", () => {
       expect(build.resilience?.revivedSurvivalRate).toBeNull();
     }
   );
+
+  it("keeps sparse 13.2 lab data scoped to the canonical weapon and trait", () => {
+    const data = normalizeCharacterLabData(10, {
+      "10_1_7100201": {
+        bestWeapon: 1,
+        traitCore: 7100201,
+        sampleGames: 33,
+        radar: { skillFirepower: 60 },
+        tacticalSkills: [null, { code: 110, games: 12, pickRate: 36, winRate: 0 }],
+        traitSubStats: { 7010501: { code: 7010501, games: 4 } },
+      },
+      "10_20_7100201": { bestWeapon: 1, sampleGames: 99 },
+      "10_1_7200301_extra": { sampleGames: 99 },
+    }, {
+      "10_1_7100201": { traitCore: 7200301, resilienceGrade: "A", crisisGames: 15 },
+    });
+    expect(data.patch).toBe(CHARACTER_LAB_PATCH);
+    expect(data.builds).toHaveLength(1);
+    expect(data.builds[0]).toMatchObject({
+      sampleGames: 33,
+      radar: null,
+      resilience: null,
+      tacticalSkills: [{ code: 110, games: 12, pickRate: 36, winRate: 0 }],
+    });
+    expect(selectCharacterLabBuild(data.builds, 20, null)).toBeNull();
+  });
+
+  it("preserves core and weapon tactical levels while leaving uncollected core skills absent", () => {
+    const weaponSkill = {
+      code: 30,
+      games: 441,
+      pickRate: 52.8,
+      winRate: 11.1,
+      avgLevel: 1.1,
+      maxLevel: 2,
+    };
+    const coreSkill = {
+      code: 70,
+      games: 264,
+      pickRate: 86,
+      winRate: 12.1,
+      avgLevel: 1.3,
+      maxLevel: 3,
+    };
+    const { builds } = normalizeCharacterLabData(
+      10,
+      {
+        "10_1_7200301": {
+          sampleGames: 307,
+          tacticalSkills: [coreSkill],
+          weaponTacticalSkills: [weaponSkill],
+        },
+        "10_1_7100201": {
+          sampleGames: 8,
+          tacticalSkills: [],
+          weaponTacticalSkills: [weaponSkill],
+        },
+      },
+      {}
+    );
+
+    const buildWithCore = selectCharacterLabBuild(builds, 1, 7200301);
+    expect(buildWithCore?.tacticalSkills).toEqual([coreSkill]);
+    expect(buildWithCore?.weaponTacticalSkills).toEqual([weaponSkill]);
+
+    const buildWithoutCore = selectCharacterLabBuild(builds, 1, 7100201);
+    expect(buildWithoutCore?.tacticalSkills).toBeUndefined();
+    expect(buildWithoutCore?.weaponTacticalSkills).toEqual([weaponSkill]);
+  });
 
   it("supports the documented phase, matchup, kiosk and resilience schema", () => {
     const key = "10_1_7100201";

@@ -13,6 +13,10 @@ import { normalizeCharacterLabData } from "@/lib/characterAnalysisData";
 import type { BuildRecommendation } from "@/lib/characterBuildSnapshot";
 import type { CharacterStatsResponse } from "@/lib/characterStats";
 
+vi.mock("@/data/season-stats-snapshot.json", () => ({
+  default: { version: "795a37f70283c759", statsPatches: ["12.7"] },
+}));
+
 vi.mock("@/components/L10nProvider", () => ({
   useL10n: () => ({
     l10n: new Map([
@@ -111,6 +115,7 @@ describe("rich recommendation summaries", () => {
     ["12.7", "11.6", "12.7"],
     ["12.1", "11.1", "12.1"],
     ["12.1", "12.7", "12.1,12.7"],
+    ["13.2", "12.7", "12.7,13.2"],
   ])(
     "limits comparison data for %s and %s to the public season window",
     async (currentPatch, otherPatch, expectedPatches) => {
@@ -273,6 +278,24 @@ describe("rich recommendation summaries", () => {
     expect(html).not.toContain('role="tabpanel"');
   });
 
+  it("attributes 13.2 lab insights separately while 12.7 supplies ranked builds", () => {
+    const labData = normalizeCharacterLabData(10, {
+      "10_1_7100201": { sampleGames: 40, powerCurve: { killShareByDay: { day4Plus: 0 } }, radar: {
+        skillFirepower: 55, basicAttackDPS: 60, killDecisiveness: 50, ccContribution: 40,
+        survivability: 70, visionControl: 80,
+      } },
+    }, {});
+    const html = render(
+      <CharacterAnalysisClient code={10} initialPatches={["12.7"]} labData={labData}
+        weaponTypeProfiles={{ "1": { groupName: "리 다이린 유형", subtype: "교란형", peers: [], signatures: [] } }}
+      />
+    );
+    expect(html).toContain(ko.characterRebuild.snapshotBuildSource.replace("{patch}", "12.7"));
+    expect(html).toContain(ko.characterRebuild.source.replace("{patch}", "13.2").replace("{count}", "40"));
+    expect(html).not.toContain('<option value="13.2"');
+    expect(html).not.toContain('data-analysis-section="power"');
+  });
+
   it.each([7100201, 7200301])(
     "forwards selected snapshot core %s when its lab build is absent",
     (core) => {
@@ -304,7 +327,7 @@ describe("rich recommendation summaries", () => {
       <CharacterAnalysisClient
         code={10}
         labData={normalizeCharacterLabData(10, raw, {})}
-        initialPatches={["12.1"]}
+        initialPatches={["13.2", "12.7"]}
         initialStats={{ ...stat, weapons: [{ ...stat, bestWeapon: 1 }] } as CharacterStatsResponse}
       />
     );
@@ -337,7 +360,7 @@ describe("rich recommendation summaries", () => {
       <CharacterAnalysisClient
         code={10}
         labData={normalizeCharacterLabData(10, raw, {})}
-        initialPatches={["12.1"]}
+        initialPatches={["13.2", "12.7"]}
         initialStats={{ ...stat, weapons: [{ ...stat, bestWeapon: 1 }] } as CharacterStatsResponse}
       />
     );
@@ -405,8 +428,8 @@ describe("rich recommendation summaries", () => {
     const second = renderCore(7200301);
     expect(first).toContain('data-main-core="7100201"');
     expect(second).toContain('data-main-core="7200301"');
-    expect(first.replace(/<[^>]*>/g, "")).toContain("최고점 · 1일차 #1위");
-    expect(second.replace(/<[^>]*>/g, "")).toContain("최고점 · 2일차 #1위");
+    expect(first.replace(/<[^>]*>/g, "")).toContain("최고점 · 1일차 상위 50%");
+    expect(second.replace(/<[^>]*>/g, "")).toContain("최고점 · 2일차 상위 50%");
     expect(first).not.toContain('data-analysis-section="matchups"');
     expect(second).not.toContain('data-analysis-section="matchups"');
     expect(first).not.toContain('href="/character/40"');

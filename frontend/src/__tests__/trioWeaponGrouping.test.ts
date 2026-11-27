@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { TrioWeaponResult } from "@/components/features/synergy-detail/types";
-import { groupTrioCoreVariants, groupTrioWeaponResults } from "@/lib/trioWeaponGrouping";
+import {
+  groupTrioCoreVariants,
+  groupTrioWeaponResults,
+  isFocusPoolCombo,
+  prioritizeFocusGroups,
+} from "@/lib/trioWeaponGrouping";
 
 function result(alexWeapon: number, games: number, wins: number, rp: number): TrioWeaponResult {
   return {
@@ -92,5 +97,30 @@ describe("trio weapon recommendation grouping", () => {
       { weaponType2: 0, mainCore2: 7002, totalGames: 5 },
     ]);
     expect(variants[0].winRate).toBeCloseTo(27.5);
+  });
+});
+
+describe("trio weapon pool filtering", () => {
+  it("prioritizes or filters by the recommended character and weapon, ignoring chosen allies", () => {
+    const match = result(2, 10, 2, 30);
+    const wrongWeapon = { ...match, weaponType3: 8 };
+    const otherPick = { ...match, character3: 42 };
+    const groups = [wrongWeapon, match, otherPick];
+    const focus = [
+      { charCode: 1, weaponCode: 15 },
+      { charCode: 27, weaponCode: 0 },
+      { charCode: 40, weaponCode: 7 },
+    ];
+    const matches = (group: TrioWeaponResult) => isFocusPoolCombo(group, [1, 27], focus);
+
+    expect(prioritizeFocusGroups(groups, matches, false)).toEqual([match, wrongWeapon, otherPick]);
+    expect(prioritizeFocusGroups(groups, matches, true)).toEqual([match]);
+    expect(prioritizeFocusGroups([wrongWeapon, otherPick], matches, true)).toEqual([]);
+  });
+
+  it("matches all-weapons pool entries and weapon-agnostic recommendations", () => {
+    const group = result(0, 10, 2, 30);
+    expect(isFocusPoolCombo(group, [1, 27], [{ charCode: 40, weaponCode: 0 }])).toBe(true);
+    expect(isFocusPoolCombo(group, [1, 40], [{ charCode: 27, weaponCode: 16 }])).toBe(true);
   });
 });

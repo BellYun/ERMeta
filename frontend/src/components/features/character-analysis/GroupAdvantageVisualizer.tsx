@@ -24,6 +24,7 @@ interface Props {
   weaponName?: string;
   groupName: string;
   role?: string;
+  source: string;
 }
 
 export function GroupAdvantageVisualizer({
@@ -33,15 +34,10 @@ export function GroupAdvantageVisualizer({
   weaponName,
   groupName,
   role = "전사",
+  source,
 }: Props) {
-  const radar = characterStats?.radar ??
-    enrichment?.radar ?? {
-      firepower: 50,
-      killDecisiveness: 50,
-      ccContribution: 50,
-      survivability: 50,
-      lateGamePower: 50,
-    };
+  const radar = characterStats?.radar ?? enrichment?.radar;
+  if (!radar) return null;
   const clutchStyle = characterStats?.clutchStyle ?? enrichment?.clutchStyle;
   const rangeProfile = characterStats?.rangeProfile ?? enrichment?.rangeProfile;
   const combatPlan = characterStats?.combatPlan ?? enrichment?.combatPlan;
@@ -139,13 +135,15 @@ export function GroupAdvantageVisualizer({
     <div className={styles.groupAdvantage}>
       <header className={styles.advantageHeader}>
         <h4 className={styles.advantageTitle}>{title}</h4>
-        <p className={styles.advantageSubtitle}>선택한 실험체·무기·특성의 실전 전투 지표</p>
+        <p className={styles.advantageSubtitle}>{source}</p>
       </header>
-      <div className={styles.advantageBadges}>
-        <span>사거리 · {rangeProfileLabel}</span>
-        <span>플랜 · {combatPlanLabel}</span>
-        <span>클러치 · {clutchStyleLabel}</span>
-      </div>
+      {rangeProfile || combatPlan || clutchStyle ? (
+        <div className={styles.advantageBadges}>
+          {rangeProfile ? <span>사거리 · {rangeProfileLabel}</span> : null}
+          {combatPlan ? <span>플랜 · {combatPlanLabel}</span> : null}
+          {clutchStyle ? <span>클러치 · {clutchStyleLabel}</span> : null}
+        </div>
+      ) : null}
 
       <div className={styles.advantageCharts}>
         {/* 상단: 5각 전투 레이더 다이어그램 */}

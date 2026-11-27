@@ -1,7 +1,7 @@
 "use client";
 
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { X, Users, Loader2, Info, Share2 } from "lucide-react";
+import { Users } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
@@ -16,13 +16,13 @@ import {
   type CompositionAffinityEvidence,
   type CompositionAffinityMemberInput,
 } from "@/lib/characterAffinityComposition";
-import { isWeaponAgnosticCharacter, resolveCharacterName } from "@/lib/characterMap";
+import { resolveCharacterName } from "@/lib/characterMap";
 import { loadCompositionAffinity } from "@/lib/compositionAffinitySnapshot";
 import { isMobileDevice } from "@/lib/device";
 import { recordFeedbackBreadcrumb, setFeedbackContextState } from "@/lib/feedbackContext";
 import { FetchHttpError, FetchRetriesExhaustedError, fetchWithRetry } from "@/lib/fetchWithRetry";
 import { buildSynergyShareUrl } from "@/lib/synergyShare";
-import { MINIMUM_GAMES_OPTIONS, parseMinimumGamesParam } from "@/lib/synergyUrlState";
+import { parseMinimumGamesParam } from "@/lib/synergyUrlState";
 import { comparePerformanceTierStats } from "@/lib/tierScoring";
 import { loadSnapshotCoreVariants, snapshotTrioKey } from "@/lib/trioCoreSnapshot";
 import {
@@ -30,11 +30,24 @@ import {
   loadTrioWeaponBucket,
   TRIO_BUCKET_PATCH,
 } from "@/lib/trioStaticBuckets";
-import { groupTrioCoreVariants, groupTrioWeaponResults } from "@/lib/trioWeaponGrouping";
+import {
+  groupTrioCoreVariants,
+  groupTrioWeaponResults,
+  isFocusPoolCombo,
+  prioritizeFocusGroups,
+} from "@/lib/trioWeaponGrouping";
 import { filterTrioWeaponTuples, trioWeaponTupleToResult } from "@/lib/trioWeaponTuple";
-import { cn } from "@/lib/utils";
 import { resolveWeaponName } from "@/lib/weaponMap";
-import { getFallbackMap, SORT_OPTIONS } from "../synergy/constants";
+import {
+  CompositionResultsControls,
+  parseCompositionSort,
+} from "../synergy/CompositionResultsControls";
+import { CompositionResultsSkeleton } from "../synergy/CompositionResultsSkeleton";
+import { getFallbackMap } from "../synergy/constants";
+import {
+  FocusPoolEmptyResults,
+  type FocusPoolResultFilter,
+} from "../synergy/FocusPoolResultControls";
 import { SinglePartnerResults } from "../synergy/SinglePartnerResults";
 import {
   ComboWeaponCard,
@@ -64,17 +77,6 @@ const RESULT_QUERY_DEBOUNCE_MS = 50;
 const RESULT_CARD_OVERSCAN = 3;
 
 const detailPairKeys = new Set(detailPairSnapshot.pairs);
-
-const DETAIL_SORT_OPTIONS: {
-  value: SortBy;
-  labelKey: "tierScore" | "averageRP" | "winRate" | "averageRank" | "totalGames";
-}[] = [{ value: "tierScore", labelKey: "tierScore" }, ...SORT_OPTIONS];
-
-function parseDetailSortByParam(value: string | null): SortBy {
-  return DETAIL_SORT_OPTIONS.some((option) => option.value === value)
-    ? (value as SortBy)
-    : "tierScore";
-}
 
 function getGroupAffinityMembers(group: GroupedCombo): CompositionAffinityMemberInput[] {
   return [
@@ -145,48 +147,6 @@ function isAbortError(error: unknown) {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
-function prioritizeFocusGroups(
-  groups: GroupedCombo[],
-  selectedCharCodes: number[],
-  focusCharWeapons: { charCode: number; weaponCode: number }[]
-): GroupedCombo[] {
-  if (focusCharWeapons.length === 0) return groups;
-
-  const matchesFocus = (charCode: number, weaponType: number) =>
-    focusCharWeapons.some(
-      (focus) =>
-        focus.charCode === charCode &&
-        (isWeaponAgnosticCharacter(charCode) ||
-          focus.weaponCode === 0 ||
-          focus.weaponCode === weaponType)
-    );
-
-  const matchesGroup = (group: GroupedCombo) => {
-    const members = [
-      { c: group.character1, w: group.weaponType1 },
-      { c: group.character2, w: group.weaponType2 },
-      { c: group.character3, w: group.weaponType3 },
-    ];
-
-    if (selectedCharCodes.length === 2) {
-      const [allyA, allyB] = selectedCharCodes;
-      const third = members.find((member) => member.c !== allyA && member.c !== allyB);
-      return third !== undefined && matchesFocus(third.c, third.w);
-    }
-
-    if (selectedCharCodes.length === 1) {
-      const selected = selectedCharCodes[0];
-      return members
-        .filter((member) => member.c !== selected)
-        .some((member) => matchesFocus(member.c, member.w));
-    }
-
-    return false;
-  };
-
-  return [...groups.filter(matchesGroup), ...groups.filter((group) => !matchesGroup(group))];
-}
-
 function buildResultVersion(selectionKey: string, groups: GroupedCombo[]): string {
   let hash = 2166136261;
   const append = (value: string | number) => {
@@ -223,10 +183,11 @@ export interface SynergyDetailPreviewState {
 }
 
 interface SynergyDetailResultsProps {
+  focusPool?: FocusPoolResultFilter;
   renderPreview?: (state: SynergyDetailPreviewState) => React.ReactNode;
 }
 
-export function SynergyDetailResults({ renderPreview }: SynergyDetailResultsProps = {}) {
+export function SynergyDetailResults({ focusPool, renderPreview }: SynergyDetailResultsProps = {}) {
   const allies = useSelectedAllies();
   const analyticsEnabled = useSynergyDetailSelection((state) => state.analyticsEnabled);
   const setAllies = useSynergyDetailSelection((state) => state.setAllies);
@@ -238,6 +199,7 @@ export function SynergyDetailResults({ renderPreview }: SynergyDetailResultsProp
         ally={allies[0]}
         analyticsEnabled={analyticsEnabled}
         focus={focusCharWeapons}
+        focusPool={focusPool}
         onReset={() => {
           setAllies([null, null], "direct_selection");
           const params = new URLSearchParams(window.location.search);
@@ -247,10 +209,10 @@ export function SynergyDetailResults({ renderPreview }: SynergyDetailResultsProp
       />
     );
   }
-  return <TrioSynergyDetailResults renderPreview={renderPreview} />;
+  return <TrioSynergyDetailResults focusPool={focusPool} renderPreview={renderPreview} />;
 }
 
-function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) {
+function TrioSynergyDetailResults({ focusPool, renderPreview }: SynergyDetailResultsProps) {
   "use no memo";
   const { l10n } = useL10n();
   const t = useTranslations("synergyResults");
@@ -260,6 +222,7 @@ function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) 
   const pathname = usePathname();
   const useTrioSnapshot = pathname.includes("synergy-detail");
   const { focusCharWeapons } = useFocusCharWeapons();
+  const focusOnly = focusCharWeapons.length > 0 && focusPool?.focusOnly === true;
   const selectedAllies = useSelectedAllies();
   const resultAllies = React.useDeferredValue(selectedAllies);
   const setAllies = useSynergyDetailSelection((state) => state.setAllies);
@@ -277,7 +240,7 @@ function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) 
    * - URL은 store와 동기화되지만 결과 렌더의 source of truth로 사용하지 않는다.
    */
   const urlSortBy = React.useMemo(
-    () => parseDetailSortByParam(searchParams.get("sort")),
+    () => parseCompositionSort(searchParams.get("sort")),
     [searchParams]
   );
   const urlMinimumGames = React.useMemo(
@@ -393,44 +356,13 @@ function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) 
   );
   const getWeaponName = React.useCallback((code: number) => resolveWeaponName(code, l10n), [l10n]);
   const getTraitName = React.useCallback((code: number) => traitNames[code] ?? null, [traitNames]);
-  const isFocusPoolCombo = React.useCallback(
-    (group: GroupedCombo) => {
-      if (focusCharWeapons.length === 0) return false;
-
-      const matchesFocus = (charCode: number, weaponCode: number) =>
-        focusCharWeapons.some(
-          (focus) =>
-            focus.charCode === charCode &&
-            (isWeaponAgnosticCharacter(charCode) ||
-              focus.weaponCode === 0 ||
-              focus.weaponCode === weaponCode)
-        );
-      const members = [
-        { c: group.character1, w: group.weaponType1 },
-        { c: group.character2, w: group.weaponType2 },
-        { c: group.character3, w: group.weaponType3 },
-      ];
-
-      if (resultCharCodes.length === 2) {
-        const [allyA, allyB] = resultCharCodes;
-        const third = members.find((member) => member.c !== allyA && member.c !== allyB);
-        return third !== undefined && matchesFocus(third.c, third.w);
-      }
-
-      if (resultCharCodes.length === 1) {
-        const selected = resultCharCodes[0];
-        return members
-          .filter((member) => member.c !== selected)
-          .some((member) => matchesFocus(member.c, member.w));
-      }
-
-      return false;
-    },
+  const matchesFocusPool = React.useCallback(
+    (group: GroupedCombo) => isFocusPoolCombo(group, resultCharCodes, focusCharWeapons),
     [resultCharCodes, focusCharWeapons]
   );
 
   // Two-level aggregation + focus-priority sorting — deferred 기반
-  const recommendations = React.useMemo(() => {
+  const rankedGroups = React.useMemo(() => {
     if (resultAllies.length === 0) return [];
 
     // Group by character+weapon (Level 1)
@@ -451,16 +383,21 @@ function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) 
       filteredBySample.sort((a, b) => b.totalGames - a.totalGames);
     }
 
-    const sampleAwareGroups =
-      sortBy === "totalGames"
-        ? filteredBySample
-        : [
-            ...filteredBySample.filter((group) => group.totalGames >= MIN_MEANINGFUL_GAMES),
-            ...filteredBySample.filter((group) => group.totalGames < MIN_MEANINGFUL_GAMES),
-          ];
+    return sortBy === "totalGames"
+      ? filteredBySample
+      : [
+          ...filteredBySample.filter((group) => group.totalGames >= MIN_MEANINGFUL_GAMES),
+          ...filteredBySample.filter((group) => group.totalGames < MIN_MEANINGFUL_GAMES),
+        ];
+  }, [results, resultAllies.length, minimumGames, sortBy]);
 
-    return prioritizeFocusGroups(sampleAwareGroups, resultCharCodes, focusCharWeapons);
-  }, [results, resultAllies, resultCharCodes, focusCharWeapons, minimumGames, sortBy]);
+  const recommendations = React.useMemo(
+    () =>
+      focusCharWeapons.length > 0
+        ? prioritizeFocusGroups(rankedGroups, matchesFocusPool, focusOnly)
+        : rankedGroups,
+    [rankedGroups, matchesFocusPool, focusOnly, focusCharWeapons.length]
+  );
 
   const feedbackStatus =
     resultAllies.length === 0
@@ -524,8 +461,8 @@ function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) 
     const focusKey = focusCharWeapons
       .map((focus) => `${focus.charCode}:${focus.weaponCode}`)
       .join("|");
-    return `${allyKey}::${focusKey}::${sortBy}::${minimumGames}`;
-  }, [resultAllies, focusCharWeapons, minimumGames, sortBy]);
+    return `${allyKey}::${focusKey}::${sortBy}::${minimumGames}::${focusOnly}`;
+  }, [resultAllies, focusCharWeapons, minimumGames, sortBy, focusOnly]);
 
   React.useEffect(() => {
     setVisibleCount(VISIBLE_RESULTS_STEP);
@@ -871,155 +808,210 @@ function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) 
     return renderPreview({ groups: recommendations.slice(0, 3), loading: showLoading, error });
   }
 
+  const title =
+    resultCharCodes.length === 2
+      ? t("titlePair", {
+          ally1: getCharName(resultCharCodes[0]),
+          ally2: getCharName(resultCharCodes[1]),
+        })
+      : resultCharCodes.length === 1
+        ? t("titleSingle", { ally: getCharName(resultCharCodes[0]) })
+        : undefined;
+  const share = () => {
+    const ally1Code = resultCharCodes[0] ?? null;
+    const ally2Code = resultCharCodes[1] ?? null;
+    const buildShareUrl = (method: "native" | "clipboard") => {
+      const shareBase = new URL(window.location.href);
+      shareBase.pathname = `/${locale}/synergy-detail`;
+      return buildSynergyShareUrl(shareBase.toString(), resultCharCodes, method);
+    };
+    if (isMobileDevice() && typeof navigator.share === "function") {
+      navigator
+        .share({ title, url: buildShareUrl("native") })
+        .then(() => {
+          analytics.synergyShared({
+            ally1Code,
+            ally2Code,
+            scope: "synergy_detail",
+            method: "native",
+          });
+        })
+        .catch(() => {});
+      return;
+    }
+    navigator.clipboard.writeText(buildShareUrl("clipboard")).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      analytics.synergyShared({
+        ally1Code,
+        ally2Code,
+        scope: "synergy_detail",
+        method: "clipboard",
+      });
+    });
+  };
+
   return (
     <>
-      {locale === "ko" && analyticsEnabled && feedbackStatus === "ready" && (
-        <aside
-          aria-label="이리와지지 사용 경험 설문"
-          className="mb-4 flex flex-col gap-4 rounded-lg border border-[var(--color-accent)] border-l-4 bg-[var(--color-accent-muted)] p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div className="min-w-0">
-            <p className="mb-1 text-xs font-bold text-[var(--color-accent-foreground)]">
-              사용자 설문
-            </p>
-            <p className="text-base font-bold text-[var(--color-foreground)]">
-              이리와지지, 어떻게 사용하고 계신가요?
-            </p>
-            <p className="mt-1 text-sm leading-5 text-[var(--color-muted-foreground)]">
-              도움이 된 점과 아쉬웠던 점을 알려주세요.
-            </p>
-          </div>
-          <a
-            href="https://forms.gle/rJFyE7CDBRXMUQce7"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[var(--color-accent)] px-4 py-2.5 text-sm font-bold text-[var(--color-accent-ink)] transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-          >
-            설문 참여하기
-            <span aria-hidden="true">↗</span>
-            <span className="sr-only"> (새 탭에서 열림)</span>
-          </a>
-        </aside>
-      )}
-      <div className="composition-results-controls">
-        <div className="composition-results-header">
-          <div className="composition-results-heading">
-            {resultAllies.length > 0 && (
-              <h2 className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.1rem]">
-                {resultCharCodes.length === 1
-                  ? t("titleSingle", { ally: getCharName(resultCharCodes[0]) })
-                  : t("titlePair", {
-                      ally1: getCharName(resultCharCodes[0]),
-                      ally2: getCharName(resultCharCodes[1]),
-                    })}
-              </h2>
-            )}
-            {focusCharWeapons.length > 0 && (
-              <span className="composition-results-pool-status">
-                {t("focusFilter", { count: focusCharWeapons.length })}
-              </span>
-            )}
-          </div>
-          {resultAllies.length > 0 && (
-            <div className="composition-results-actions flex items-center gap-2">
-              <button
-                type="button"
-                data-voc-action="synergy_detail_share"
-                onClick={() => {
-                  const ally1Code = resultCharCodes[0] ?? null;
-                  const ally2Code = resultCharCodes[1] ?? null;
-                  const title =
-                    resultCharCodes.length === 2
-                      ? t("titlePair", {
-                          ally1: getCharName(resultCharCodes[0]),
-                          ally2: getCharName(resultCharCodes[1]),
-                        })
-                      : t("titleSingle", { ally: getCharName(resultCharCodes[0]) });
-                  const buildShareUrl = (method: "native" | "clipboard") => {
-                    const shareBase = new URL(window.location.href);
-                    shareBase.pathname = `/${locale}/synergy-detail`;
-                    return buildSynergyShareUrl(shareBase.toString(), resultCharCodes, method);
-                  };
-                  if (isMobileDevice() && typeof navigator.share === "function") {
-                    navigator
-                      .share({ title, url: buildShareUrl("native") })
-                      .then(() => {
-                        analytics.synergyShared({
-                          ally1Code,
-                          ally2Code,
-                          scope: "synergy_detail",
-                          method: "native",
-                        });
-                      })
-                      .catch(() => {});
-                    return;
-                  }
-                  navigator.clipboard.writeText(buildShareUrl("clipboard")).then(() => {
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                    analytics.synergyShared({
-                      ally1Code,
-                      ally2Code,
-                      scope: "synergy_detail",
-                      method: "clipboard",
-                    });
-                  });
-                }}
-                className="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-1 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-foreground)] hover:border-[var(--color-border-light)] hover:bg-[var(--color-surface-2)]"
-              >
-                <Share2 className="h-3 w-3" />
-                {copied ? t("copied") : t("share")}
-              </button>
-              <button
-                type="button"
-                aria-label={t("clearAllies")}
-                onClick={clearAllies}
-                data-voc-action="synergy_detail_reset"
-                className="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-1 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)]"
-              >
-                <X className="h-3 w-3" />
-                {t("reset")}
-              </button>
-            </div>
-          )}
-        </div>
+      <CompositionResultsControls
+        title={title}
+        actions={title ? { onShare: share, onReset: clearAllies, copied } : undefined}
+        focusCount={focusCharWeapons.length}
+        focusPool={focusPool}
+        minimumGames={minimumGames}
+        onMinimumGamesChange={updateMinimumGames}
+        sort={sortBy}
+        onSortChange={updateSortBy}
+        isDetail
+      />
 
-        <div className="composition-results-filters flex w-full flex-col gap-2 sm:flex-row sm:items-center">
-          <label className="flex shrink-0 items-center gap-2 text-[12px] font-semibold text-[var(--color-muted-foreground)]">
-            <span>{t("minimumGames")}</span>
-            <select
-              aria-label={t("minimumGames")}
-              value={minimumGames}
-              onChange={(event) => updateMinimumGames(Number(event.target.value))}
-              data-voc-action="synergy_detail_minimum_games"
-              className="min-h-[34px] rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-[12px] font-semibold text-[var(--color-foreground)] outline-none focus:border-[var(--color-border-light)]"
-            >
-              {MINIMUM_GAMES_OPTIONS.map((value) => (
-                <option key={value} value={value}>
-                  {value === 0 ? t("allSamples") : t("gamesAtLeast", { count: value })}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="flex w-full items-center gap-1 overflow-x-auto rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] p-0.5 xl:w-auto">
-            {DETAIL_SORT_OPTIONS.map(({ value, labelKey }) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => updateSortBy(value)}
-                data-voc-action="synergy_detail_sort"
-                className={cn(
-                  "dashboard-tab flex min-h-[30px] shrink-0 items-center px-3 py-1 text-[12px] font-semibold",
-                  sortBy === value
-                    ? ""
-                    : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-                )}
-                data-active={sortBy === value ? "true" : undefined}
+      <div className="composition-results-body flex flex-col gap-2">
+        <div className="composition-results-content">
+          <SectionErrorBoundary sectionName={t("sectionName")}>
+            {resultAllies.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-14 text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted-foreground)]">
+                  <Users className="h-7 w-7" strokeWidth={2} />
+                </div>
+                <p className="text-[15px] font-semibold text-[var(--color-foreground)]/92">
+                  {t("empty.prompt")}
+                </p>
+              </div>
+            ) : showLoading ? (
+              <CompositionResultsSkeleton />
+            ) : error ? (
+              <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] py-16">
+                <p className="text-sm text-[var(--color-danger)]">{error}</p>
+              </div>
+            ) : recommendations.length > 0 ? (
+              <div
+                data-sr-block
+                data-result-version={resultVersion}
+                className="composition-results-list synergy-results-compact flex flex-col gap-1.5"
               >
-                {t(`sort.${labelKey}`)}
-              </button>
-            ))}
-          </div>
+                <div
+                  ref={resultsScrollRef}
+                  className="composition-comparison-scroll"
+                  data-sort-by={sortBy}
+                  tabIndex={0}
+                  role="region"
+                  aria-label={t("sectionName")}
+                >
+                  <div className="composition-comparison-heading">
+                    <span className="composition-comparison-heading__identity">
+                      {t("sectionName")}
+                    </span>
+                    {(
+                      [
+                        ["winRate", "winRate"],
+                        ["averageRP", "rp"],
+                        ["totalGames", "games"],
+                        ["averageRank", "averageRank"],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => updateSortBy(value)}
+                        aria-label={t("sortMetricAria", { metric: metricT(label) })}
+                        aria-pressed={sortBy === value}
+                        data-active={sortBy === value || undefined}
+                        data-sort-metric={value}
+                      >
+                        {metricT(label)}
+                        {sortBy === value ? (value === "averageRank" ? " ↑" : " ↓") : ""}
+                      </button>
+                    ))}
+                    <span aria-hidden="true" />
+                  </div>
+                  <div
+                    ref={virtualListRef}
+                    className="composition-comparison-list relative"
+                    style={{ height: rowVirtualizer.getTotalSize() }}
+                  >
+                    {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                      const group = visibleRecommendations[virtualRow.index];
+                      return (
+                        <div
+                          key={virtualRow.key}
+                          data-index={virtualRow.index}
+                          ref={rowVirtualizer.measureElement}
+                          className="absolute left-0 top-0 w-full pb-2"
+                          style={{
+                            transform: `translateY(${virtualRow.start - virtualScrollMargin}px)`,
+                          }}
+                        >
+                          {virtualRow.index === 0 && matchesFocusPool(group) && (
+                            <div className="composition-results-group-label">
+                              {t("focusGroupLabel")}
+                            </div>
+                          )}
+                          <ComboWeaponCard
+                            key={`${group.character1}-${group.weaponType1}-${group.character2}-${group.weaponType2}-${group.character3}-${group.weaponType3}`}
+                            group={group}
+                            rank={virtualRow.index + 1}
+                            getCharName={getCharName}
+                            getWeaponName={getWeaponName}
+                            getTraitName={getTraitName}
+                            selectedCharCodes={resultCharCodes}
+                            isFocusPoolCombo={matchesFocusPool(group)}
+                            loadTraitVariants={loadCoreVariants}
+                            onRecommendationClick={onRecommendationClick}
+                            affinityEvidence={
+                              ENABLE_COMPOSITION_ANALYSIS
+                                ? affinityEvidenceByKey[
+                                    buildCompositionAffinityKey(getGroupAffinityMembers(group))
+                                  ]
+                                : undefined
+                            }
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {hasMoreRecommendations ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisibleCount((current) =>
+                        Math.min(current + VISIBLE_RESULTS_STEP, recommendations.length)
+                      )
+                    }
+                    className="dashboard-tab mx-auto mt-3 min-h-[38px] px-4 text-sm font-semibold"
+                  >
+                    {t("more", {
+                      visible: Math.min(visibleCount, recommendations.length),
+                      total: recommendations.length,
+                    })}
+                  </button>
+                ) : null}
+              </div>
+            ) : focusOnly && focusPool ? (
+              <FocusPoolEmptyResults filter={focusPool} />
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-14 text-center">
+                <Users
+                  className="mb-3 h-10 w-10 text-[var(--color-foreground)]/35"
+                  strokeWidth={1.75}
+                />
+                <p className="text-[14px] font-medium text-[var(--color-foreground)]">
+                  {minimumGames > 0
+                    ? t("emptyMinimumGames", { count: minimumGames })
+                    : t("emptyNoData")}
+                </p>
+                <button
+                  onClick={() => {
+                    if (minimumGames > 0) updateMinimumGames(0);
+                    else clearAllies();
+                  }}
+                  className="mt-3 text-[12px] font-semibold text-[var(--color-primary-hover)] hover:underline active:opacity-70 min-h-[44px] px-2"
+                >
+                  {minimumGames > 0 ? t("showAllSamples") : t("clearAllies")}
+                </button>
+              </div>
+            )}
+          </SectionErrorBoundary>
         </div>
         {resultAllies.length > 0 ? (
           <p className="text-xs text-[var(--color-muted-foreground)]">
@@ -1027,218 +1019,6 @@ function TrioSynergyDetailResults({ renderPreview }: SynergyDetailResultsProps) 
           </p>
         ) : null}
       </div>
-
-      {/* 결과 목록 */}
-      <SectionErrorBoundary sectionName={t("sectionName")}>
-        {resultAllies.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-14 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted-foreground)]">
-              <Users className="h-7 w-7" strokeWidth={2} />
-            </div>
-            <p className="text-[15px] font-semibold text-[var(--color-foreground)]/92">
-              {t("empty.prompt")}
-            </p>
-            <ol className="mt-4 flex flex-col gap-1.5 text-[12.5px] font-medium text-[var(--color-foreground)]/72">
-              <li className="flex items-center justify-center gap-2">
-                <span className="text-[11px] font-semibold text-[var(--color-muted-foreground)]">
-                  1.
-                </span>
-                <span>{t("empty.step1")}</span>
-              </li>
-              <li className="flex items-center justify-center gap-2">
-                <span className="text-[11px] font-semibold text-[var(--color-muted-foreground)]">
-                  2.
-                </span>
-                <span>{t("empty.step2")}</span>
-              </li>
-              <li className="flex items-center justify-center gap-2">
-                <span className="text-[11px] font-semibold text-[var(--color-muted-foreground)]">
-                  3.
-                </span>
-                <span>{t("empty.step3")}</span>
-              </li>
-            </ol>
-          </div>
-        ) : showLoading ? (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 py-2">
-              <Loader2 className="h-4 w-4 text-[var(--color-accent-foreground)]" />
-              <p className="text-sm font-medium text-[var(--color-foreground)]/82">
-                {t("loading")}
-              </p>
-            </div>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] p-3"
-              >
-                <div className="h-6 w-6 rounded-full bg-[var(--color-surface-2)]" />
-                <div className="flex gap-2">
-                  {[0, 1, 2].map((j) => (
-                    <div key={j} className="h-10 w-10 rounded-md bg-[var(--color-surface-2)]" />
-                  ))}
-                </div>
-                <div className="ml-auto flex gap-4">
-                  <div className="h-4 w-16 rounded bg-[var(--color-surface-2)]" />
-                  <div className="h-4 w-16 rounded bg-[var(--color-surface-2)]" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : error ? (
-          <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] py-16">
-            <p className="text-sm text-[var(--color-danger)]">{error}</p>
-          </div>
-        ) : recommendations.length > 0 ? (
-          <div
-            data-sr-block
-            data-result-version={resultVersion}
-            className="synergy-results-compact flex flex-col gap-1.5"
-          >
-            {resultAllies.length === 1 && (
-              <p className="flex items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[12px] font-medium text-[var(--color-muted-foreground)]">
-                <Info
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent-foreground)]"
-                  strokeWidth={2.4}
-                />
-                {t("infoSingle")}
-              </p>
-            )}
-            {resultAllies.length === 2 && (
-              <p className="flex items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[12px] font-medium text-[var(--color-muted-foreground)]">
-                <Info
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent-foreground)]"
-                  strokeWidth={2.4}
-                />
-                {t("infoPair")}
-              </p>
-            )}
-            <div
-              ref={resultsScrollRef}
-              className="composition-comparison-scroll"
-              data-sort-by={sortBy}
-              tabIndex={0}
-              role="region"
-              aria-label={t("sectionName")}
-            >
-              <div className="composition-comparison-heading">
-                <span className="composition-comparison-heading__identity">{t("sectionName")}</span>
-                {(
-                  [
-                    ["winRate", "winRate"],
-                    ["averageRP", "rp"],
-                    ["totalGames", "games"],
-                    ["averageRank", "averageRank"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => updateSortBy(value)}
-                    aria-label={t("sortMetricAria", { metric: metricT(label) })}
-                    aria-pressed={sortBy === value}
-                    data-active={sortBy === value || undefined}
-                  >
-                    {metricT(label)}
-                    {sortBy === value ? (value === "averageRank" ? " ↑" : " ↓") : ""}
-                  </button>
-                ))}
-                <span aria-hidden="true" />
-              </div>
-              <div
-                ref={virtualListRef}
-                className="composition-comparison-list relative"
-                style={{ height: rowVirtualizer.getTotalSize() }}
-              >
-                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                  const group = visibleRecommendations[virtualRow.index];
-                  return (
-                    <div
-                      key={virtualRow.key}
-                      data-index={virtualRow.index}
-                      ref={rowVirtualizer.measureElement}
-                      className="absolute left-0 top-0 w-full pb-2"
-                      style={{
-                        transform: `translateY(${virtualRow.start - virtualScrollMargin}px)`,
-                      }}
-                    >
-                      {virtualRow.index === 0 && isFocusPoolCombo(group) && (
-                        <div className="composition-results-group-label">
-                          {(
-                            {
-                              ko: "내 풀 포함",
-                              en: "My pool",
-                              ja: "マイプール",
-                              "zh-Hans": "我的英雄池",
-                              "zh-Hant": "我的英雄池",
-                            } as Record<string, string>
-                          )[locale] ?? "My pool"}
-                        </div>
-                      )}
-                      <ComboWeaponCard
-                        key={`${group.character1}-${group.weaponType1}-${group.character2}-${group.weaponType2}-${group.character3}-${group.weaponType3}`}
-                        group={group}
-                        rank={virtualRow.index + 1}
-                        getCharName={getCharName}
-                        getWeaponName={getWeaponName}
-                        getTraitName={getTraitName}
-                        selectedCharCodes={resultCharCodes}
-                        isFocusPoolCombo={isFocusPoolCombo(group)}
-                        loadTraitVariants={loadCoreVariants}
-                        onRecommendationClick={onRecommendationClick}
-                        affinityEvidence={
-                          ENABLE_COMPOSITION_ANALYSIS
-                            ? affinityEvidenceByKey[
-                                buildCompositionAffinityKey(getGroupAffinityMembers(group))
-                              ]
-                            : undefined
-                        }
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            {hasMoreRecommendations ? (
-              <button
-                type="button"
-                onClick={() =>
-                  setVisibleCount((current) =>
-                    Math.min(current + VISIBLE_RESULTS_STEP, recommendations.length)
-                  )
-                }
-                className="dashboard-tab mx-auto mt-3 min-h-[38px] px-4 text-sm font-semibold"
-              >
-                {t("more", {
-                  visible: Math.min(visibleCount, recommendations.length),
-                  total: recommendations.length,
-                })}
-              </button>
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-14 text-center">
-            <Users
-              className="mb-3 h-10 w-10 text-[var(--color-foreground)]/35"
-              strokeWidth={1.75}
-            />
-            <p className="text-[14px] font-medium text-[var(--color-foreground)]">
-              {minimumGames > 0
-                ? t("emptyMinimumGames", { count: minimumGames })
-                : t("emptyNoData")}
-            </p>
-            <button
-              onClick={() => {
-                if (minimumGames > 0) updateMinimumGames(0);
-                else clearAllies();
-              }}
-              className="mt-3 text-[12px] font-semibold text-[var(--color-primary-hover)] hover:underline active:opacity-70 min-h-[44px] px-2"
-            >
-              {minimumGames > 0 ? t("showAllSamples") : t("clearAllies")}
-            </button>
-          </div>
-        )}
-      </SectionErrorBoundary>
     </>
   );
 }

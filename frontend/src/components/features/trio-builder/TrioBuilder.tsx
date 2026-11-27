@@ -1,7 +1,7 @@
 "use client";
 
+import { useVirtualizer } from "@tanstack/react-virtual";
 import {
-  ArrowDownWideNarrow,
   Check,
   ChevronDown,
   Layers3,
@@ -14,7 +14,16 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ADSENSE_SLOT_RESERVATIONS,
   ADSENSE_SLOTS,
@@ -23,6 +32,7 @@ import {
 import { AdSlot } from "@/components/ads/AdSlot";
 import { useL10n } from "@/components/L10nProvider";
 import { WeaponIcon } from "@/components/ui/WeaponIcon";
+import { useTraitNames } from "@/hooks/useTraitNames";
 import { getCharacterMiniWebpUrl, resolveCharacterName } from "@/lib/characterMap";
 import {
   buildTeamAssignments,
@@ -31,15 +41,18 @@ import {
   pickKey,
   sortTeamAssignments,
   type PoolPick,
+  type TeamAssignment,
   type TeamMetrics,
   type TeamPools,
   type TeamSort,
 } from "@/lib/trioBuilder";
 import { TRIO_BUCKET_PATCH } from "@/lib/trioStaticBuckets";
 import { getWeaponGroupImageUrl, resolveWeaponName } from "@/lib/weaponMap";
-import { getFallbackMap } from "../synergy/constants";
+import { CompositionResultsSkeleton } from "../synergy/CompositionResultsSkeleton";
+import { getFallbackMap, SORT_OPTIONS } from "../synergy/constants";
 import { RecommendationNavigation } from "../synergy/RecommendationNavigation";
 import { matchesChosungSearch } from "../synergy/utils";
+import { useTapGuard } from "../synergy-detail/useTapGuard";
 import { getAllCharWeaponItems } from "../synergy-detail/WeaponAllySelector";
 import styles from "./TrioBuilder.module.css";
 import { TrioBuilderResultCard } from "./TrioBuilderResultCard";
@@ -48,18 +61,71 @@ const STORAGE_KEY = "ermeta:trio-builder:v1";
 const ITEMS = getAllCharWeaponItems();
 const PLAYERS = ["A", "B", "C"] as const;
 const EMPTY: TeamPools = [[], [], []];
+const METRICS = [
+  ["winRate", "winRate"],
+  ["averageRP", "rp"],
+  ["totalGames", "games"],
+  ["averageRank", "averageRank"],
+] as const;
+const SORTS = ["tierScore", ...SORT_OPTIONS.map(({ value }) => value)] as const;
+const PICKER_CELL_WIDTH = 64;
+const PICKER_GAP = 4;
+const PICKER_ROW_HEIGHT = 84;
+const RESULT_ROW_HEIGHT = 78;
 
-function PickPortrait({ pick }: { pick: PoolPick }) {
+interface PoolPickOption {
+  pick: PoolPick;
+  name: string;
+  weapon: string;
+  label: string;
+  searchLabel: string;
+}
+
+function matchesPoolQuery(item: PoolPickOption, query: string) {
+  return matchesChosungSearch(item.name, query) || item.searchLabel.includes(query);
+}
+
+function PickPortrait({ pick, size = 36 }: { pick: PoolPick; size?: 26 | 36 }) {
   const icon = getWeaponGroupImageUrl(pick.weaponCode);
   return (
     <span className={styles.portrait}>
-      <Image src={getCharacterMiniWebpUrl(pick.charCode)} alt="" width={36} height={36} />
+      <Image src={getCharacterMiniWebpUrl(pick.charCode)} alt="" width={size} height={size} />
       {icon && (
         <span className={`weapon-icon-backdrop ${styles.weapon}`}>
           <WeaponIcon src={icon} size={18} />
         </span>
       )}
     </span>
+  );
+}
+
+function PoolOption({
+  item: { pick, name, weapon, label },
+  selected,
+  onToggle,
+}: {
+  item: PoolPickOption;
+  selected: boolean;
+  onToggle: (pick: PoolPick) => void;
+}) {
+  const tapGuard = useTapGuard(() => onToggle(pick));
+
+  return (
+    <button
+      type="button"
+      {...tapGuard}
+      aria-pressed={selected}
+      aria-label={label}
+      title={label}
+      onClick={(event) => {
+        if (event.detail === 0) onToggle(pick);
+      }}
+    >
+      <PickPortrait pick={pick} />
+      {selected && <Check className={styles.pickCheck} size={12} aria-hidden="true" />}
+      <span>{name}</span>
+      <small>{weapon || "—"}</small>
+    </button>
   );
 }
 
@@ -79,18 +145,59 @@ function PoolEditor({
   const t = useTranslations("trioBuilder");
   const { l10n } = useL10n();
   const [search, setSearch] = useState("");
+  const [columns, setColumns] = useState(1);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const editRef = useRef<HTMLButtonElement>(null);
   const name = (p: PoolPick) => resolveCharacterName(p.charCode, l10n, getFallbackMap());
   const label = (p: PoolPick) =>
     `${name(p)}${p.weaponCode ? ` · ${resolveWeaponName(p.weaponCode, l10n)}` : ""}`;
   const selected = new Set(pool.map(pickKey));
-  const query = search.trim();
-  const filtered = expanded
-    ? ITEMS.filter(
-        (p) =>
-          matchesChosungSearch(name(p), query) ||
-          label(p).toLowerCase().includes(query.toLowerCase())
-      )
-    : [];
+  const options = useMemo(
+    () =>
+      expanded
+        ? ITEMS.map((pick) => {
+            const name = resolveCharacterName(pick.charCode, l10n, getFallbackMap());
+            const weapon = pick.weaponCode ? resolveWeaponName(pick.weaponCode, l10n) : "";
+            const label = weapon ? `${name} · ${weapon}` : name;
+            return { pick, name, weapon, label, searchLabel: label.toLowerCase() };
+          })
+        : [],
+    [expanded, l10n]
+  );
+  const deferredSearch = useDeferredValue(search);
+  const filtered = useMemo(() => {
+    const query = deferredSearch.trim().toLowerCase();
+    return query ? options.filter((item) => matchesPoolQuery(item, query)) : options;
+  }, [deferredSearch, options]);
+  const picker = useVirtualizer({
+    count: Math.ceil(filtered.length / columns),
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => PICKER_ROW_HEIGHT,
+    overscan: 2,
+    enabled: expanded,
+  });
+
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
+    const updateColumns = () => {
+      setColumns(
+        Math.max(
+          1,
+          Math.floor((scroll.clientWidth + PICKER_GAP) / (PICKER_CELL_WIDTH + PICKER_GAP))
+        )
+      );
+    };
+    updateColumns();
+    const observer = new ResizeObserver(updateColumns);
+    observer.observe(scroll);
+    return () => observer.disconnect();
+  }, [expanded]);
+
+  useLayoutEffect(() => {
+    picker.scrollToOffset(0);
+  }, [deferredSearch, expanded, picker]);
+
   const toggle = (pick: PoolPick) =>
     onChange(
       selected.has(pickKey(pick))
@@ -100,13 +207,13 @@ function PoolEditor({
   return (
     <section className={styles.pool} aria-label={t("player", { player })}>
       <div className={styles.poolHeading}>
-        <h2>
+        <h3>
           <span className={styles.playerTag} aria-hidden="true">
             {player}
           </span>
           {t("player", { player })}
           <span className={styles.poolCount}>{pool.length}</span>
-        </h2>
+        </h3>
         <button
           className={styles.clearButton}
           type="button"
@@ -127,7 +234,7 @@ function PoolEditor({
               aria-label={t("remove", { name: label(p) })}
               title={label(p)}
             >
-              <PickPortrait pick={p} />
+              <PickPortrait pick={p} size={26} />
               <span className={styles.chipLabel}>{label(p)}</span>
               <X className={styles.chipRemove} size={12} aria-hidden="true" />
             </button>
@@ -140,6 +247,7 @@ function PoolEditor({
         )}
       </div>
       <button
+        ref={editRef}
         type="button"
         className={styles.editButton}
         aria-expanded={expanded}
@@ -150,7 +258,20 @@ function PoolEditor({
         <span>{t(expanded ? "close" : "edit")}</span>
         <ChevronDown className={styles.expandIcon} size={14} aria-hidden="true" />
       </button>
-      <div id={`trio-picker-${player}`} className={styles.pickerPanel} hidden={!expanded}>
+      <div
+        id={`trio-picker-${player}`}
+        className={styles.pickerPanel}
+        hidden={!expanded}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          if (search) setSearch("");
+          else {
+            onToggle();
+            editRef.current?.focus();
+          }
+        }}
+      >
         {expanded && (
           <>
             <label className={styles.searchField}>
@@ -161,26 +282,44 @@ function PoolEditor({
                 placeholder={t("search", { player })}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                  const query = search.trim().toLowerCase();
+                  if (!query) return;
+                  const first =
+                    search === deferredSearch
+                      ? filtered[0]
+                      : options.find((item) => matchesPoolQuery(item, query));
+                  if (!first) return;
+                  event.preventDefault();
+                  toggle(first.pick);
+                  setSearch("");
+                }}
               />
             </label>
-            <div className={styles.picker}>
-              {filtered.map((p) => (
-                <button
-                  type="button"
-                  key={pickKey(p)}
-                  aria-pressed={selected.has(pickKey(p))}
-                  aria-label={label(p)}
-                  title={label(p)}
-                  onClick={() => toggle(p)}
-                >
-                  <PickPortrait pick={p} />
-                  {selected.has(pickKey(p)) && (
-                    <Check className={styles.pickCheck} size={12} aria-hidden="true" />
-                  )}
-                  <span>{name(p)}</span>
-                  <small>{p.weaponCode ? resolveWeaponName(p.weaponCode, l10n) : "—"}</small>
-                </button>
-              ))}
+            <div className={styles.picker} ref={scrollRef}>
+              <div className={styles.virtualList} style={{ height: picker.getTotalSize() }}>
+                {picker.getVirtualItems().map((row) => (
+                  <div
+                    key={row.key}
+                    className={styles.pickerRow}
+                    style={{
+                      gridTemplateColumns: `repeat(${columns}, minmax(0, ${PICKER_CELL_WIDTH}px))`,
+                      height: row.size,
+                      transform: `translateY(${row.start}px)`,
+                    }}
+                  >
+                    {filtered.slice(row.index * columns, (row.index + 1) * columns).map((item) => (
+                      <PoolOption
+                        key={pickKey(item.pick)}
+                        item={item}
+                        selected={selected.has(pickKey(item.pick))}
+                        onToggle={toggle}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
             {!filtered.length && <p className={styles.noSearch}>{t("noSearch")}</p>}
           </>
@@ -190,8 +329,130 @@ function PoolEditor({
   );
 }
 
+function PanelHeading({ step, id, title }: { step: number; id: string; title: string }) {
+  return (
+    <header className={`home-section-header ${styles.panelHeading}`}>
+      <span aria-hidden="true">{step}</span>
+      <h2 id={id}>{title}</h2>
+    </header>
+  );
+}
+
+const TrioResultsTable = memo(function TrioResultsTable({
+  rows,
+  recorded,
+  sort,
+  onSortChange,
+}: {
+  rows: TeamAssignment[];
+  recorded: number;
+  sort: TeamSort;
+  onSortChange: (sort: TeamSort) => void;
+}) {
+  const t = useTranslations("trioBuilder");
+  const metricT = useTranslations("synergyComboCard");
+  const resultsT = useTranslations("synergyResults");
+  const { l10n } = useL10n();
+  const traitNames = useTraitNames(l10n);
+  const getCharName = useCallback(
+    (code: number) => resolveCharacterName(code, l10n, getFallbackMap()),
+    [l10n]
+  );
+  const getWeaponName = useCallback((code: number) => resolveWeaponName(code, l10n), [l10n]);
+  const getTraitName = useCallback((code: number) => traitNames[code] ?? null, [traitNames]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const getItemKey = useCallback((index: number) => rows[index]!.key, [rows]);
+  const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => scrollRef.current,
+    getItemKey,
+    estimateSize: () => RESULT_ROW_HEIGHT,
+    scrollMargin,
+    overscan: 4,
+  });
+
+  useLayoutEffect(() => {
+    const heading = headingRef.current;
+    if (!heading) return;
+    const measure = () => setScrollMargin(heading.offsetHeight);
+    const observer = new ResizeObserver(measure);
+    measure();
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    virtualizer.scrollToOffset(0);
+  }, [sort, virtualizer]);
+
+  return (
+    <div
+      ref={scrollRef}
+      className={`composition-comparison-scroll ${styles.comparisonScroll}`}
+      data-sort-by={sort}
+      role="region"
+      aria-label={t("results")}
+      tabIndex={0}
+    >
+      <div ref={headingRef} className="composition-comparison-heading">
+        <span className="composition-comparison-heading__identity">A · B · C</span>
+        {METRICS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={sort === key}
+            data-active={sort === key || undefined}
+            data-sort-metric={key}
+            onClick={() => onSortChange(key)}
+            aria-label={resultsT("sortMetricAria", { metric: metricT(label) })}
+          >
+            {metricT(label)}
+            {sort === key ? (key === "averageRank" ? " ↑" : " ↓") : ""}
+          </button>
+        ))}
+        <span aria-hidden="true" />
+      </div>
+      <div
+        className="composition-comparison-list relative"
+        style={{ height: virtualizer.getTotalSize() }}
+      >
+        {virtualizer.getVirtualItems().map((item) => {
+          const row = rows[item.index]!;
+          return (
+            <div
+              key={item.key}
+              data-index={item.index}
+              data-testid="trio-assignment"
+              ref={virtualizer.measureElement}
+              className={styles.virtualResult}
+              style={{
+                transform: `translateY(${item.start - scrollMargin}px)`,
+              }}
+            >
+              <TrioBuilderResultCard
+                row={row}
+                rank={item.index + 1}
+                getCharName={getCharName}
+                getWeaponName={getWeaponName}
+                getTraitName={getTraitName}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div className={styles.resultsFooter}>
+        <p role="status">{t("count", { count: rows.length, recorded })}</p>
+        <p>{t("source", { patch: TRIO_BUCKET_PATCH })}</p>
+      </div>
+    </div>
+  );
+});
+
 export function TrioBuilder() {
   const t = useTranslations("trioBuilder");
+  const resultsT = useTranslations("synergyResults");
   const [pools, setPools] = useState<TeamPools>(EMPTY);
   const [expandedPlayer, setExpandedPlayer] = useState<(typeof PLAYERS)[number] | null>(null);
   const [ready, setReady] = useState(false);
@@ -200,7 +461,8 @@ export function TrioBuilder() {
     metrics: Map<string, TeamMetrics>;
   } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [sort, setSort] = useState<TeamSort>("averageRP");
+  const [sort, setSort] = useState<TeamSort>("tierScore");
+  const resultSort = useDeferredValue(sort);
   const [copied, setCopied] = useState(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -254,12 +516,15 @@ export function TrioBuilder() {
       }
     }
   };
-  const rows = useMemo(
-    () =>
-      result ? sortTeamAssignments(buildTeamAssignments(result.pools, result.metrics), sort) : [],
-    [result, sort]
+  const assignments = useMemo(
+    () => (result ? buildTeamAssignments(result.pools, result.metrics) : []),
+    [result]
   );
-  const recorded = useMemo(() => rows.filter((r) => r.metrics).length, [rows]);
+  const rows = useMemo(
+    () => sortTeamAssignments(assignments, resultSort),
+    [assignments, resultSort]
+  );
+  const recorded = useMemo(() => assignments.filter((row) => row.metrics).length, [assignments]);
   const share = async () => {
     const url = new URL(window.location.href);
     url.searchParams.set("pools", JSON.stringify(pools));
@@ -272,7 +537,7 @@ export function TrioBuilder() {
     }
   };
   return (
-    <div className={`page-shell flex flex-col gap-5 ${styles.shell}`}>
+    <div className={`page-shell composition-studio flex flex-col ${styles.shell}`}>
       <RecommendationNavigation active="trio" />
       <section className={styles.intro}>
         <h1>{t("title")}</h1>
@@ -283,12 +548,13 @@ export function TrioBuilder() {
         <AdSlot
           slot={ADSENSE_SLOTS.synergyDetail}
           slotName="trio_builder_top"
-          className="dashboard-panel px-3 py-2.5 sm:px-4"
+          className={`dashboard-panel px-3 py-2.5 sm:px-4 ${styles.ad}`}
           reservation={ADSENSE_SLOT_RESERVATIONS.contentHorizontal}
         />
       ) : null}
       <div className={styles.workbench}>
-        <div className={styles.controls}>
+        <section className={`dashboard-panel ${styles.panel}`} aria-labelledby="trio-pools-title">
+          <PanelHeading step={1} id="trio-pools-title" title={t("poolsTitle")} />
           <div className={styles.pools}>
             {PLAYERS.map((player, i) => (
               <PoolEditor
@@ -296,7 +562,9 @@ export function TrioBuilder() {
                 player={player}
                 pool={pools[i]!}
                 expanded={expandedPlayer === player}
-                onToggle={() => setExpandedPlayer((current) => (current === player ? null : player))}
+                onToggle={() =>
+                  setExpandedPlayer((current) => (current === player ? null : player))
+                }
                 onChange={(p) => update(i, p)}
               />
             ))}
@@ -322,7 +590,11 @@ export function TrioBuilder() {
               disabled={pools.every((p) => !p.length)}
               onClick={share}
             >
-              {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
+              {copied ? (
+                <Check size={14} aria-hidden="true" />
+              ) : (
+                <Link2 size={14} aria-hidden="true" />
+              )}
               {t(copied ? "copied" : "share")}
             </button>
             <span>
@@ -330,79 +602,48 @@ export function TrioBuilder() {
               {t("saved")}
             </span>
           </div>
-        </div>
-        <section className={styles.results} aria-label={t("results")}>
-          <div className={styles.toolbar}>
-            <h2>{t("results")}</h2>
-            {result && (
-              <label>
-                <ArrowDownWideNarrow size={14} aria-hidden="true" />
-                {t("sort")}
-                <select
-                  value={sort}
-                  onChange={(e) => {
-                    setSort(e.target.value as TeamSort);
-                  }}
-                >
-                  {(["averageRP", "winRate", "totalGames", "averageRank"] as const).map((key) => (
-                    <option key={key} value={key}>
-                      {t(key)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+        </section>
+        <section className={`dashboard-panel ${styles.panel}`} aria-labelledby="trio-results-title">
+          <PanelHeading step={2} id="trio-results-title" title={t("results")} />
+          <div className={styles.sort} role="group" aria-label={t("sort")}>
+            {SORTS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="dashboard-tab"
+                aria-pressed={sort === key}
+                data-active={sort === key || undefined}
+                onClick={() => setSort(key)}
+              >
+                {resultsT(`sort.${key}`)}
+              </button>
+            ))}
+          </div>
+          <div className={styles.resultsBody} data-testid="trio-results-body">
+            {status === "loading" ? (
+              <div className={styles.skeleton}>
+                <CompositionResultsSkeleton />
+              </div>
+            ) : rows.length ? (
+              <TrioResultsTable
+                rows={rows}
+                recorded={recorded}
+                sort={resultSort}
+                onSortChange={setSort}
+              />
+            ) : (
+              <>
+                <p className={styles.status} data-state={status} role="status">
+                  {t(status === "error" ? "error" : result ? "noCombinations" : "start")}
+                </p>
+                {result && (
+                  <p className={styles.resultsFooter}>
+                    {t("source", { patch: TRIO_BUCKET_PATCH })}
+                  </p>
+                )}
+              </>
             )}
           </div>
-          <div className={styles.status} data-state={status} role="status" aria-live="polite">
-            {status === "error"
-              ? t("error")
-              : status === "loading"
-                ? t("loading")
-                : !result
-                  ? t("start")
-                  : t("count", { count: rows.length, recorded })}
-          </div>
-          {result && (
-            <>
-              <p className={styles.note}>{t("source", { patch: TRIO_BUCKET_PATCH })}</p>
-              {!rows.length ? (
-                <p>{t("noCombinations")}</p>
-              ) : (
-                <>
-                  <div className={styles.comparison}>
-                    <div
-                      className={styles.comparisonScroll}
-                      data-sort-by={sort}
-                      role="region"
-                      aria-label={t("results")}
-                      tabIndex={0}
-                    >
-                      <div className={styles.comparisonHeading}>
-                        <span className={styles.comparisonIdentity}>A · B · C</span>
-                        {(["winRate", "averageRP", "totalGames", "averageRank"] as const).map((key) => (
-                          <button
-                            key={key}
-                            type="button"
-                            aria-pressed={sort === key}
-                            data-active={sort === key || undefined}
-                            onClick={() => {
-                              setSort(key);
-                            }}
-                          >
-                            {t(key)}
-                            {sort === key && <ChevronDown size={12} aria-hidden="true" />}
-                          </button>
-                        ))}
-                      </div>
-                      {rows.map((row, i) => (
-                        <TrioBuilderResultCard key={row.key} row={row} rank={i + 1} />
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </>
-          )}
         </section>
       </div>
     </div>

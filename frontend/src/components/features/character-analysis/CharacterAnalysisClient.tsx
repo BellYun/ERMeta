@@ -9,28 +9,33 @@ import characterBestWeapons from "@/../const/characterBestWeapons.json";
 import type { CharacterStatsResponse } from "@/app/api/character/stats/[characterCode]/route";
 import type { GroupEnrichmentData } from "@/components/features/lab/GroupCombatVisualCard";
 import { useL10n } from "@/components/L10nProvider";
+import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import groupEnrichmentJson from "@/data/lab-12-1-group-enrichment.json";
 import { isVisibleStatsPatchVersion } from "@/data/patch-notes";
+import { replaceTierFilterQuery, useTierFilterQuery } from "@/hooks/useTierFilterQuery";
 import { Link } from "@/i18n/navigation";
-import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import { analytics } from "@/lib/analytics";
-import { type CharacterLabBuild, type CharacterLabData } from "@/lib/characterAnalysisData";
+import type {
+  CharacterLabBuild,
+  CharacterLabData,
+  TacticalSkillItem,
+} from "@/lib/characterAnalysisData";
 import { getCharacterMiniWebpUrl, getCharacterName } from "@/lib/characterMap";
 import {
-  CHARACTER_ANALYSIS_TIERS,
-  DEFAULT_CHARACTER_ANALYSIS_TIER,
   type CharacterAnalysisTier,
+  DEFAULT_CHARACTER_ANALYSIS_TIER,
+  normalizeVisibleTier,
 } from "@/lib/characterTier";
 import type { Tier } from "@/lib/design-tokens";
 import { setFeedbackContextState } from "@/lib/feedbackContext";
 import { buildHomeMetaView, type HomeMetaStats } from "@/lib/homeMetaShared";
-import { loadHomeMetaSnapshot } from "@/lib/homeMetaSnapshot";
+import { buildHomeMetaStats } from "@/lib/homeMetaSnapshot";
 import {
   comparePatchVersionsDescending,
   getPreviousSeasonPatchVersion,
   MAX_PUBLIC_PATCH_VERSION,
 } from "@/lib/publicPatchVersion";
-import { seasonSnapshot } from "@/lib/seasonSnapshot";
+import { fetchSnapshotStatRows, seasonSnapshot } from "@/lib/seasonSnapshot";
 import { cn } from "@/lib/utils";
 import {
   getRepresentativeWeaponCode,
@@ -236,21 +241,25 @@ interface CharacterAnalysisClientProps {
 export function QuickRecommendationSummary({
   build,
   buildPickRate,
+  weaponTacticalSkills,
   characterCode,
   patchVersion,
   tier,
   bestWeapon,
   unavailable,
+  labSource,
   selectedTrait = null,
   traitPresetStatus = "ready",
 }: {
   build: CharacterLabBuild | null;
   buildPickRate?: number | null;
+  weaponTacticalSkills?: TacticalSkillItem[];
   characterCode: number;
   patchVersion: string | null;
   tier: string;
   bestWeapon: number | null;
   unavailable: string;
+  labSource?: string;
   selectedTrait?: number | null;
   traitPresetStatus?: RecommendationStatus;
 }) {
@@ -272,9 +281,11 @@ export function QuickRecommendationSummary({
         bestWeapon={bestWeapon}
         mainCore={effectiveCore}
         traitPresetStatus={traitPresetStatus}
-        fallbackTactical={activeBuild?.tacticalSkills?.[0] ?? activeBuild?.weaponTacticalSkills?.[0]}
+        coreTacticalSkills={activeBuild?.tacticalSkills}
+        weaponTacticalSkills={weaponTacticalSkills ?? activeBuild?.weaponTacticalSkills}
       />
-      {!activeBuild && <p className={styles.cheatFootnote}>{unavailable}</p>}
+      {activeBuild && labSource ? <p className={styles.cheatFootnote}>{labSource}</p> : null}
+      {!activeBuild && unavailable ? <p className={styles.cheatFootnote}>{unavailable}</p> : null}
       <PowerCurve build={activeBuild} pickRate={buildPickRate} />
     </div>
   );
@@ -305,15 +316,10 @@ const TIER_PREFERENCE_EVENT = "ergg-character-analysis-tier-changed";
 let inMemoryTier: CharacterAnalysisTier = DEFAULT_CHARACTER_ANALYSIS_TIER;
 let tierStorageWriteFailed = false;
 
-function isCharacterAnalysisTier(value: string | null): value is CharacterAnalysisTier {
-  return CHARACTER_ANALYSIS_TIERS.some((tier) => tier === value);
-}
-
 function readTierPreference(): CharacterAnalysisTier {
   if (tierStorageWriteFailed) return inMemoryTier;
   try {
-    const stored = window.localStorage.getItem(TIER_PREFERENCE_KEY);
-    return isCharacterAnalysisTier(stored) ? stored : DEFAULT_CHARACTER_ANALYSIS_TIER;
+    return normalizeVisibleTier(window.localStorage.getItem(TIER_PREFERENCE_KEY));
   } catch {
     return inMemoryTier;
   }
@@ -331,8 +337,7 @@ function subscribeToTierPreference(onChange: () => void) {
   };
 }
 
-function saveTierPreference(tier: string) {
-  if (!isCharacterAnalysisTier(tier)) return;
+function saveTierPreference(tier: CharacterAnalysisTier) {
   inMemoryTier = tier;
   try {
     window.localStorage.setItem(TIER_PREFERENCE_KEY, tier);
@@ -365,12 +370,18 @@ export function CharacterAnalysisClient({
   const patches = React.useMemo(() => initialPatches ?? [], [initialPatches]);
   const selectablePatches = patches;
 
-  const selectedTier = React.useSyncExternalStore(
+  const requestedTier = useTierFilterQuery();
+  const preferredTier = React.useSyncExternalStore(
     subscribeToTierPreference,
     readTierPreference,
     () => DEFAULT_CHARACTER_ANALYSIS_TIER
   );
-  const setSelectedTier = React.useCallback((tier: string) => saveTierPreference(tier), []);
+  const selectedTier = requestedTier ?? preferredTier;
+  const setSelectedTier = (value: CharacterAnalysisTier) => {
+    const tier = normalizeVisibleTier(value);
+    replaceTierFilterQuery(tier);
+    saveTierPreference(tier);
+  };
   const [selectedPatch, setSelectedPatch] = React.useState<string | null>(() =>
     patches.includes(MAX_PUBLIC_PATCH_VERSION) ? MAX_PUBLIC_PATCH_VERSION : (patches[0] ?? null)
   );
@@ -608,12 +619,12 @@ export function CharacterAnalysisClient({
     if (isInitialMetaSelection && hasInitialMetaTiers) return;
 
     let cancelled = false;
-    loadHomeMetaSnapshot(currentPatch)
-      .then((metaStats) => {
+    fetchSnapshotStatRows(currentPatch)
+      .then((rows) => {
         if (cancelled) return;
         setHomeMetaStatsByPatch((current) => ({
           ...current,
-          [currentPatch]: metaStats,
+          [currentPatch]: buildHomeMetaStats(currentPatch, null, rows, []),
         }));
       })
       .catch(() => {});
@@ -670,14 +681,14 @@ export function CharacterAnalysisClient({
       : null;
 
   const comparisonPatches = React.useMemo(() => {
-    const minimumPatch = getPreviousSeasonPatchVersion(latestStatsSnapshotPatch);
-    return patches
-      .filter(
-        (patch) =>
-          comparePatchVersionsDescending(patch, minimumPatch) <= 0 &&
-          comparePatchVersionsDescending(patch, latestStatsSnapshotPatch) >= 0
-      )
-      .sort(comparePatchVersionsDescending)
+    const available = patches.filter(isVisibleStatsPatchVersion).sort(comparePatchVersionsDescending);
+    const newestAvailable = available[0];
+    const latest = newestAvailable && comparePatchVersionsDescending(newestAvailable, latestStatsSnapshotPatch) < 0
+      ? newestAvailable
+      : latestStatsSnapshotPatch;
+    const minimumPatch = getPreviousSeasonPatchVersion(latest);
+    return available
+      .filter((patch) => comparePatchVersionsDescending(patch, minimumPatch) <= 0)
       .slice(0, 8);
   }, [patches]);
 
@@ -733,6 +744,12 @@ export function CharacterAnalysisClient({
     setTraitSelection({ scope: traitPresets.scope, trait });
   };
   const selectedBuild = traitBuilds.find((build) => build.traitCode === selectedTrait) ?? null;
+  const weaponTacticalSkills =
+    selectedBuild?.weaponTacticalSkills ??
+    traitBuilds.find((build) => build.weaponTacticalSkills?.length)?.weaponTacticalSkills;
+  const labPatch = labData?.patch;
+  const labSource = (build: CharacterLabBuild, patch: string) =>
+    rebuildT("source", { patch, count: build.sampleGames.toLocaleString() });
   const characterTypeEntries = React.useMemo(() => {
     if (selectedWeapon != null) {
       const profile =
@@ -779,6 +796,7 @@ export function CharacterAnalysisClient({
         selectedTrait={selectedTrait}
         traitPresetStatus={traitPresets.status}
         build={selectedBuild}
+        weaponTacticalSkills={weaponTacticalSkills}
         buildPickRate={
           traitPresets.stats?.find((preset) => preset.mainCore === selectedTrait)?.pickRate
         }
@@ -786,10 +804,13 @@ export function CharacterAnalysisClient({
         patchVersion={currentPatch}
         tier={selectedTier}
         bestWeapon={selectedWeapon}
+        labSource={labPatch && selectedBuild ? labSource(selectedBuild, labPatch) : undefined}
         unavailable={
-          currentPatch !== labData?.patch
-            ? rebuildT("patchUnavailable", { patch: labData?.patch ?? "12.1" })
-            : rebuildT("noBuild")
+          labPatch && currentPatch !== labPatch && labData?.builds.length
+            ? rebuildT("patchUnavailable", { patch: labPatch })
+            : labPatch && currentPatch === labPatch && traitPresets.status === "ready"
+              ? rebuildT("labUnavailable")
+              : ""
         }
       />
       {afterOverview}
@@ -958,16 +979,20 @@ export function CharacterAnalysisClient({
                           ? characterHeaderT("allWeapons")
                           : resolveWeaponName(weaponCode, l10n);
 
-                      const matchingBuilds =
-                        labData?.builds?.filter(
-                          (b) => (weaponCode == null || b.weaponCode === weaponCode) && b.radar
-                        ) ?? [];
+                      // The lab rows arrive sample-sorted, and historical trait picks belong to
+                      // their own patch. Only a same-patch selection can choose a lab trait.
+                      const matchingBuilds = labData?.builds.filter(
+                        (b) => (weaponCode == null || b.weaponCode === weaponCode) && b.radar
+                      ) ?? [];
+                      const labTrait = currentPatch === labPatch ? selectedTrait : null;
                       const bestBuild =
-                        matchingBuilds.find((build) => build.traitCode === requestedTrait) ??
-                        matchingBuilds.sort((a, b) => b.sampleGames - a.sampleGames)[0];
+                        labTrait == null
+                          ? matchingBuilds[0]
+                          : matchingBuilds.find((build) => build.traitCode === labTrait);
+                      const day4 = bestBuild?.power.points.find((p) => p.phase === "day4Plus")?.value;
 
                       const characterStats =
-                        bestBuild && bestBuild.radar
+                        bestBuild?.radar && day4 != null
                           ? {
                               radar: {
                                 // 주력 화력 (평타 DPS와 스킬 화력 중 캐릭터 주력 데미지 반영)
@@ -978,19 +1003,9 @@ export function CharacterAnalysisClient({
                                 killDecisiveness: bestBuild.radar.killDecisiveness,
                                 ccContribution: bestBuild.radar.ccContribution,
                                 survivability: bestBuild.radar.survivability,
-                                lateGamePower: (() => {
-                                  const day4 = bestBuild.power?.points?.find(
-                                    (p) => p.phase === "day4Plus"
-                                  )?.value;
-                                  if (day4 != null && day4 > 0) {
-                                    return Math.min(95, Math.max(20, Math.round((day4 / 15) * 50)));
-                                  }
-                                  return enrichment?.radar.lateGamePower ?? 50;
-                                })(),
+                                lateGamePower: day4,
                               },
-                              clutchStyle: bestBuild.resilience?.style ?? enrichment?.clutchStyle,
-                              rangeProfile: enrichment?.rangeProfile,
-                              combatPlan: enrichment?.combatPlan,
+                              clutchStyle: bestBuild.resilience?.style,
                             }
                           : null;
 
@@ -998,10 +1013,13 @@ export function CharacterAnalysisClient({
 
                       return (
                         <GroupAdvantageVisualizer
-                          enrichment={enrichment}
+                          enrichment={characterStats ? null : enrichment}
                           characterStats={characterStats}
-                          characterName={characterName}
-                          weaponName={weaponName}
+                          characterName={characterStats ? characterName : undefined}
+                          weaponName={characterStats ? weaponName : undefined}
+                          source={characterStats && bestBuild && labPatch
+                            ? labSource(bestBuild, labPatch)
+                            : rebuildT("groupSource", { patch: "12.1" })}
                           groupName={profile.groupName}
                           role={
                             profile.role ||
@@ -1066,29 +1084,9 @@ export function CharacterAnalysisClient({
             <BarChart3 size={16} aria-hidden="true" />
             {t("stats")}
           </h2>
-          <p>
-            {currentPatch !== labData?.patch
-              ? rebuildT("patchUnavailable", { patch: labData?.patch ?? "12.1" })
-              : selectedBuild
-                ? rebuildT("source", {
-                    patch: labData.patch,
-                    count: selectedBuild.sampleGames.toLocaleString(),
-                  })
-                : rebuildT("noBuild")}
-            {currentPatch !== labData?.patch &&
-            labData?.builds.length &&
-            patches.includes(labData.patch) ? (
-              <button
-                type="button"
-                className="ml-2 min-h-11 whitespace-nowrap rounded px-3 font-semibold text-[var(--color-accent-foreground)] underline focus-visible:outline-2"
-                onClick={() => setSelectedPatch(labData.patch)}
-              >
-                {rebuildT("viewLabPatch", { patch: labData.patch })}
-              </button>
-            ) : null}
-          </p>
+          {currentPatch ? <p>{rebuildT("snapshotBuildSource", { patch: currentPatch })}</p> : null}
         </header>
-        {selectedTrait == null ? (
+        {!currentPatch || traitPresets.status === "loading" ? (
           <p className={styles.hint} role="status">
             {rebuildT(traitPresets.status === "loading" ? "summary.loading" : "noBuild")}
           </p>
@@ -1101,9 +1099,8 @@ export function CharacterAnalysisClient({
               patchVersion={currentPatch}
               bestWeapon={selectedWeapon}
               mainCore={selectedTrait}
-              fallbackTacticalSkills={
-                selectedBuild?.tacticalSkills ?? selectedBuild?.weaponTacticalSkills
-              }
+              coreTacticalSkills={selectedBuild?.tacticalSkills}
+              weaponTacticalSkills={weaponTacticalSkills}
             />
           </Suspense>
         )}

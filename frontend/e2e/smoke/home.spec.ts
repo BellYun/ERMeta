@@ -18,17 +18,19 @@ test.describe("홈 페이지 스모크", () => {
   });
 
   test("GlobalFilter가 patch select + tier 버튼 세그먼트를 노출한다", async ({ page }) => {
-    test.skip(!hasSupabase, "NEXT_PUBLIC_SUPABASE_URL 미주입 → 홈 통계 대시보드 미노출");
+    test.skip(process.env.PERF_LAB_ENABLED !== "1", "홈 필터 검증 페이지가 비활성화됨");
 
-    await page.goto("/");
+    await page.goto("/performance-lab/home-filter");
 
     const patchSelect = page.getByRole("combobox", { name: "패치 선택" });
     await expect(patchSelect).toBeVisible({ timeout: 15_000 });
 
-    // 티어 세그먼트는 radiogroup + role="radio"로 구현됨 (accessibility)
     await expect(page.getByRole("radio", { name: "미스릴", exact: true })).toHaveCount(0);
-    const mithrilPlusButton = page.getByRole("radio", { name: "미스릴+", exact: true });
-    await expect(mithrilPlusButton).toBeVisible();
+    await expect(page.getByRole("radio", { name: "미스릴+", exact: true })).toHaveCount(0);
+    const diamond = page.getByRole("radio", { name: "다이아+", exact: true });
+    const meteorite = page.getByRole("radio", { name: "메테오라이트+", exact: true });
+    await expect(diamond.locator("img")).toHaveAttribute("src", "/images/tiers/diamond.webp");
+    await expect(meteorite.locator("img")).toHaveAttribute("src", "/images/tiers/meteorite.webp");
   });
 
   test("티어 랭킹과 꿀챔 섹션이 순차 스트리밍되어 나타난다", async ({ page }) => {

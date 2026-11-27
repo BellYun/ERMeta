@@ -10,7 +10,9 @@ import type { TacticalSkillItem } from "@/lib/characterAnalysisData";
 import {
   getSkillMasteryOrder,
   getSkillSlotLabel,
+  getTacticalSkillLevel,
   resolveTacticalSkillGroupCode,
+  selectTacticalSkillChoices,
 } from "@/lib/characterBuildChoices";
 import { getCharacterSkillIconUrl } from "@/lib/characterSkillIcons";
 import styles from "./CharacterAnalysis.module.css";
@@ -133,16 +135,22 @@ function TacticalSkillIcon({ groupCode }: { groupCode: number | null }) {
 export function TacticalSkillRecommendation({
   data,
   status,
-  fallbackTactical,
+  coreTacticalSkills,
+  weaponTacticalSkills,
 }: {
   data: CharacterSkillBuildResult | null;
   status: RecommendationStatus;
-  fallbackTactical?: TacticalSkillItem;
+  coreTacticalSkills?: TacticalSkillItem[];
+  weaponTacticalSkills?: TacticalSkillItem[];
 }) {
   const t = useTranslations("characterRebuild.cheatSheet");
   const rebuildT = useTranslations("characterRebuild");
   const { l10n } = useL10nNamespace("skill-names");
-  const tactical = data?.tacticalSkills?.[0] ?? fallbackTactical;
+  const [tactical] = selectTacticalSkillChoices(
+    coreTacticalSkills,
+    data?.tacticalSkills,
+    weaponTacticalSkills
+  );
   const groupCode = tactical ? resolveTacticalSkillGroupCode(tactical.code) : null;
   const name = tactical
     ? (
@@ -155,15 +163,12 @@ export function TacticalSkillRecommendation({
         .replace(/<[^>]+>/g, "")
         .trim()
     : "—";
-  const displayLevel =
-    fallbackTactical?.maxLevel || fallbackTactical?.avgLevel
-      ? String(Math.round(fallbackTactical.maxLevel || fallbackTactical.avgLevel || 3))
-      : "—";
+  const level = tactical ? getTacticalSkillLevel(tactical, weaponTacticalSkills) : undefined;
   return (
     <section
       className={styles.tacticalSection}
       aria-label={t("tacticalTitle")}
-      aria-busy={status === "loading"}
+      aria-busy={!tactical && status === "loading"}
     >
       <div className={styles.tacticalChoice}>
         <span className={styles.tacticalIcon}>
@@ -172,19 +177,27 @@ export function TacticalSkillRecommendation({
         <div>
           <h3>{t("tacticalTitle")}</h3>
           <strong>{name}</strong>
-          <span className={styles.tacticalLevel} title={t("tacticalLevelUnavailable")}>
-            {t("tacticalLevel", { level: displayLevel })}
+          <span
+            className={styles.tacticalLevel}
+            title={level == null ? t("tacticalLevelUnavailable") : undefined}
+          >
+            {t("tacticalLevel", { level: level ?? "—" })}
           </span>
         </div>
       </div>
-      <p className={styles.cheatFootnote} role={status !== "ready" && !fallbackTactical ? "status" : undefined}>
-        {status !== "ready" && !fallbackTactical
-          ? t(status === "loading" ? "skillsLoading" : "skillsError")
-          : tactical
-            ? `${rebuildT("pickRate")} ${tactical.pickRate.toFixed(1)}% · ${rebuildT("winRate")} ${tactical.winRate.toFixed(1)}%`
+      <p
+        className={styles.cheatFootnote}
+        role={status !== "ready" && !tactical ? "status" : undefined}
+      >
+        {tactical
+          ? `${rebuildT("pickRate")} ${tactical.pickRate.toFixed(1)}% · ${rebuildT("winRate")} ${tactical.winRate.toFixed(1)}%`
+          : status !== "ready"
+            ? t(status === "loading" ? "skillsLoading" : "skillsError")
             : t("tacticalUnavailable")}
       </p>
-      {tactical && <p className={styles.cheatFootnote}>{t("tacticalScope")}</p>}
+      {tactical && !coreTacticalSkills?.length && (
+        <p className={styles.cheatFootnote}>{t("tacticalScope")}</p>
+      )}
     </section>
   );
 }

@@ -1,8 +1,10 @@
 .navigation {
   display: flex;
+  min-width: 0;
   gap: 0;
   border-bottom: 1px solid var(--studio-rule);
 }
+
 .navigation a {
   display: inline-flex;
   align-items: center;
@@ -12,6 +14,13 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--studio-muted);
+}
+@media (width < 40rem) {
+  .navigation a {
+    padding-inline: var(--space-xs);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
 }
 .navigation a[aria-current="page"] {
   color: var(--studio-accent);

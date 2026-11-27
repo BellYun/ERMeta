@@ -11,13 +11,14 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useId } from "react";
+import { type CSSProperties, useId, useState } from "react";
 import { useL10n } from "@/components/L10nProvider";
 import { Link } from "@/i18n/navigation";
 import {
   isMainstreamPowerBuild,
   type CharacterLabBuild,
   type CharacterMatchup,
+  type CharacterPowerRank,
   type CharacterRadar,
   type CharacterResilience,
 } from "@/lib/characterAnalysisData";
@@ -34,6 +35,8 @@ export { createSmoothSpline } from "@/lib/smoothSpline";
 const FALLBACK_NAMES = buildFallbackMap();
 const percent = (value: number | null | undefined) =>
   value == null ? "—" : `${value.toFixed(1)}%`;
+const toTopPercent = (rank: number, total: number) =>
+  Math.min(100, Math.max(1, Math.round((rank / Math.max(1, total)) * 100)));
 
 function RadarChart({ radar }: { radar: CharacterRadar | null }) {
   const t = useTranslations("characterRebuild");
@@ -154,29 +157,57 @@ export function PowerCurve({
 }) {
   const t = useTranslations("characterRebuild");
   const id = useId();
+  const [activePointKey, setActivePointKey] = useState<string | null>(null);
   const points = build?.power.ranks ?? [];
-  const hasRank = (point: (typeof points)[number]) => point.rank != null && point.total > 0;
+  const hasRank = (point: CharacterPowerRank): point is CharacterPowerRank & { rank: number } =>
+    point.rank != null && point.total > 0;
   const available = points.filter(hasRank);
   const title = t("rankPower.title");
   if (!build || !isMainstreamPowerBuild(build.sampleGames, pickRate) || !available.length)
     return null;
-  const peak = available.reduce((best, point) => (point.rank! < best.rank! ? point : best));
-  const lowest = available.reduce((worst, point) => (point.rank! > worst.rank! ? point : worst));
+  const peak = available.reduce((best, point) => (point.rank < best.rank ? point : best));
+  const lowest = available.reduce((worst, point) => (point.rank > worst.rank ? point : worst));
   const trough = lowest.rank !== peak.rank ? lowest : null;
   const phaseLabel = (phase: string) => t(`phases.${phase}`);
-  const rankLabel = (rank: number, total: number) => t("rankPower.value", { rank, total });
+  const phaseRankLabel = (point: (typeof available)[number]) =>
+    t("rankPower.phaseRank", {
+      phase: phaseLabel(point.phase),
+      percent: toTopPercent(point.rank, point.total),
+    });
   const total = Math.max(...available.map((point) => point.total));
   const daily = build.power.metric === "killShare";
   const gradientId = `${id}-powerArea`;
+  const tooltipId = `${id}-tooltip`;
   const x = (index: number) => (points.length === 1 ? 50 : (index * 100) / (points.length - 1));
   // A shared rank axis: first place is always at the top, never zero or an absolute metric.
   const y = (rank: number) => 44 + ((rank - 1) / Math.max(1, total - 1)) * 100;
   const ticks = [...new Set([1, Math.ceil(total / 2), total])];
+  const plotPoints = points.map((point, index) => {
+    const phase = phaseLabel(point.phase);
+    const position = `${x(index)}%`;
+    const key = `${build.buildKey}-${point.phase}`;
+    if (!hasRank(point)) return { key, phase, position, marker: null };
+
+    const topPercent = toTopPercent(point.rank, point.total);
+    return {
+      key,
+      phase,
+      position,
+      marker: {
+        rank: point.rank,
+        y: y(point.rank),
+        isPeak: point === peak,
+        topPercent,
+        detail: t("rankPower.value", { rank: point.rank, total: point.total, percent: topPercent }),
+      },
+    };
+  });
+  const activePoint = plotPoints.find((point) => point.key === activePointKey);
   const segments: { x: number; y: number }[][] = [];
-  points.forEach((point, index) => {
-    if (!hasRank(point)) return;
-    if (index === 0 || !hasRank(points[index - 1])) segments.push([]);
-    segments[segments.length - 1].push({ x: x(index), y: y(point.rank!) });
+  plotPoints.forEach(({ marker }, index) => {
+    if (!marker) return;
+    if (index === 0 || !plotPoints[index - 1].marker) segments.push([]);
+    segments[segments.length - 1].push({ x: x(index), y: marker.y });
   });
   const path = segments.map((segment) => createSmoothSpline(segment)).join(" ");
   const areaPath = segments
@@ -207,57 +238,49 @@ export function PowerCurve({
         <span className={styles.powerPill} data-tone="high">
           <Trophy aria-hidden="true" size={13} />
           <span className="sr-only">{t("rankPower.peak")} · </span>
-          {t("rankPower.phaseRank", { phase: phaseLabel(peak.phase), rank: peak.rank! })}
+          {phaseRankLabel(peak)}
         </span>
         {trough && (
           <span className={styles.powerPill} data-tone="low">
             <TrendingDown aria-hidden="true" size={13} />
             <span className="sr-only">{t("rankPower.trough")} · </span>
-            {t("rankPower.phaseRank", { phase: phaseLabel(trough.phase), rank: trough.rank! })}
+            {phaseRankLabel(trough)}
           </span>
         )}
       </div>
       <div className={styles.powerChartScroll} role="region" aria-label={title} tabIndex={0}>
         <div className={styles.powerChart} data-daily={daily || undefined}>
           <svg height="196" className={styles.powerAxis} aria-hidden="true">
-            {ticks.map((rank) => (
-              <g key={rank}>
-                <line
-                  x1="64"
-                  x2="100%"
-                  y1={y(rank)}
-                  y2={y(rank)}
-                  className={styles.powerGridLine}
-                  strokeDasharray="4 4"
-                />
-                <text x="0" y={y(rank) + 4} className={styles.powerAxisLabel}>
-                  #{rank}{" "}
-                  <tspan>
-                    {t(
-                      rank === 1
-                        ? "rankPower.top"
-                        : rank === total
-                          ? "rankPower.bottom"
-                          : "rankPower.middle"
-                    )}
-                  </tspan>
-                </text>
-              </g>
-            ))}
+            {ticks.map((rank) => {
+              const label = rank === 1 ? "top" : rank === total ? "bottom" : "middle";
+              return (
+                <g key={rank}>
+                  <line
+                    x1="64"
+                    x2="100%"
+                    y1={y(rank)}
+                    y2={y(rank)}
+                    className={styles.powerGridLine}
+                    strokeDasharray="4 4"
+                  />
+                  <text x="0" y={y(rank) + 4} className={styles.powerAxisLabel}>
+                    {t(`rankPower.${label}`)}
+                  </text>
+                </g>
+              );
+            })}
           </svg>
           <svg
             height="196"
             className={styles.powerPlot}
             role="img"
-            aria-labelledby={`${id}-title ${id}-desc`}
+            aria-labelledby={`${id}-title`}
+            aria-describedby={`${id}-desc`}
           >
             <title id={`${id}-title`}>{title}</title>
             <desc id={`${id}-desc`}>
-              {points
-                .map(
-                  (point) =>
-                    `${phaseLabel(point.phase)}: ${hasRank(point) ? rankLabel(point.rank!, point.total) : "—"}`
-                )
+              {plotPoints
+                .map(({ phase, marker }) => `${phase}: ${marker?.detail ?? "—"}`)
                 .join(", ")}
             </desc>
             <defs>
@@ -284,53 +307,82 @@ export function PowerCurve({
               {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} />}
               <path d={path} className={styles.rankLine} vectorEffect="non-scaling-stroke" />
             </svg>
-            {points.map((point, index) => (
-              <g key={point.phase}>
-                {hasRank(point) && (
-                  <g data-rank={point.rank} data-peak={point === peak || undefined}>
-                    {point === peak && (
-                      <circle
-                        cx={`${x(index)}%`}
-                        cy={y(point.rank!)}
-                        r="10"
-                        className={styles.powerPeakRing}
-                      />
+            {plotPoints.map(({ key, phase, position, marker }) => (
+              <g key={key}>
+                {marker && (
+                  <g data-rank={marker.rank} data-peak={marker.isPeak || undefined}>
+                    {marker.isPeak && (
+                      <circle cx={position} cy={marker.y} r="10" className={styles.powerPeakRing} />
                     )}
                     <circle
-                      cx={`${x(index)}%`}
-                      cy={y(point.rank!)}
-                      r={point === peak ? 5 : 4}
+                      cx={position}
+                      cy={marker.y}
+                      r={marker.isPeak ? 5 : 4}
                       className={styles.rankPoint}
-                    >
-                      <title>
-                        {`${phaseLabel(point.phase)}: ${rankLabel(point.rank!, point.total)}`}
-                      </title>
-                    </circle>
+                    />
                     <svg
-                      x={`${x(index)}%`}
-                      y={y(point.rank!) - 34}
+                      x={position}
+                      y={marker.y - 34}
                       width="1"
                       height="22"
                       className={styles.powerRankTag}
                     >
                       <rect x="-25" width="50" height="22" rx="7" />
                       <text x="0" y="15" textAnchor="middle">
-                        #{point.rank}
+                        {marker.topPercent}%
                       </text>
                     </svg>
                   </g>
                 )}
-                <text
-                  x={`${x(index)}%`}
-                  y="180"
-                  textAnchor="middle"
-                  className={styles.powerPhaseLabel}
-                >
-                  {phaseLabel(point.phase)}
+                <text x={position} y="180" textAnchor="middle" className={styles.powerPhaseLabel}>
+                  {phase}
                 </text>
               </g>
             ))}
           </svg>
+          <div className={styles.powerPointTargets}>
+            {plotPoints.map(({ key, phase, position, marker }) => {
+              if (!marker) return null;
+              const clearActive = () =>
+                setActivePointKey((current) => (current === key ? null : current));
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={styles.powerPointTarget}
+                  style={{ left: position, top: marker.y - 34 }}
+                  aria-label={phase}
+                  aria-describedby={activePoint?.key === key ? tooltipId : undefined}
+                  onMouseEnter={() => setActivePointKey(key)}
+                  onMouseLeave={clearActive}
+                  onFocus={() => setActivePointKey(key)}
+                  onBlur={clearActive}
+                  onClick={() => setActivePointKey(key)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && activePoint?.key === key) {
+                      event.stopPropagation();
+                      clearActive();
+                    }
+                  }}
+                />
+              );
+            })}
+            {activePoint?.marker && (
+              <div
+                id={tooltipId}
+                role="tooltip"
+                className={styles.powerTooltip}
+                style={
+                  {
+                    "--power-point-x": activePoint.position,
+                    top: activePoint.marker.y + 12,
+                  } as CSSProperties
+                }
+              >
+                {activePoint.marker.detail}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       {!daily && (

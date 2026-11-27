@@ -1,4 +1,4 @@
-import { STATS_EXCLUDED_PATCHES, getStatsPatchVersions } from "@/data/patch-notes";
+import { STATS_EXCLUDED_PATCHES } from "@/data/patch-notes";
 import {
   HOME_BASE_TIERS,
   HOME_META_COMPARISON_PATCH,
@@ -12,9 +12,7 @@ export async function loadHomeMetaSnapshot(
   patchVersion: string,
   loadRows: (patch: string) => Promise<SnapshotStatRow[]> = fetchSnapshotStatRows
 ): Promise<HomeMetaStats> {
-  const versions = Array.from(
-    new Set([...getStatsPatchVersions(), ...seasonSnapshot.patches.map(({ version }) => version)])
-  );
+  const versions = seasonSnapshot.statsPatches;
   const index = versions.indexOf(patchVersion);
   const previousPatch =
     patchVersion === HOME_META_TARGET_PATCH
@@ -27,6 +25,15 @@ export async function loadHomeMetaSnapshot(
     loadRows(patchVersion),
     previousPatch ? loadRows(previousPatch) : Promise.resolve([]),
   ]);
+  return buildHomeMetaStats(patchVersion, previousPatch, current, previous);
+}
+
+export function buildHomeMetaStats(
+  patchVersion: string,
+  previousPatch: string | null,
+  current: SnapshotStatRow[],
+  previous: SnapshotStatRow[]
+): HomeMetaStats {
   const isBaseTier = (tier: string): tier is HomeBaseTier =>
     (HOME_BASE_TIERS as string[]).includes(tier);
   const rows = [...current, ...previous].flatMap((row) =>

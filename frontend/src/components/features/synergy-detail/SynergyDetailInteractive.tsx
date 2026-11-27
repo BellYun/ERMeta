@@ -14,14 +14,28 @@ export function SynergyDetailInteractive() {
   const searchParams = useSearchParams();
   const isShareLanding =
     searchParams.get("source") === "share" || searchParams.get("utm_source") === "ergg_share";
+  const openFromUrl = searchParams.get("focusPool") === "open";
+  const [poolOpen, setPoolOpen] = React.useState(openFromUrl);
+  const [focusOnly, setFocusOnly] = React.useState(false);
 
   React.useEffect(() => {
-    if (searchParams.get("focusPool") !== "open") return;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById("focus-weapon-pool")?.scrollIntoView({ block: "start" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [searchParams]);
+    if (openFromUrl) setPoolOpen(true);
+  }, [openFromUrl]);
+
+  const openPool = React.useCallback(() => setPoolOpen(true), []);
+  const closePool = React.useCallback(() => {
+    setPoolOpen(false);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("focusPool")) {
+      url.searchParams.delete("focusPool");
+      window.history.replaceState(null, "", url);
+    }
+  }, []);
+
+  const focusPool = React.useMemo(
+    () => ({ focusOnly, setFocusOnly, openPool }),
+    [focusOnly, openPool]
+  );
 
   return (
     <SynergyDetailSelectionProvider>
@@ -35,18 +49,12 @@ export function SynergyDetailInteractive() {
           </div>
         )}
 
-        <section id="focus-weapon-pool" className="scroll-mt-24">
-          <SectionErrorBoundary sectionName={t("poolSection")}>
-            <FocusWeaponPool />
-          </SectionErrorBoundary>
-        </section>
-
-        <div className="grid items-start gap-3 xl:grid-cols-[300px_minmax(0,1fr)]">
-          <section className="dashboard-panel composition-studio__panel min-w-0 p-3 sm:p-4">
+        <div className="grid items-start gap-3 lg:grid-cols-[264px_minmax(0,1fr)] lg:items-stretch xl:grid-cols-[272px_minmax(0,1fr)]">
+          <section className="dashboard-panel composition-studio__panel flex min-w-0 flex-col p-3 sm:p-4">
             <div className="home-section-header composition-studio__panel-heading flex flex-wrap items-center gap-x-3 gap-y-2">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] font-mono text-xs font-bold text-[var(--color-accent-foreground)]">
-                  2
+                  1
                 </span>
                 <h2 className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.18rem]">
                   {t("alliesTitle")}
@@ -57,7 +65,7 @@ export function SynergyDetailInteractive() {
               </span>
             </div>
             <SectionErrorBoundary sectionName={t("alliesSection")}>
-              <WeaponAllySelector />
+              <WeaponAllySelector collapsibleOnMobile />
             </SectionErrorBoundary>
           </section>
 
@@ -65,7 +73,7 @@ export function SynergyDetailInteractive() {
             <div className="home-section-header composition-studio__panel-heading flex flex-wrap items-center gap-x-3 gap-y-2">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] font-mono text-xs font-bold text-[var(--color-accent-foreground)]">
-                  3
+                  2
                 </span>
                 <h2 className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.18rem]">
                   {t("resultsTitle")}
@@ -76,10 +84,12 @@ export function SynergyDetailInteractive() {
               </span>
             </div>
             <SectionErrorBoundary sectionName={t("resultsSection")}>
-              <SynergyDetailResults />
+              <SynergyDetailResults focusPool={focusPool} />
             </SectionErrorBoundary>
           </section>
         </div>
+
+        {poolOpen && <FocusWeaponPool onClose={closePool} />}
       </div>
     </SynergyDetailSelectionProvider>
   );

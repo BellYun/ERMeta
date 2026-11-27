@@ -22,9 +22,10 @@ import {
 import { getCharacterLabData } from "@/lib/characterAnalysisServer";
 import { buildFallbackMap, resolveCharacterName } from "@/lib/characterMap";
 import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/lib/characterTier";
-import { getCachedHomeMetaStats } from "@/lib/homeMetaServer";
 import { buildHomeMetaView } from "@/lib/homeMetaShared";
+import { buildHomeMetaStats } from "@/lib/homeMetaSnapshot";
 import { localizeRoutePath } from "@/lib/seoLocales";
+import { readSnapshotStatRows } from "@/lib/server/seasonSnapshot";
 import { loadL10nMap } from "@/lib/serverL10n";
 import { BASE_URL } from "@/lib/siteMetadata";
 import { resolveWeaponName } from "@/lib/weaponMap";
@@ -152,14 +153,15 @@ export async function CharacterPageContent({
   initialStats,
   initialPrevStats,
 }: CharacterPageContentProps) {
+  const currentPatch = patches[0];
   const [t, initialMetaTiers] = await Promise.all([
     getTranslations({ locale, namespace: "characterPage" }),
     (async () => {
-      const currentPatch = patches[0];
       if (!currentPatch) return {};
 
       try {
-        const metaStats = await getCachedHomeMetaStats(currentPatch);
+        const rows = await readSnapshotStatRows(currentPatch);
+        const metaStats = buildHomeMetaStats(currentPatch, null, rows, []);
         const rankings = buildHomeMetaView(metaStats, DEFAULT_CHARACTER_ANALYSIS_TIER).rankingData
           .rankings;
         return computeCharacterMetaTiers(rankings, code);
@@ -217,10 +219,12 @@ export async function CharacterPageContent({
     <div className={`page-shell character-studio ${styles.page}`}>
       <header className={styles.intro}>
         <h1>{t("title")}</h1>
-        <span>
-          <BarChart3 size={12} aria-hidden="true" />
-          {t("patchBase", { patch: patches[0] ?? "—" })}
-        </span>
+        {currentPatch ? (
+          <span>
+            <BarChart3 size={12} aria-hidden="true" />
+            {t("patchBase", { patch: currentPatch })}
+          </span>
+        ) : null}
         <p className="sr-only">{t("subtitle")}</p>
       </header>
 

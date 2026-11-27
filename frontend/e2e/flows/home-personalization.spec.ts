@@ -26,8 +26,16 @@ test.describe("Flow: 내 실험체 풀 → 홈 패치 성적 개인화", () => {
     await personalization.getByRole("link", { name: "내 풀 편집" }).click();
     await expect(page).toHaveURL(/\/ko\/synergy-detail\?focusPool=open/);
 
-    const pool = page.locator("#focus-weapon-pool");
+    const pool = page.getByRole("dialog", { name: "내 실험체 풀" });
     await expect(pool).toBeVisible();
-    await expect(pool.getByRole("button", { name: /내 실험체 풀 1개/ })).toBeVisible();
+    await expect(pool.getByText("1개", { exact: true })).toBeVisible();
+    await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+
+    await page.keyboard.press("Escape");
+    await expect(pool).toHaveCount(0);
+    await expect(page).toHaveURL(/\/ko\/synergy-detail#focus-weapon-pool$/);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "내 풀 수정" })).toBeVisible();
+    await expect(pool).toHaveCount(0);
   });
 });

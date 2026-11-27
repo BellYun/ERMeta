@@ -59,7 +59,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: IMMUTABLE_ASSET_CACHE_CONTROL }],
       },
       {
-        source: "/data/:snapshot(trio-builder|trio-detail-pairs)/:version/:bucket",
+        source: "/data/:snapshot(trio-builder|trio-detail-pairs|trio-cores)/:version/:bucket",
         headers: [
           {
             key: "Cache-Control",

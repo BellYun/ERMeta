@@ -3,7 +3,7 @@
 import "./ally-picker.css";
 
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Check, X, Search } from "lucide-react";
+import { Check, ChevronDown, X, Search } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -13,6 +13,7 @@ import { useL10n } from "@/components/L10nProvider";
 import { WeaponIcon } from "@/components/ui/WeaponIcon";
 import { analytics } from "@/lib/analytics";
 import { resolveCharacterName, getCharacterMiniWebpUrl } from "@/lib/characterMap";
+import { isMobileDevice } from "@/lib/device";
 import { recordFeedbackBreadcrumb, setFeedbackContextState } from "@/lib/feedbackContext";
 import { cn } from "@/lib/utils";
 import { getWeaponGroupImageUrl, resolveWeaponName } from "@/lib/weaponMap";
@@ -93,9 +94,21 @@ export function getAllCharWeaponItems(): CharWeaponItem[] {
 export function computeNextAllies(
   ally1: AllySelection | null,
   ally2: AllySelection | null,
-  item: CharWeaponItem
+  item: CharWeaponItem,
+  replaceSlot?: 0 | 1 | null
 ): [AllySelection | null, AllySelection | null] | null {
   const targetCode = item.weaponCode;
+  const sel: AllySelection = { charCode: item.charCode, weaponCode: targetCode || null };
+  if (replaceSlot != null) {
+    const current = replaceSlot === 0 ? ally1 : ally2;
+    const other = replaceSlot === 0 ? ally2 : ally1;
+    if (other?.charCode === item.charCode) return null;
+    if (current?.charCode === item.charCode && (current.weaponCode ?? 0) === targetCode) {
+      return null;
+    }
+    return replaceSlot === 0 ? [sel, ally2] : [ally1, sel];
+  }
+
   const alreadySelected =
     (ally1?.charCode === item.charCode && (ally1.weaponCode ?? 0) === targetCode) ||
     (ally2?.charCode === item.charCode && (ally2.weaponCode ?? 0) === targetCode);
@@ -110,7 +123,6 @@ export function computeNextAllies(
   const count = (ally1 ? 1 : 0) + (ally2 ? 1 : 0);
   if (count >= 2) return null;
 
-  const sel: AllySelection = { charCode: item.charCode, weaponCode: item.weaponCode || null };
   if (!ally1) return [sel, null];
   return [ally1, sel];
 }
@@ -118,6 +130,7 @@ export function computeNextAllies(
 // ─── 셀 ──────────────────────────────────────────────────────────────────
 
 const CELL_MIN_WIDTH = 64;
+const CELL_GAP = 4;
 const ROW_HEIGHT = 84;
 
 const CharWeaponCell = React.memo(function CharWeaponCell({
@@ -164,14 +177,14 @@ const CharWeaponCell = React.memo(function CharWeaponCell({
       style={{ touchAction: "manipulation" }}
       className={cn(
         "ally-picker-option",
-        selected
-          ? "bg-[var(--color-surface)] outline outline-1 outline-[var(--color-border-light)]"
-          : disabled
-            ? "opacity-25 cursor-not-allowed"
+        disabled
+          ? "opacity-25 cursor-not-allowed"
+          : selected
+            ? "bg-[var(--color-surface)] outline outline-1 outline-[var(--color-border-light)]"
             : "hover:bg-[var(--color-surface-2)] active:bg-[var(--color-surface-2)]/80"
       )}
     >
-      <div className="relative h-10 w-10">
+      <div className="relative">
         <span
           className={cn(
             "relative block h-full w-full overflow-hidden rounded-md bg-[var(--color-border)]",
@@ -203,13 +216,18 @@ const CharWeaponCell = React.memo(function CharWeaponCell({
 
 // ─── 메인 컴포넌트 ──────────────────────────────────────────────────────────
 
-export function WeaponAllySelector() {
+export function WeaponAllySelector({
+  collapsibleOnMobile = false,
+}: {
+  collapsibleOnMobile?: boolean;
+}) {
   "use no memo";
   const { l10n } = useL10n();
   const t = useTranslations("weaponAllySelector");
   const pathname = usePathname();
   const locale = useLocale();
   const [search, setSearch] = React.useState("");
+  const searchRef = React.useRef<HTMLInputElement>(null);
   const parentRef = React.useRef<HTMLDivElement>(null);
   const [columns, setColumns] = React.useState(4);
 
@@ -219,7 +237,22 @@ export function WeaponAllySelector() {
   );
 
   const selectionStore = useSynergyDetailSelectionStoreApi();
-  const [ally1, ally2] = useSynergyDetailSelection((state) => state.allies);
+  const allyPair = useSynergyDetailSelection((state) => state.allies);
+  const [ally1, ally2] = allyPair;
+  const candidatesId = React.useId();
+  const [mobilePickerOverride, setMobilePickerOverride] = React.useState<{
+    allies: AllySelectionPair;
+    open: boolean;
+  } | null>(null);
+  // A new selection (including URL restores and resets) gets its own default.
+  const mobilePickerOpen =
+    mobilePickerOverride?.allies === allyPair ? mobilePickerOverride.open : !ally1 || !ally2;
+  const [replacement, setReplacement] = React.useState<{
+    slot: 0 | 1;
+    allies: AllySelectionPair;
+  } | null>(null);
+  const activeReplacement = replacement?.allies === allyPair ? replacement : null;
+  const replacingSlot = activeReplacement?.slot ?? null;
   const analyticsEnabled = useSynergyDetailSelection((state) => state.analyticsEnabled);
   const pendingUrlSelectionRef = React.useRef<AllySelectionPair | null>(null);
   const urlSyncFrameRef = React.useRef<number | null>(null);
@@ -244,7 +277,7 @@ export function WeaponAllySelector() {
         if (a2.weaponCode) params.set("w2", String(a2.weaponCode));
       }
       const newUrl = params.toString() ? `${pathname}?${params.toString()}` : pathname;
-      window.history.replaceState(null, "", newUrl);
+      window.history.replaceState(null, "", `${newUrl}${window.location.hash}`);
     },
     [pathname]
   );
@@ -291,14 +324,29 @@ export function WeaponAllySelector() {
   );
 
   const isDisabled = React.useCallback(
-    (item: CharWeaponItem) => {
+    (item: CharWeaponItem, allies = deferredDisabledAllies) => {
+      if (replacingSlot !== null) {
+        return item.charCode === (replacingSlot === 0 ? ally2 : ally1)?.charCode;
+      }
       if (isSelected(item)) return false;
       // 같은 실험체의 다른 무기가 이미 선택되어 있으면 disabled
-      if (deferredDisabledAllies.some((a) => a.charCode === item.charCode)) return true;
-      return deferredDisabledAllies.length >= 2;
+      if (allies.some((a) => a.charCode === item.charCode)) return true;
+      return allies.length >= 2;
     },
-    [deferredDisabledAllies, isSelected]
+    [ally1, ally2, deferredDisabledAllies, isSelected, replacingSlot]
   );
+
+  const toggleReplaceSlot = (slot: 0 | 1) => {
+    if (replacingSlot === slot) {
+      setReplacement(null);
+      return;
+    }
+    setReplacement({ slot, allies: allyPair });
+    if (collapsibleOnMobile) setMobilePickerOverride({ allies: allyPair, open: true });
+    if (!isMobileDevice() && !window.matchMedia("(pointer: coarse)").matches) {
+      searchRef.current?.focus({ preventScroll: true });
+    }
+  };
 
   const commitSelection = React.useCallback(
     (next: AllySelectionPair, trackSearchStart = false) => {
@@ -325,19 +373,24 @@ export function WeaponAllySelector() {
 
   const handleSelect = React.useCallback(
     (item: CharWeaponItem) => {
-      const [a1, a2] = selectionStore.getState().allies;
-      const next = computeNextAllies(a1, a2, item);
-      if (!next) return;
-      const wasSelected = [a1, a2].some(
-        (ally) => ally?.charCode === item.charCode && (ally.weaponCode ?? 0) === item.weaponCode
-      );
+      const allies = selectionStore.getState().allies;
+      if (activeReplacement && activeReplacement.allies !== allies) return false;
+      const [a1, a2] = allies;
+      const currentAlly = allies.find((ally) => ally?.charCode === item.charCode);
+      const wasSelected = currentAlly != null && (currentAlly.weaponCode ?? 0) === item.weaponCode;
+      if (!activeReplacement && currentAlly && !wasSelected) return false;
+      const next = computeNextAllies(a1, a2, item, activeReplacement?.slot);
+      if (!next) return false;
+      if (activeReplacement) setReplacement(null);
       commitSelection(next, !wasSelected);
+      return true;
     },
-    [commitSelection, selectionStore]
+    [activeReplacement, commitSelection, selectionStore]
   );
 
   const removeAlly = React.useCallback(
     (charCode: number) => {
+      setReplacement(null);
       const [a1, a2] = selectionStore.getState().allies;
       if (a1?.charCode === charCode) commitSelection([a2, null]);
       else if (a2?.charCode === charCode) commitSelection([a1, null]);
@@ -347,20 +400,51 @@ export function WeaponAllySelector() {
 
   // 검색 필터
   const deferredSearch = React.useDeferredValue(search);
-  const filteredItems = React.useMemo(() => {
-    if (!deferredSearch.trim()) return getAllCharWeaponItems();
-    const q = deferredSearch.trim().toLowerCase();
-    return getAllCharWeaponItems().filter((item) => {
+  const matchesQuery = React.useCallback(
+    (item: CharWeaponItem, query: string) => {
       const name = getCharName(item.charCode) ?? "";
       const localizedWeapon =
         item.weaponCode > 0 ? resolveWeaponName(item.weaponCode, l10n).toLowerCase() : "";
       return (
-        matchesChosungSearch(name, q) ||
-        (item.weaponLabel ?? "").toLowerCase().includes(q) ||
-        localizedWeapon.includes(q)
+        matchesChosungSearch(name, query) ||
+        item.weaponLabel.toLowerCase().includes(query) ||
+        localizedWeapon.includes(query)
       );
-    });
-  }, [deferredSearch, getCharName, l10n]);
+    },
+    [getCharName, l10n]
+  );
+  const filteredItems = React.useMemo(() => {
+    const query = deferredSearch.trim().toLowerCase();
+    const items = getAllCharWeaponItems();
+    return query ? items.filter((item) => matchesQuery(item, query)) : items;
+  }, [deferredSearch, matchesQuery]);
+
+  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    const query = search.trim().toLowerCase();
+    if (!query) return;
+    // Enter can arrive before React has rendered the deferred search results.
+    const firstSelectableItem =
+      search === deferredSearch
+        ? filteredItems.find((item) => !isDisabled(item, selectedAllies))
+        : getAllCharWeaponItems().find(
+            (item) => !isDisabled(item, selectedAllies) && matchesQuery(item, query)
+          );
+    if (!firstSelectableItem) return;
+    event.preventDefault();
+    if (handleSelect(firstSelectableItem)) setSearch("");
+  };
+
+  const handleEscape = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+    if (event.target === searchRef.current && search) {
+      event.preventDefault();
+      setSearch("");
+    } else if (replacingSlot !== null) {
+      event.preventDefault();
+      setReplacement(null);
+    }
+  };
 
   const trimmedSearch = deferredSearch.trim();
   const searchMode = !trimmedSearch
@@ -400,10 +484,13 @@ export function WeaponAllySelector() {
   // 그리드 컬럼 계산
   React.useEffect(() => {
     const el = parentRef.current;
-    if (!el) return;
+    const grid = el?.firstElementChild;
+    if (!el || !grid) return;
     const update = () => {
-      const width = el.clientWidth;
-      setColumns(Math.max(1, Math.floor((width + 4) / (CELL_MIN_WIDTH + 4))));
+      const { width } = grid.getBoundingClientRect();
+      if (width > 0) {
+        setColumns(Math.max(1, Math.floor((width + CELL_GAP) / (CELL_MIN_WIDTH + CELL_GAP))));
+      }
     };
     update();
     const observer = new ResizeObserver(() => update());
@@ -415,6 +502,7 @@ export function WeaponAllySelector() {
   const virtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => parentRef.current,
+    // Rows have a fixed CSS height. Measuring a collapsed row would cache a height of 0.
     estimateSize: () => ROW_HEIGHT,
     overscan: 3,
   });
@@ -429,15 +517,22 @@ export function WeaponAllySelector() {
   };
 
   return (
-    <>
+    <div className="ally-picker" onKeyDown={handleEscape}>
       {/* 두 아군 슬롯을 나란히 표시 */}
-      <div className="ally-picker-selection mb-3 grid grid-cols-2 gap-2">
+      <div
+        className={cn(
+          "ally-picker-selection grid grid-cols-2 gap-2",
+          collapsibleOnMobile ? "mb-1 lg:mb-3" : "mb-3"
+        )}
+      >
         {ally1 ? (
           <SlotWeaponFilled
             code={ally1.charCode}
             weaponCode={ally1.weaponCode}
             name={getCharName(ally1.charCode)}
             weaponName={resolveWeaponLabel(ally1)}
+            replacing={replacingSlot === 0}
+            onReplace={() => toggleReplaceSlot(0)}
             onRemove={() => removeAlly(ally1.charCode)}
           />
         ) : (
@@ -449,6 +544,8 @@ export function WeaponAllySelector() {
             weaponCode={ally2.weaponCode}
             name={getCharName(ally2.charCode)}
             weaponName={resolveWeaponLabel(ally2)}
+            replacing={replacingSlot === 1}
+            onReplace={() => toggleReplaceSlot(1)}
             onRemove={() => removeAlly(ally2.charCode)}
           />
         ) : (
@@ -456,13 +553,40 @@ export function WeaponAllySelector() {
         )}
       </div>
 
+      {collapsibleOnMobile && (
+        <button
+          type="button"
+          aria-controls={candidatesId}
+          aria-expanded={mobilePickerOpen}
+          onClick={() => {
+            setMobilePickerOverride({ allies: allyPair, open: !mobilePickerOpen });
+            if (mobilePickerOpen) setReplacement(null);
+          }}
+          className="flex min-h-[34px] w-full items-center justify-between gap-2 rounded-md px-2 text-xs font-semibold text-[var(--color-foreground)] hover:bg-[var(--color-surface-2)] lg:hidden"
+        >
+          {t(mobilePickerOpen ? "collapseList" : "expandList")}
+          <ChevronDown
+            className={cn("h-4 w-4 shrink-0", mobilePickerOpen && "rotate-180")}
+            aria-hidden="true"
+          />
+        </button>
+      )}
+
       {/* 검색 + 가상화 그리드 */}
-      <div className="ally-picker-candidates">
+      <div
+        id={candidatesId}
+        className={cn(
+          "ally-picker-candidates",
+          collapsibleOnMobile && !mobilePickerOpen && "hidden lg:block"
+        )}
+      >
         <div className="relative mb-2">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--color-muted-foreground)]" />
           <input
+            ref={searchRef}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
             placeholder={
               (
                 {
@@ -482,17 +606,7 @@ export function WeaponAllySelector() {
             <button
               type="button"
               onClick={() => setSearch("")}
-              aria-label={
-                (
-                  {
-                    ko: "검색 지우기",
-                    en: "Clear search",
-                    ja: "検索をクリア",
-                    "zh-Hans": "清除搜索",
-                    "zh-Hant": "清除搜尋",
-                  } as Record<string, string>
-                )[locale] ?? "Clear search"
-              }
+              aria-label={t("clearSearch")}
               data-voc-action="synergy_detail_search_clear"
               className="absolute right-0 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] active:text-[var(--color-foreground)]"
             >
@@ -508,8 +622,8 @@ export function WeaponAllySelector() {
         ) : (
           <div
             ref={parentRef}
-            className="ally-picker-scroll overflow-y-auto pr-0.5"
-            style={{ maxHeight: "340px", touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
+            className="ally-picker-scroll max-h-[340px] overflow-y-auto pr-0.5"
+            style={{ touchAction: "pan-y", WebkitOverflowScrolling: "touch" }}
           >
             <div
               style={{
@@ -525,7 +639,6 @@ export function WeaponAllySelector() {
                   <div
                     key={virtualRow.key}
                     data-index={virtualRow.index}
-                    ref={virtualizer.measureElement}
                     style={{
                       position: "absolute",
                       top: 0,
@@ -533,7 +646,7 @@ export function WeaponAllySelector() {
                       width: "100%",
                       display: "grid",
                       gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                      gap: "4px",
+                      columnGap: CELL_GAP,
                     }}
                   >
                     {rowItems.map((item) => (
@@ -553,7 +666,7 @@ export function WeaponAllySelector() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -564,29 +677,37 @@ function SlotWeaponFilled({
   weaponCode,
   name,
   weaponName,
+  replacing,
+  onReplace,
   onRemove,
 }: {
   code: number;
   weaponCode: number | null;
   name: string;
   weaponName: string;
+  replacing: boolean;
+  onReplace: () => void;
   onRemove: () => void;
 }) {
+  const t = useTranslations("weaponAllySelector");
   const weaponIconUrl = getWeaponGroupImageUrl(weaponCode);
   return (
     <div
       data-ally-character={code}
       data-ally-weapon={weaponCode ?? 0}
-      className="ally-picker-slot relative flex min-w-0 w-full items-center gap-2 rounded-md border border-[var(--color-border-light)] bg-[var(--color-surface)]"
+      className={cn(
+        "ally-picker-slot relative flex min-w-0 w-full items-center gap-2 rounded-md border border-[var(--color-border-light)] bg-[var(--color-surface)]",
+        replacing && "ring-2 ring-inset ring-[var(--color-accent)]"
+      )}
     >
-      <div className="relative h-11 w-11 shrink-0">
+      <div className="relative shrink-0">
         <span className="relative block h-full w-full overflow-hidden rounded bg-[var(--color-border)] outline outline-1 outline-[var(--color-border)]">
           <Image
             src={getCharacterMiniWebpUrl(code)}
             alt={name}
             fill
             className="object-cover"
-            sizes="44px"
+            sizes="32px"
           />
         </span>
         {weaponIconUrl ? (
@@ -599,18 +720,31 @@ function SlotWeaponFilled({
         <span className="truncate text-[15px] font-bold text-[var(--color-foreground)]">
           {name}
         </span>
-        <span className="truncate text-[11.5px] font-semibold text-[var(--color-primary-hover)]">
-          {weaponName}
+        <span
+          className="truncate text-[11.5px] font-semibold text-[var(--color-primary-hover)]"
+          title={replacing ? t("replaceHint") : weaponName}
+        >
+          {replacing ? t("replaceHint") : weaponName}
         </span>
       </div>
       <button
         type="button"
-        onClick={onRemove}
-        aria-label={`${name} 제거`}
+        onClick={onReplace}
+        aria-pressed={replacing}
+        aria-label={t("replaceAlly", { name })}
+        className="absolute inset-0 z-20 cursor-pointer rounded-md"
+      />
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onRemove();
+        }}
+        aria-label={t("removeAlly", { name })}
         data-voc-action="synergy_detail_ally_remove"
         data-voc-code={code}
         data-voc-weapon-code={weaponCode ?? 0}
-        className="ally-picker-slot__remove flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] active:bg-[var(--color-surface-3)] active:text-[var(--color-foreground)]"
+        className="ally-picker-slot__remove z-30 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] active:bg-[var(--color-surface-3)] active:text-[var(--color-foreground)]"
       >
         <X className="h-4 w-4" strokeWidth={2.4} />
       </button>

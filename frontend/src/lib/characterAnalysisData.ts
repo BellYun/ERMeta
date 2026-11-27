@@ -1,5 +1,5 @@
 /** Public aggregates have two schema versions. Missing measurements stay null. */
-export const CHARACTER_LAB_PATCH = "12.1";
+export const CHARACTER_LAB_PATCH = "13.2";
 export const KIOSK_MATERIALS = [
   "forceCore",
   "meteorite",
@@ -139,6 +139,59 @@ function percentage(value: unknown): number | null {
   const parsed = number(value);
   return parsed != null && parsed >= 0 && parsed <= 100 ? parsed : null;
 }
+
+function parseBuildKey(key: string, data: Row) {
+  const parts = key.split("_").map(Number);
+  if (parts.length !== 3 || parts.some((part) => !Number.isSafeInteger(part) || part <= 0)) {
+    return null;
+  }
+  const [character, weapon, trait] = parts;
+  if (
+    (data.buildKey != null && data.buildKey !== key) ||
+    (data.characterNum != null && data.characterNum !== character) ||
+    (data.weaponCode != null && data.weaponCode !== weapon) ||
+    (data.bestWeapon != null && data.bestWeapon !== weapon) ||
+    (data.traitCode != null && data.traitCode !== trait) ||
+    (data.traitCore != null && data.traitCore !== trait)
+  ) return null;
+  return { character, weapon, trait };
+}
+
+function normalizeRadar(value: unknown): CharacterRadar | null {
+  const data = row(value);
+  const skillFirepower = percentage(data.skillFirepower);
+  const basicAttackDPS = percentage(data.basicAttackDPS);
+  const ccContribution = percentage(data.ccContribution);
+  const visionControl = percentage(data.visionControl);
+  const killDecisiveness = percentage(data.killDecisiveness);
+  const survivability = percentage(data.survivability);
+  if (skillFirepower == null || basicAttackDPS == null || ccContribution == null ||
+      visionControl == null || killDecisiveness == null || survivability == null) return null;
+  return { skillFirepower, basicAttackDPS, ccContribution, visionControl, killDecisiveness, survivability };
+}
+
+function normalizeTacticalSkills(value: unknown): TacticalSkillItem[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const skills = value.flatMap((entry): TacticalSkillItem[] => {
+    const item = row(entry);
+    const code = number(item.code);
+    const games = number(item.games);
+    const pickRate = percentage(item.pickRate);
+    const winRate = percentage(item.winRate);
+    if (code == null || !Number.isSafeInteger(code) || code <= 0 ||
+        games == null || games <= 0 || pickRate == null || winRate == null) return [];
+    return [{
+      code, games, pickRate, winRate,
+      avgRank: number(item.avgRank) ?? undefined,
+      avgRp: number(item.avgRp) ?? undefined,
+      avgInGameRp: number(item.avgInGameRp) ?? undefined,
+      avgLevel: number(item.avgLevel) ?? undefined,
+      maxLevel: number(item.maxLevel) ?? undefined,
+    }];
+  });
+  return skills.length > 0 ? skills : undefined;
+}
+
 function matchups(value: unknown, favorable: boolean): CharacterMatchup[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -271,19 +324,13 @@ export function isMainstreamPowerBuild(sampleGames: number, pickRate: number | n
 /** Rank mainstream main-trait builds across the snapshot before selecting a character for RSC. */
 export function createCharacterPowerRankIndex(labData: unknown) {
   const builds = Object.entries(row(labData)).flatMap(([key, value]) => {
-    const parts = key.split("_").map(Number);
     const data = row(value);
-    if (
-      parts.length !== 3 ||
-      parts.some((part) => !Number.isSafeInteger(part) || part <= 0) ||
-      (data.buildKey != null && data.buildKey !== key) ||
-      (data.characterNum != null && data.characterNum !== parts[0])
-    )
-      return [];
+    const identity = parseBuildKey(key, data);
+    if (!identity) return [];
     return [
       {
         buildKey: key,
-        weaponKey: `${parts[0]}_${parts[1]}`,
+        weaponKey: `${identity.character}_${identity.weapon}`,
         sampleGames: number(data.sampleGames) ?? 0,
         power: normalizePower(data),
       },
@@ -372,34 +419,11 @@ export function normalizeCharacterLabData(
   const team = row(resilienceData);
   const builds = Object.entries(lab)
     .flatMap(([key, value]): CharacterLabBuild[] => {
-      const [character, weapon, trait] = key.split("_").map(Number);
-      if (
-        character !== characterNum ||
-        !Number.isSafeInteger(weapon) ||
-        weapon <= 0 ||
-        !Number.isSafeInteger(trait) ||
-        trait <= 0
-      )
-        return [];
       const data = row(value);
-      if (
-        (data.buildKey != null && data.buildKey !== key) ||
-        (data.characterNum != null && data.characterNum !== character)
-      )
-        return [];
+      const identity = parseBuildKey(key, data);
+      if (!identity || identity.character !== characterNum) return [];
+      const { character, weapon, trait } = identity;
       const sampleGames = number(data.sampleGames) ?? 0;
-      const radarData = row(data.radar);
-      const radar: CharacterRadar | null =
-        number(radarData.skillFirepower) != null
-          ? {
-              skillFirepower: number(radarData.skillFirepower) ?? 50,
-              basicAttackDPS: number(radarData.basicAttackDPS) ?? 50,
-              ccContribution: number(radarData.ccContribution) ?? 50,
-              visionControl: number(radarData.visionControl) ?? 50,
-              killDecisiveness: number(radarData.killDecisiveness) ?? 50,
-              survivability: number(radarData.survivability) ?? 50,
-            }
-          : null;
       const curve = row(data.powerCurve);
       const power = normalizePower(data);
       const recommendations = row(data.kioskRecommendations);
@@ -408,9 +432,7 @@ export function normalizeCharacterLabData(
         : [];
       const matchupData = row(data.matchups);
       const teamRow = row(team[key]);
-      const matchingTeam =
-        (!teamRow.buildKey || teamRow.buildKey === key) &&
-        (!teamRow.characterNum || teamRow.characterNum === character);
+      const matchingTeam = parseBuildKey(key, teamRow);
       return [
         {
           buildKey: key,
@@ -422,7 +444,7 @@ export function normalizeCharacterLabData(
           winRate: percentage(data.winRate),
           earlyDeathRate: percentage(data.earlyDeathRate ?? curve.earlyElimRate),
           averageRank: number(data.averageRank),
-          radar,
+          radar: normalizeRadar(data.radar),
           kiosk: KIOSK_MATERIALS.map((material) => {
             const recommendation = row(recommendations[material]);
             const id = number(recommendation.id);
@@ -449,8 +471,8 @@ export function normalizeCharacterLabData(
           prey: matchups(matchupData.prey ?? data.favoredMatchups, true),
           resilience: matchingTeam ? resilience(team[key]) : null,
           traitSubStats: data.traitSubStats ? (data.traitSubStats as Record<number, TraitSubStatItem>) : undefined,
-          tacticalSkills: Array.isArray(data.tacticalSkills) ? (data.tacticalSkills as TacticalSkillItem[]) : undefined,
-          weaponTacticalSkills: Array.isArray(data.weaponTacticalSkills) ? (data.weaponTacticalSkills as TacticalSkillItem[]) : undefined,
+          tacticalSkills: normalizeTacticalSkills(data.tacticalSkills),
+          weaponTacticalSkills: normalizeTacticalSkills(data.weaponTacticalSkills),
         },
       ];
     })

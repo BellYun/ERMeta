@@ -196,7 +196,8 @@ export function BuildRecommendationSummary({
   bestWeapon,
   mainCore,
   traitPresetStatus = "ready",
-  fallbackTactical,
+  coreTacticalSkills,
+  weaponTacticalSkills,
 }: {
   characterCode: number;
   patchVersion: string | null;
@@ -204,7 +205,8 @@ export function BuildRecommendationSummary({
   bestWeapon: number | null;
   mainCore: number | null;
   traitPresetStatus?: RecommendationStatus;
-  fallbackTactical?: TacticalSkillItem;
+  coreTacticalSkills?: TacticalSkillItem[];
+  weaponTacticalSkills?: TacticalSkillItem[];
 }) {
   const t = useTranslations("characterRebuild");
   const canLoad = patchVersion != null && bestWeapon != null && mainCore != null;
@@ -273,7 +275,11 @@ export function BuildRecommendationSummary({
             status={recommendationStatus}
             section="traits"
             tacticalSkill={
-              <TacticalSkillRecommendation {...skillState} fallbackTactical={fallbackTactical} />
+              <TacticalSkillRecommendation
+                {...skillState}
+                coreTacticalSkills={coreTacticalSkills}
+                weaponTacticalSkills={weaponTacticalSkills}
+              />
             }
           />
         </div>

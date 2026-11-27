@@ -1,5 +1,8 @@
+// @vitest-environment happy-dom
+
 import { NextIntlClientProvider } from "next-intl";
 import * as React from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import ko from "@/../messages/ko.json";
@@ -21,12 +24,16 @@ const daily = (day1: number | null, day2: number | null, sampleGames = 10) => ({
   sampleGames,
   powerCurve: { killShareByDay: { day1, day2 } },
 });
-function render(build: CharacterLabBuild | null, pickRate?: number | null) {
-  return renderToStaticMarkup(
+function powerCurve(build: CharacterLabBuild | null, pickRate?: number | null) {
+  return (
     <NextIntlClientProvider locale="ko" messages={ko} timeZone="Asia/Seoul">
       <PowerCurve build={build} pickRate={pickRate} />
     </NextIntlClientProvider>
   );
+}
+
+function render(build: CharacterLabBuild | null, pickRate?: number | null) {
+  return renderToStaticMarkup(powerCurve(build, pickRate));
 }
 
 describe("relative power ranks", () => {
@@ -135,7 +142,7 @@ describe("relative power ranks", () => {
     const build = normalizeCharacterLabData(10, raw, {}).builds.find(
       (build) => build.buildKey === "10_1_1"
     )!;
-    expect(render(build, 10)).toContain("#4 / 4개 빌드");
+    expect(render(build, 10)).toContain("상위 100% (#4 / 4)");
   });
 
   it("counts rare and unmeasured builds in weapon totals before filtering the rank cohort", () => {
@@ -232,11 +239,11 @@ describe("relative power ranks", () => {
     ];
     const html = render(build, 10);
     const text = html.replace(/<[^>]*>/g, "");
-    expect(text).toContain("최고점 · 2일차 #1위");
-    expect(text).toContain("최저점 · 1일차 #3위");
+    expect(text).toContain("최고점 · 2일차 상위 33%");
+    expect(text).toContain("최저점 · 1일차 상위 100%");
     expect(html).toContain("주류 빌드 상대 순위");
     expect(html).toContain("3개 주류 빌드 기준");
-    expect(html).toContain("#1 / 3개 빌드");
+    expect(html).toContain("2일차: 상위 33% (#1 / 3)");
     expect(html).not.toMatch(/<details|<summary|전체 캐릭터·무기·특성 빌드/);
     expect(html).not.toContain("99.9");
     const markers = [...html.matchAll(/<circle[^>]*cy="([\d.]+)"[^>]*r="[45]"/g)];
@@ -250,9 +257,66 @@ describe("relative power ranks", () => {
     expect(area[1].match(/M/g)).toHaveLength(1);
     expect(area[1]).not.toContain("M100,");
     expect(html.match(/stroke-dasharray="4 4"/g)).toHaveLength(3);
-    expect(text).toContain("#1 (상위)");
-    expect(text).toContain("#2 (중위)");
-    expect(text).toContain("#3 (하위)");
+    expect(text).toContain("상위 1%");
+    expect(text).toContain("상위 50%");
+    expect(text).toContain("하위 100%");
+  });
+
+  it("uses each phase's cohort for its percentile and labels both percentile boundaries", () => {
+    const build = normalizeCharacterLabData(10, { "10_1_1": daily(40, 20) }, {}).builds[0];
+    build.power.ranks = [
+      { phase: "day1", rank: 1, total: 250 },
+      { phase: "day2", rank: 12, total: 150 },
+      { phase: "day3", rank: null, total: 0 },
+      { phase: "day4Plus", rank: 150, total: 150 },
+    ];
+
+    const html = render(build, 10);
+    expect(html).toContain("1일차 상위 1%");
+    expect(html).toContain("4일차+ 상위 100%");
+    expect(
+      [...html.matchAll(/text-anchor="middle">(\d+%)<\/text>/g)].map((match) => match[1])
+    ).toEqual(["1%", "8%", "100%"]);
+    expect(html.match(/<desc[^>]*>([^<]+)<\/desc>/)?.[1]).toBe(
+      "1일차: 상위 1% (#1 / 250), 2일차: 상위 8% (#12 / 150), 3일차: —, 4일차+: 상위 100% (#150 / 150)"
+    );
+  });
+
+  it("shows the original rank and percentile on hover and keyboard focus", () => {
+    const build = normalizeCharacterLabData(10, { "10_1_1": daily(40, 20) }, {}).builds[0];
+    build.power.ranks = [
+      { phase: "day1", rank: 12, total: 150 },
+      { phase: "day2", rank: 111, total: 150 },
+      { phase: "day3", rank: null, total: 0 },
+    ];
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+
+    try {
+      React.act(() => root.render(powerCurve(build, 10)));
+      const buttons = container.querySelectorAll("button");
+      const [first, second] = buttons;
+      const tooltip = () => container.querySelector('[role="tooltip"]');
+      expect(buttons).toHaveLength(2);
+      expect(tooltip()).toBeNull();
+
+      React.act(() => first.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
+      expect(tooltip()?.textContent).toBe("상위 8% (#12 / 150)");
+      React.act(() => first.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })));
+      expect(tooltip()).toBeNull();
+
+      React.act(() => second.focus());
+      expect(tooltip()?.textContent).toBe("상위 74% (#111 / 150)");
+      expect(second.getAttribute("aria-describedby")).toBe(tooltip()?.id);
+      React.act(() => second.blur());
+      expect(tooltip()).toBeNull();
+    } finally {
+      React.act(() => root.unmount());
+      container.remove();
+      vi.unstubAllGlobals();
+    }
   });
 
   it.each([undefined, null, 0, -1, 9.99, NaN, Infinity, 101])(
@@ -298,7 +362,7 @@ describe("relative power ranks", () => {
   it("handles singleton cohorts, equal ranks and missing data without fabricated lows", () => {
     const build = normalizeCharacterLabData(10, { "10_1_1": daily(0, 20) }, {}).builds[0];
     const html = render(build, 10);
-    expect(html).toContain("#1 / 1개 빌드");
+    expect(html).toContain("상위 100% (#1 / 1)");
     expect(html).not.toContain("최저점");
     expect(html).not.toMatch(/NaN|Infinity/);
     expect(render(null, 100)).toBe("");

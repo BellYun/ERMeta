@@ -4,17 +4,6 @@ import { useTranslations } from "next-intl";
 
 /** 시너지 페이지 섹션별 Suspense fallback 스켈레톤 */
 
-export function FocusPoolSkeleton() {
-  return (
-    <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-2.5">
-        <div className="h-4 w-24 rounded bg-[var(--color-surface-2)]" />
-        <div className="h-4 w-4 rounded bg-[var(--color-surface-2)]" />
-      </div>
-    </div>
-  );
-}
-
 export function AllySelectorSkeleton() {
   return (
     <>
@@ -55,50 +44,31 @@ export function ResultSkeleton() {
   );
 }
 
-/**
- * Iter6: SynergyDetailInteractive 전용 통합 스켈레톤.
- * 단일 dynamic import의 loading fallback — 3개 섹션이 동시에 로드되므로
- * 레이아웃과 섹션 제목/번호/gap을 실제와 동일하게 유지해 CLS 방지.
- */
 export function SynergyDetailInteractiveSkeleton() {
   const t = useTranslations("synergyInteractive");
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6 mt-5 sm:mt-7">
-      <section>
-        <div className="flex items-center gap-2 mb-2.5">
-          <span className="flex items-center justify-center h-5 w-5 rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[10px] font-bold text-[var(--color-muted-foreground)]">
-            1
-          </span>
-          <h2 className="text-sm font-bold text-[var(--color-foreground)]">{t("poolTitle")}</h2>
-          <span className="text-[10px] text-[var(--color-muted-foreground)]">{t("poolHint")}</span>
-        </div>
-        <FocusPoolSkeleton />
-      </section>
-
-      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
-        <section className="w-full lg:w-[340px] shrink-0">
-          <div className="flex items-center gap-2 mb-2.5">
-            <span className="flex items-center justify-center h-5 w-5 rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[10px] font-bold text-[var(--color-muted-foreground)]">
-              2
-            </span>
-            <h2 className="text-sm font-bold text-[var(--color-foreground)]">{t("alliesTitle")}</h2>
+    <div className="grid items-start gap-3 lg:grid-cols-[264px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)]">
+      {(
+        [
+          ["alliesTitle", "alliesHint", AllySelectorSkeleton],
+          ["resultsTitle", "resultsHint", ResultSkeleton],
+        ] as const
+      ).map(([title, hint, Skeleton], index) => (
+        <section
+          key={title}
+          className="dashboard-panel composition-studio__panel min-w-0 p-3 sm:p-4"
+        >
+          <div className="home-section-header composition-studio__panel-heading flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="flex items-center gap-2.5">
+              <span>{index + 1}</span>
+              <h2 className="font-bold text-[var(--color-foreground)]">{t(title)}</h2>
+            </div>
+            <span className="text-xs text-[var(--color-muted-foreground)]">{t(hint)}</span>
           </div>
-          <AllySelectorSkeleton />
+          <Skeleton />
         </section>
-
-        <section className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2.5">
-            <span className="flex items-center justify-center h-5 w-5 rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[10px] font-bold text-[var(--color-muted-foreground)]">
-              3
-            </span>
-            <h2 className="text-sm font-bold text-[var(--color-foreground)]">
-              {t("resultsTitle")}
-            </h2>
-          </div>
-          <ResultSkeleton />
-        </section>
-      </div>
+      ))}
     </div>
   );
 }

@@ -55,12 +55,18 @@ export function SinglePartnerCard({
         >
           {rank}
         </span>
-        {partner.totalGames >= 10 && (
+        {partner.totalGames >= 10 ? (
           <span className="composition-result-card__tier">
             <TierBadge
               tier={assignComboTier(partner)}
               className="h-5 min-w-7 px-1 text-[9px] sm:h-6 sm:min-w-8 sm:px-1.5"
             />
+          </span>
+        ) : (
+          <span className="composition-result-card__tier inline-flex shrink-0">
+            <span className="inline-flex h-5 min-w-7 items-center justify-center whitespace-nowrap rounded-md border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/10 px-1 text-[9px] font-bold text-[var(--color-warning)] sm:h-6 sm:min-w-8 sm:px-1.5">
+              {metricT("smallSample")}
+            </span>
           </span>
         )}
         <div className="composition-result-card__members">
@@ -115,7 +121,7 @@ export function SinglePartnerCard({
                         src={getCharacterMiniWebpUrl(member.characterCode)}
                         alt={name}
                         fill
-                        sizes="(max-width: 480px) 22px, 32px"
+                        sizes="(max-width: 480px) 26px, 32px"
                         className="object-cover"
                       />
                     </span>
@@ -136,11 +142,6 @@ export function SinglePartnerCard({
           </div>
         </div>
         {inPool && <span className="sr-only">{t("inPool")}</span>}
-        {partner.totalGames < 10 && (
-          <span className="composition-result-card__warning text-[10px] text-[var(--color-muted-foreground)]">
-            {metricT("smallSample")}
-          </span>
-        )}
         <div className="composition-result-card__metrics">
           {[
             [metricT("winRate"), `${partner.winRate.toFixed(1)}%`],

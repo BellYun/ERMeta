@@ -76,4 +76,27 @@ describe("single-ally partner statistics", () => {
       )[0].characterCode
     ).toBe(2);
   });
+
+  it("filters to matching pool weapons after applying the minimum sample size", () => {
+    const partners = mergePickPartnerFiles(
+      [file(14, 6, 2, 30), file(14, 9, 2, 90), file(15, 7, 3), file(15, 16, 27, 40)],
+      1
+    );
+    const focus = [
+      { charCode: 2, weaponCode: 6 },
+      { charCode: 3, weaponCode: 0 },
+      { charCode: 27, weaponCode: 16 },
+    ];
+
+    expect(
+      sortPickPartners(partners, "totalGames", 20, focus, true).map(
+        ({ characterCode, weaponCode }) => [characterCode, weaponCode]
+      )
+    ).toEqual([
+      [27, 0],
+      [2, 6],
+    ]);
+    expect(sortPickPartners(partners, "totalGames", 0, focus, true)).toHaveLength(3);
+    expect(sortPickPartners(partners, "totalGames", 100, focus, true)).toEqual([]);
+  });
 });
