@@ -1,6 +1,6 @@
 import "server-only";
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { join } from "node:path";
 import {
   CHARACTER_LAB_PATCH,
   createCharacterPowerRankIndex,
@@ -15,24 +15,26 @@ let aggregates:
       powerRanks: ReturnType<typeof createCharacterPowerRankIndex>;
     }
   | undefined;
+
+function readAggregate(filePath: string): unknown {
+  try {
+    return JSON.parse(readFileSync(filePath, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
 export function getCharacterLabData(characterNum: number) {
   if (!aggregates) {
-    const load = (name: string): unknown => {
-      try {
-        return JSON.parse(
-          readFileSync(
-            path.join(process.cwd(), "public", "data", CHARACTER_LAB_PATCH, `${name}.json`),
-            "utf8"
-          )
-        );
-      } catch {
-        return {};
-      }
-    };
-    const lab = load("character-lab");
+    // Literal filenames keep Next.js tracing from scanning unrelated public/data JSON.
+    const lab = readAggregate(
+      join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "character-lab.json")
+    );
     aggregates = {
       lab,
-      resilience: load("team-resilience"),
+      resilience: readAggregate(
+        join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "team-resilience.json")
+      ),
       powerRanks: createCharacterPowerRankIndex(lab),
     };
   }

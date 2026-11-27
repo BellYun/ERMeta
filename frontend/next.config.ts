@@ -1,11 +1,14 @@
 import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import seasonStatsSnapshot from "./src/data/season-stats-snapshot.json";
 import { isPublicPatchVersion } from "./src/lib/publicPatchVersion";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
-const STAT_SNAPSHOT_FILES = ["./public/data/season-stats/*/stats/*.json"];
+const SEASON_SNAPSHOT_DIR = "./public/data/season-stats";
+const ACTIVE_SEASON_SNAPSHOT_DIR = `${SEASON_SNAPSHOT_DIR}/${seasonStatsSnapshot.version}`;
+const STAT_SNAPSHOT_FILES = [`${ACTIVE_SEASON_SNAPSHOT_DIR}/stats/*.json`];
 
 function parseCsvEnv(value: string | undefined): string[] {
   return (value ?? "")
@@ -43,7 +46,11 @@ const nextConfig: NextConfig = {
     "/character/\\[code\\]": STAT_SNAPSHOT_FILES,
     "/performance-lab/home-filter": STAT_SNAPSHOT_FILES,
     "/api/{builds/traits,character,meta}/**": STAT_SNAPSHOT_FILES,
-    "/api/og/synergy": ["./public/data/season-stats/*/og.json.gz"],
+    "/api/og/synergy": [`${ACTIVE_SEASON_SNAPSHOT_DIR}/og.json.gz`],
+  },
+  outputFileTracingExcludes: {
+    // Keep inactive snapshots available as static assets without packaging them in functions.
+    "/**": [`${SEASON_SNAPSHOT_DIR}/!(${seasonStatsSnapshot.version})/**`],
   },
   async headers() {
     return [
