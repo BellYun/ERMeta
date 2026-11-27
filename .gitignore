@@ -19,6 +19,11 @@ docs/CHARACTER_POWER_CURVE_INDEX.md
 docs/SEASON_12_1_ANALYTICS_REPORT.md
 frontend/public/data/12.1/
 frontend/public/data/12.2/
+frontend/public/data/12.3/
+frontend/public/data/13.2/trio-synergy.json
+frontend/public/data/13.2/trio-cores.json
+frontend/public/data/13.2/character-season-bundle.json
+frontend/public/data/13.2/route-safety.json
 frontend/public/data/v12/
 tools/analytics/
 !.agents/skills/ermeta-composition-reasoning/SKILL.md
