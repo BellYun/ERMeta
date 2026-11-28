@@ -69,20 +69,7 @@ export function SynergyDetailInteractive() {
             </SectionErrorBoundary>
           </section>
 
-          <section className="dashboard-panel composition-studio__panel min-w-0 p-3 sm:p-4">
-            <div className="home-section-header composition-studio__panel-heading flex flex-wrap items-center gap-x-3 gap-y-2">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] font-mono text-xs font-bold text-[var(--color-accent-foreground)]">
-                  2
-                </span>
-                <h2 className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.18rem]">
-                  {t("resultsTitle")}
-                </h2>
-              </div>
-              <span className="text-xs text-[var(--color-muted-foreground)]">
-                {t("resultsHint")}
-              </span>
-            </div>
+          <section className="dashboard-panel composition-studio__panel composition-studio__results min-w-0 p-3 sm:p-4">
             <SectionErrorBoundary sectionName={t("resultsSection")}>
               <SynergyDetailResults focusPool={focusPool} />
             </SectionErrorBoundary>

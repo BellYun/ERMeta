@@ -127,7 +127,8 @@ html:has(.composition-studio) {
   font-size: var(--text-sm);
   line-height: 1.4;
 }
-.composition-studio .composition-studio__panel-heading > div > span {
+.composition-studio .composition-studio__panel-heading > div > span,
+.composition-studio__results .composition-results-step {
   display: grid;
   place-items: center;
   width: var(--space-lg);
@@ -140,6 +141,48 @@ html:has(.composition-studio) {
   font-family: var(--font-outlier);
   font-size: var(--text-xs);
   font-weight: 700;
+}
+.composition-studio__results .composition-results-controls {
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+.composition-studio__results .composition-results-header {
+  min-height: 32px;
+  gap: var(--space-2xs) var(--space-xs);
+}
+.composition-studio__results .composition-results-heading {
+  flex-direction: row;
+  align-items: center;
+}
+.composition-studio__results .composition-results-heading h2 {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.composition-studio__results .composition-results-actions {
+  gap: var(--space-2xs);
+}
+.composition-studio__results .composition-results-filters {
+  padding-top: 0;
+  border-top: 0;
+}
+.composition-studio__results .composition-results-sort {
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.composition-studio__results :is(.composition-results-actions, .composition-results-sort) > button,
+.composition-studio__results .composition-results-filters select {
+  min-height: 32px;
+  padding-block: 0;
+  padding-inline: var(--space-xs);
+}
+.composition-studio__results .composition-comparison-heading {
+  align-items: center;
+  padding-block: 0;
+}
+.composition-studio__results .composition-comparison-heading > button {
+  min-height: 32px;
 }
 :is(.composition-studio, .focus-weapon-pool-dialog)
   :is(button, input, [role="button"]):focus-visible {

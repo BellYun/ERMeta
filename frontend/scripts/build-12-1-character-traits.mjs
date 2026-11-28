@@ -1,13 +1,20 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 
-const patches = ["12.1", "12.2", "12.3"];
+const patches = ["12.1", "12.2", "12.3", "12.4"];
 const destination = new URL("../src/data/character-best-traits-12-1.json", import.meta.url);
 const samplesByWeapon = new Map();
 
 for (const patch of patches) {
   const source = new URL(`../public/data/${patch}/character-lab.json`, import.meta.url);
-  const builds = JSON.parse(await readFile(source, "utf8"));
+  let json;
+  try {
+    json = await readFile(source, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") continue;
+    throw error;
+  }
+  const builds = JSON.parse(json);
   for (const [buildKey, { characterNum, bestWeapon, traitCore, sampleGames }] of Object.entries(
     builds
   )) {
