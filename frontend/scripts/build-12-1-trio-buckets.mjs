@@ -7,10 +7,10 @@ import { fileURLToPath } from "node:url";
 // From frontend/: node scripts/build-12-1-trio-buckets.mjs
 const frontend = fileURLToPath(new URL("../", import.meta.url));
 const bucketRoot = join(frontend, "public/data/trio-builder");
-const legacyBucketDirectory = "public/data/trio-builder/112fc7e895c04959";
+const baseBucketDirectory = "public/data/trio-builder/fb6475366215cf15";
 const manifestPath = join(frontend, "src/data/trio-builder-snapshot.json");
 const powerCohortPath = join(frontend, "src/data/trio-power-cohort.json");
-const patches = ["12.1", "12.2", "12.3"];
+const patches = ["12.4"];
 const minPowerGames = 10;
 const minNetRp = -150;
 const maxNetRp = 350;
@@ -42,20 +42,22 @@ for (const [characterKey, entries] of Object.entries(weapons)) {
 }
 
 const mergedMap = new Map();
-for (const name of await readdir(join(frontend, legacyBucketDirectory))) {
+const detailMap = new Map();
+for (const name of await readdir(join(frontend, baseBucketDirectory))) {
   if (!name.endsWith(".json")) continue;
-  const { version, itemCount, items } = await readJson(join(legacyBucketDirectory, name));
-  assert(version === 1 && Array.isArray(items) && itemCount === items.length, `Invalid legacy bucket: ${name}`);
+  const { version, itemCount, items } = await readJson(join(baseBucketDirectory, name));
+  assert(version === 1 && Array.isArray(items) && itemCount === items.length, `Invalid base bucket: ${name}`);
   for (const tuple of items) {
     assert(
-      Array.isArray(tuple) && tuple.length === 10 && tuple.every(Number.isFinite),
-      `Invalid legacy tuple: ${name}`
+      Array.isArray(tuple) && (tuple.length === 10 || tuple.length === 12) &&
+        tuple.slice(0, 10).every(Number.isFinite),
+      `Invalid base tuple: ${name}`
     );
-    const [c1, w1, c2, w2, c3, w3, games, wins, totalRP, rankSum] = tuple;
+    const [c1, w1, c2, w2, c3, w3, games, wins, totalRP, rankSum, rankCounts, dayKills] = tuple;
     const members = [`${c1}_${w1}`, `${c2}_${w2}`, `${c3}_${w3}`].map((key) =>
       membersBySourceKey.get(key)
     );
-    if (members.some((member) => !member)) continue;
+    assert(members.every(Boolean), `Invalid base members: ${name} / ${tuple.slice(0, 6)}`);
 
     members.sort(compareMembers);
     const key = members.map(({ anchor }) => anchor).join("|");
@@ -65,17 +67,38 @@ for (const name of await readdir(join(frontend, legacyBucketDirectory))) {
       assert(
         existing.games === games && existing.wins === wins &&
           existing.totalRP === totalRP && existing.rankSum === rankSum,
-        `Conflicting legacy team totals: ${key}`
+        `Conflicting base team totals: ${key}`
       );
+      assert.deepEqual(rankCounts, existing.rankCounts, `Conflicting base rank counts: ${key}`);
+      assert.deepEqual(dayKills, existing.dayKills, `Conflicting base day kills: ${key}`);
       continue;
     }
-    mergedMap.set(key, { members, games, wins, totalRP, rankSum });
+
+    if (tuple.length === 12) {
+      assert(
+        Array.isArray(rankCounts) && rankCounts.length === 8 &&
+          rankCounts.every((count) => Number.isSafeInteger(count) && count >= 0),
+        `Invalid base rank counts: ${key}`
+      );
+      assert(
+        Array.isArray(dayKills) && dayKills.length === 4 && dayKills.every(Number.isFinite),
+        `Invalid base day kills: ${key}`
+      );
+      const detailGames = rankCounts.reduce((sum, count) => sum + count, 0);
+      assert(detailGames > 0 && detailGames <= games, `Invalid base detail games: ${key}`);
+      detailMap.set(key, {
+        games: detailGames,
+        rankCounts: [...rankCounts],
+        dayKillSums: dayKills.map((kills) => kills * detailGames),
+      });
+    }
+    mergedMap.set(key, { members, games, wins, totalRP, rankSum, rankCounts, dayKills });
   }
 }
-const legacyTrioCount = mergedMap.size;
-assert(legacyTrioCount > 0, "The legacy buckets returned no valid trio results");
+const baseTrioCount = mergedMap.size;
+assert(baseTrioCount > 0, "The base buckets returned no valid trio results");
 
-const detailMap = new Map();
+const patchTrioKeys = new Set();
 let correctedCandidates = 0;
 let patchGames = 0;
 for (const patch of patches) {
@@ -157,48 +180,46 @@ for (const patch of patches) {
     const teamAvgRp = totalRP / games / members.length;
     assert(teamAvgRp >= minNetRp && teamAvgRp <= maxNetRp, `Outlier team RP: ${key}`);
     patchGames += games;
+    patchTrioKeys.add(key);
+
+    const merged = mergedMap.get(key);
+    if (merged) {
+      merged.games += games;
+      merged.wins += wins;
+      merged.totalRP = Number((merged.totalRP + totalRP).toFixed(1));
+      merged.rankSum += rankSum;
+    } else {
+      mergedMap.set(key, { members, games, wins, totalRP, rankSum });
+    }
 
     const detail = detailMap.get(key);
     if (detail) {
-      detail.detailGames += games;
-      detail.detailWins += wins;
-      detail.detailTotalRP = Number((detail.detailTotalRP + totalRP).toFixed(1));
-      detail.detailRankSum += rankSum;
+      detail.games += games;
       rankCounts.forEach((count, index) => {
         detail.rankCounts[index] += count;
       });
       dayKills.forEach((kills, index) => {
-        detail.dayKillTotals[index] += kills * games;
+        detail.dayKillSums[index] += kills * games;
       });
     } else {
       detailMap.set(key, {
-        members,
-        detailGames: games,
-        detailWins: wins,
-        detailTotalRP: totalRP,
-        detailRankSum: rankSum,
+        games,
         rankCounts,
-        dayKillTotals: dayKills.map((kills) => kills * games),
+        dayKillSums: dayKills.map((kills) => kills * games),
       });
     }
   }
 }
 
 const powerCohort = [];
-for (const [key, { members, detailGames, detailWins, detailTotalRP, detailRankSum, rankCounts, dayKillTotals }] of detailMap) {
-  const dayKills = dayKillTotals.map((kills) => Number((kills / detailGames).toFixed(2)));
-  if (detailGames >= minPowerGames) powerCohort.push(dayKills);
-
-  const legacy = mergedMap.get(key);
-  mergedMap.set(key, {
-    members,
-    games: (legacy?.games ?? 0) + detailGames,
-    wins: (legacy?.wins ?? 0) + detailWins,
-    totalRP: legacy ? Number((legacy.totalRP + detailTotalRP).toFixed(1)) : detailTotalRP,
-    rankSum: (legacy?.rankSum ?? 0) + detailRankSum,
-    rankCounts,
-    dayKills,
-  });
+let detailGames = 0;
+for (const [key, { games, rankCounts, dayKillSums }] of detailMap) {
+  const dayKills = dayKillSums.map((kills) => Number((kills / games).toFixed(2)));
+  const merged = mergedMap.get(key);
+  merged.rankCounts = rankCounts;
+  merged.dayKills = dayKills;
+  detailGames += games;
+  if (games >= minPowerGames) powerCohort.push(dayKills);
 }
 
 assert(powerCohort.length > 0, "The sources returned no trios for the power cohort");
@@ -268,10 +289,11 @@ try {
 process.stdout.write(`${JSON.stringify({
   ...manifest,
   totalGames,
-  legacyTrioCount,
-  patchTrioCount: detailMap.size,
-  overlappingTrioCount: legacyTrioCount + detailMap.size - mergedMap.size,
+  detailGames,
+  baseTrioCount,
+  patchTrioCount: patchTrioKeys.size,
+  overlappingTrioCount: baseTrioCount + patchTrioKeys.size - mergedMap.size,
   patchGames,
-  powerCohortSize: powerCohort.length,
+  powerCohortCount: powerCohort.length,
   correctedCandidates,
 })}\n`);

@@ -47,6 +47,11 @@ export function CompositionResultsControls({
     <div className="composition-results-controls">
       <div className="composition-results-header">
         <div className="composition-results-heading">
+          {isDetail && title && (
+            <span className="composition-results-step" aria-hidden="true">
+              2
+            </span>
+          )}
           {title && (
             <h2
               className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.1rem]"
