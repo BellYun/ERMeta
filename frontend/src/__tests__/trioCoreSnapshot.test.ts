@@ -37,7 +37,7 @@ function serveSnapshotFiles() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("loadSnapshotCoreVariants", () => {
-  it("merges patches 12.5 and 12.6 into an existing trait row in the 12.1–12.6 snapshot", async () => {
+  it("merges patch 12.7 into an existing trait row in the 12.1–12.7 snapshot", async () => {
     const fetchShard = serveSnapshotFiles();
     const trio = trioWeaponTupleToResult([84, 18, 17, 5, 42, 24, 32, 3, 270, 138]);
     const rows = await loadSnapshotCoreVariants(trio, [
@@ -56,11 +56,11 @@ describe("loadSnapshotCoreVariants", () => {
       character2: 42,
       mainCore2: 7200201,
       character3: 84,
-      totalGames: 37,
+      totalGames: 40,
     });
-    expect(combined?.winRate).toBeCloseTo((5 / 37) * 100);
-    expect(combined?.averageRP).toBeCloseTo((1061.7777777777778 - 37 + 269) / 37 / 3);
-    expect(combined?.averageRank).toBeCloseTo(158 / 37);
+    expect(combined?.winRate).toBeCloseTo((5 / 40) * 100);
+    expect(combined?.averageRP).toBeCloseTo((1293.7777777777778 - 12) / 40 / 3);
+    expect(combined?.averageRank).toBeCloseTo(171 / 40);
     expect(rows).toHaveLength(2);
   });
 
