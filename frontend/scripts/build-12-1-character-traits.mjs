@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 
-const patches = ["12.1", "12.2", "12.3", "12.4", "12.5", "12.6"];
+const patches = ["12.1", "12.2", "12.3", "12.4", "12.5", "12.6", "12.7"];
 const destination = new URL("../src/data/character-best-traits-12-1.json", import.meta.url);
 const samplesByWeapon = new Map();
 
