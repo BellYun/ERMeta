@@ -38,13 +38,19 @@ export const getPatches = unstable_cache(
   { revalidate: false }
 );
 
+const CHARACTER_RELEASE_PATCHES: Partial<Record<number, string>> = {
+  91: "12.5",
+  92: "13.2",
+};
+
 /** New characters have no ranked history before their release patch. */
 export function selectCharacterPatches(characterCode: number, patches: string[]): string[] {
-  if (characterCode !== 91) return patches;
+  const releasePatch = CHARACTER_RELEASE_PATCHES[characterCode];
+  if (!releasePatch) return patches;
   return [
     ...new Set([
-      "12.5",
-      ...patches.filter((patch) => patch.localeCompare("12.5", undefined, { numeric: true }) >= 0),
+      releasePatch,
+      ...patches.filter((patch) => comparePatchVersionsDescending(patch, releasePatch) <= 0),
     ]),
-  ].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  ].sort(comparePatchVersionsDescending);
 }

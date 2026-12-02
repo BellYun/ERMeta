@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ko from "@/../messages/ko.json";
 import { CharacterHeader } from "@/components/features/character-analysis/CharacterHeader";
+import { buildCharacterStatsResponse, type CharacterStatsResponse } from "@/lib/characterStatsShared";
 
 vi.mock("@/components/L10nProvider", () => ({
   useL10n: () => ({ l10n: new Map() }),
@@ -20,6 +21,9 @@ describe("character header KPI tooltips", () => {
     container = document.createElement("div");
     document.body.append(container);
     root = createRoot(container);
+  });
+
+  function renderHeader(stats: CharacterStatsResponse | null = null) {
     act(() => {
       root.render(
         <NextIntlClientProvider locale="ko" messages={ko} timeZone="Asia/Seoul">
@@ -33,14 +37,14 @@ describe("character header KPI tooltips", () => {
             selectedPatch={null}
             setSelectedPatch={vi.fn()}
             selectedWeapon={null}
-            stats={null}
+            stats={stats}
             charTier={null}
             currentPatch={null}
           />
         </NextIntlClientProvider>
       );
     });
-  });
+  }
 
   afterEach(() => {
     act(() => root.unmount());
@@ -62,12 +66,24 @@ describe("character header KPI tooltips", () => {
     act(() => target.dispatchEvent(new MouseEvent(type, { bubbles: true })));
   }
 
+  it("shows no ranked metrics when the snapshot has no games for the character", () => {
+    renderHeader(buildCharacterStatsResponse([], 10, "13.2", "DIAMOND_PLUS"));
+
+    for (const label of ["승률", "픽률", "평균 RP"]) {
+      const metric = Array.from(container.querySelectorAll("dt")).find(
+        (dt) => (dt.querySelector("button")?.textContent ?? dt.textContent) === label
+      );
+      expect(metric?.nextElementSibling?.textContent).toBe("—");
+    }
+  });
+
   it.each([
     ["사출률", ko.characterHeader.earlyDeathRateTooltip],
     ["평균 RP", ko.characterHeader.averageRpTooltip],
   ])(
     "shows the %s tooltip on hover and focus and hides it on leave and blur",
     (label, description) => {
+      renderHeader();
       const button = trigger(label);
 
       expect(tooltip()).toBeNull();
@@ -85,6 +101,7 @@ describe("character header KPI tooltips", () => {
   );
 
   it("toggles the tooltip on touch even when hover and focus arrive before click", () => {
+    renderHeader();
     const button = trigger("사출률");
     const tap = () => {
       act(() =>

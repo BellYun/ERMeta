@@ -89,4 +89,5 @@ export const CHARACTER_MINI_IMAGE_BY_CODE: Record<number, string> = {
   88: "/CharactER/088. Bihyung/02. Default/Mini.png",
   89: "/CharactER/089. Craver/02. Default/Mini.png",
   90: "/CharactER/090. Lucia/02. Default/Mini.png",
+  92: "/CharactER/092. Meissa/02. Default/Mini.png",
 };

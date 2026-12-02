@@ -775,5 +775,12 @@
       "label": "양손검",
       "isDefault": true
     }
+  ],
+  "92": [
+    {
+      "weaponCode": 7,
+      "label": "활",
+      "isDefault": true
+    }
   ]
 }

@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { CHARACTER_CODES } from "@/components/features/character-analysis/constants";
+import { L10N_CORE_SEEDS } from "@/generated/l10nCoreSeeds";
 import {
+  buildFallbackMap,
   getCharacterImageUrl,
   getCharacterMiniWebpUrl,
   getCharacterName,
   getComboRoles,
   isKnownCharacterCode,
+  resolveCharacterName,
 } from "@/lib/characterMap";
 import { selectCharacterPatches } from "@/lib/getPatches";
+import { getDefaultWeaponForCharacter } from "../../const/characterBestWeapons";
 
 describe("current character roster", () => {
   it("registers Lucia with her static name and portraits", () => {
@@ -28,6 +32,27 @@ describe("current character roster", () => {
     expect(selectCharacterPatches(91, ["12.4", "12.3"])).toEqual(["12.5"]);
     expect(selectCharacterPatches(91, ["12.6", "12.5", "12.4"])).toEqual(["12.6", "12.5"]);
     expect(selectCharacterPatches(90, ["12.4", "12.3"])).toEqual(["12.4", "12.3"]);
+  });
+
+  it("registers Meissa as a bow user starting in patch 13.2", () => {
+    expect(CHARACTER_CODES).toContain(92);
+    expect(getCharacterName(92)).toBe("메이사");
+    expect(getCharacterMiniWebpUrl(92)).toBe("/characters/mini/92.webp");
+    expect(getDefaultWeaponForCharacter(92)?.weaponCode).toBe(7);
+    expect(getComboRoles(92, 7)).toEqual(["원거리 딜러"]);
+    expect(sitemap().some((entry) => entry.url.endsWith("/character/92"))).toBe(true);
+    expect(selectCharacterPatches(92, ["12.7", "12.6"])).toEqual(["13.2"]);
+    expect(selectCharacterPatches(92, ["13.2", "12.7"])).toEqual(["13.2"]);
+  });
+
+  it.each([
+    ["Korean", "메이사"],
+    ["English", "Meissa"],
+    ["Japanese", "メイサ"],
+  ] as const)("localizes Meissa from the %s core seed", (language, name) => {
+    const l10n = new Map(Object.entries(L10N_CORE_SEEDS[language]));
+    expect(l10n.get("Character/Name/92")).toBe(name);
+    expect(resolveCharacterName(92, l10n, buildFallbackMap())).toBe(name);
   });
 });
 
