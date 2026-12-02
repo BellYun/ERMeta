@@ -94,6 +94,7 @@ const CHARACTER_NAMES: Record<number, string> = {
   89: "크레이버",
   90: "루치아",
   91: "세레스",
+  92: "메이사",
   9998: "Dr. 하나",
   9999: "나쟈",
 };
@@ -132,6 +133,8 @@ export function isKnownCharacterCode(code: number): boolean {
     Object.prototype.hasOwnProperty.call(CHARACTER_NAMES, code)
   );
 }
+
+export const CHARACTER_CODES = Object.keys(CHARACTER_NAMES).map(Number).filter(isKnownCharacterCode);
 
 const CHARACTER_MINI_IMAGES: Record<number, string> = {
   1: "/CharactER/001.%20Jackie/02.%20Default/Mini.png",
@@ -225,6 +228,7 @@ const CHARACTER_MINI_IMAGES: Record<number, string> = {
   89: "/CharactER/089.%20Craver/02.%20Default/Mini.png",
   90: "/CharactER/090.%20Lucia/02.%20Default/Mini.png",
   91: "/characters/91.png", // 세레스 · 12.5 공식 일러스트에서 추출
+  92: "/CharactER/092.%20Meissa/02.%20Default/Mini.png",
 };
 
 /** characterNum으로 Mini 이미지 경로 반환. 없으면 placeholder. */
@@ -349,6 +353,7 @@ const COMBO_ROLES: Record<string, CharacterRole[]> = {
   "25_11": ["원거리 딜러"], // 버니스+저격총
   "32_5": ["원거리 딜러"], // 윌리엄+투척
   "31_7": ["원거리 딜러"], // 리오+활
+  "92_7": ["원거리 딜러"], // 메이사+활
   "6_8": ["원거리 딜러"], // 나딘+석궁
   "38_9": ["원거리 딜러"], // 제니+권총
   "62_11": ["원거리 딜러", "지원가"], // 테오도르+저격총

@@ -74,10 +74,11 @@ export function CharacterHeader({
   const t = useTranslations("characterHeader");
   const filterT = useTranslations("globalFilter");
   const rebuildT = useTranslations("characterRebuild");
+  const sampledStats = stats && stats.totalGames > 0 ? stats : null;
   const displayStat =
     selectedWeapon != null
-      ? stats?.weapons.find((weapon) => weapon.bestWeapon === selectedWeapon)
-      : stats;
+      ? sampledStats?.weapons.find((weapon) => weapon.bestWeapon === selectedWeapon)
+      : sampledStats;
   const characterName = resolveCharacterName(selectedCode, l10n, FALLBACK_MAP);
   const tierRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const tooltipId = React.useId();
@@ -134,7 +135,7 @@ export function CharacterHeader({
             },
             {
               label: rebuildT("pickRate"),
-              value: stats?.pickRate == null ? "—" : `${stats.pickRate.toFixed(1)}%`,
+              value: sampledStats == null ? "—" : `${sampledStats.pickRate.toFixed(1)}%`,
             },
             {
               label: t("averageRp"),

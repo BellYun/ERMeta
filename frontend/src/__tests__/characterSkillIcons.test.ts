@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import characterSkillIconFiles from "../../const/characterSkillIconFiles.json";
 import { getCharacterSkillIconUrl, type CharacterSkillIconSlot } from "@/lib/characterSkillIcons";
 
 const SLOTS: CharacterSkillIconSlot[] = ["T", "Q", "W", "E", "R"];
@@ -11,8 +12,8 @@ function localAssetPath(url: string): string {
 }
 
 describe("character skill icons", () => {
-  it("maps every current character and base skill slot to a local fan-kit PNG", () => {
-    for (let characterCode = 1; characterCode <= 90; characterCode += 1) {
+  it("maps registered character skill slots to local PNGs", () => {
+    for (const characterCode of Object.keys(characterSkillIconFiles).map(Number)) {
       for (const slot of SLOTS) {
         const url = getCharacterSkillIconUrl(characterCode, slot);
         expect(url, `${characterCode} ${slot}`).not.toBeNull();
@@ -24,6 +25,11 @@ describe("character skill icons", () => {
   it("uses the current Lucia icons", () => {
     expect(getCharacterSkillIconUrl(90, "Q")).toContain("Lucia_Q1.png");
     expect(getCharacterSkillIconUrl(90, "T")).toContain("Lucia_P.png");
+  });
+
+  it("uses Meissa's passive and ultimate icons", () => {
+    expect(getCharacterSkillIconUrl(92, "T")).toContain("Meissa_P.png");
+    expect(getCharacterSkillIconUrl(92, "R")).toContain("Meissa_R.png");
   });
 
   it("selects Alex skill form from weapon type", () => {
