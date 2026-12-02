@@ -1,6 +1,7 @@
 import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import {
   CHARACTER_LAB_PATCH,
   createCharacterPowerRankIndex,
@@ -24,12 +25,26 @@ function readAggregate(filePath: string): unknown {
   }
 }
 
+// Literal filenames keep Next.js tracing from scanning unrelated public/data JSON.
+function readCharacterLab(): unknown {
+  try {
+    const compressed = readFileSync(
+      join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "character-lab.json.gz")
+    );
+    return JSON.parse(gunzipSync(compressed).toString("utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return readAggregate(
+        join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "character-lab.json")
+      );
+    }
+    return {};
+  }
+}
+
 export function getCharacterLabData(characterNum: number) {
   if (!aggregates) {
-    // Literal filenames keep Next.js tracing from scanning unrelated public/data JSON.
-    const lab = readAggregate(
-      join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "character-lab.json")
-    );
+    const lab = readCharacterLab();
     aggregates = {
       lab,
       resilience: readAggregate(
