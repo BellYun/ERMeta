@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 const FRONTEND = fileURLToPath(new URL("../", import.meta.url));
@@ -31,9 +31,9 @@ const isNullableCode = (value) => value === null || isCode(value);
 const isTier = (value) => BASE_TIERS.has(value);
 const isStatTier = (value) => isTier(value) || value === "ALL";
 const counts = (games, wins) => isCode(games) && Number.isSafeInteger(wins) && wins >= 0 && wins <= games;
-const numbers = (...values) => values.every(Number.isFinite);
 
-function validateBundle(bundle, patch) {
+export function validateBundle(bundle, patch, { nonnegative = false } = {}) {
+  const numbers = (...values) => values.every((n) => Number.isFinite(n) && (!nonnegative || n >= 0));
   if (bundle?.patchVersion !== patch || !Array.isArray(bundle.stats) ||
       !bundle.stats.some((row) => isTier(row?.tier))) {
     throw new Error(`Expected a ${patch} character season bundle with ranked stats`);
@@ -79,7 +79,7 @@ function validateBundle(bundle, patch) {
   }
 }
 
-function writePatch(output, patch, bundle) {
+export function writePatch(output, patch, bundle) {
   mkdirSync(path.join(output, "stats"), { recursive: true });
   writeFileSync(path.join(output, "stats", `${patch}.json`), JSON.stringify(bundle.stats));
 
@@ -124,20 +124,31 @@ function writePatch(output, patch, bundle) {
   }
 }
 
-function snapshotVersion(output) {
-  const digest = createHash("sha256");
-  function hashDirectory(directory, prefix = "") {
-    const entries = readdirSync(directory, { withFileTypes: true })
-      .sort((a, b) => (a.name < b.name ? -1 : Number(a.name > b.name)));
-    for (const entry of entries) {
-      const file = path.join(directory, entry.name);
-      const relative = prefix + entry.name;
-      if (entry.isDirectory()) hashDirectory(file, `${relative}/`);
-      else digest.update(relative + "\0").update(readFileSync(file));
-    }
+export function* snapshotFiles(directory, prefix = "") {
+  const entries = readdirSync(directory, { withFileTypes: true })
+    .sort((a, b) => (a.name < b.name ? -1 : Number(a.name > b.name)));
+  for (const entry of entries) {
+    const relative = prefix + entry.name;
+    if (entry.isDirectory()) yield* snapshotFiles(path.join(directory, entry.name), relative + "/");
+    else yield relative;
   }
-  hashDirectory(output);
+}
+
+export function snapshotVersion(output) {
+  const digest = createHash("sha256");
+  for (const file of snapshotFiles(output)) {
+    digest.update(file + "\0").update(readFileSync(path.join(output, file)));
+  }
   return digest.digest("hex").slice(0, 16);
+}
+
+export function patchManifest(manifest, patch, version) {
+  const statsPatches = [...new Set([patch, ...manifest.statsPatches])].sort((a, b) => {
+    const [aMajor, aMinor] = a.split(".").map(Number);
+    const [bMajor, bMinor] = b.split(".").map(Number);
+    return bMajor - aMajor || bMinor - aMinor;
+  });
+  return { ...manifest, version, statsPatches };
 }
 
 export function mergeSeasonStatsPatch(patch, frontend = FRONTEND) {
@@ -165,12 +176,7 @@ export function mergeSeasonStatsPatch(patch, frontend = FRONTEND) {
     cpSync(path.join(snapshots, manifest.version), output, { recursive: true, mode: constants.COPYFILE_FICLONE });
     writePatch(output, patch, bundle);
     const version = snapshotVersion(output);
-    const statsPatches = [...new Set([patch, ...manifest.statsPatches])].sort((a, b) => {
-      const [aMajor, aMinor] = a.split(".").map(Number);
-      const [bMajor, bMinor] = b.split(".").map(Number);
-      return bMajor - aMajor || bMinor - aMinor;
-    });
-    const nextManifest = { ...manifest, version, statsPatches };
+    const nextManifest = patchManifest(manifest, patch, version);
     const destination = path.join(snapshots, version);
     if (!existsSync(destination)) renameSync(output, destination);
 
@@ -184,7 +190,11 @@ export function mergeSeasonStatsPatch(patch, frontend = FRONTEND) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+if (
+  process.argv[1] &&
+  existsSync(process.argv[1]) &&
+  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   try {
     const { version } = mergeSeasonStatsPatch(process.argv[2]);
     process.stdout.write(`Published ${process.argv[2]} in season-stats/${version}\n`);
