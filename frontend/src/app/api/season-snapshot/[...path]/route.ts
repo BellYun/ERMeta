@@ -1,0 +1,65 @@
+const MANIFEST_CACHE = "public, max-age=60, s-maxage=3600, stale-while-revalidate=3600";
+const IMMUTABLE_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
+
+function storageBase() {
+  const base = process.env.NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL?.trim().replace(/\/+$/, "");
+  if (base) return base;
+
+  const project = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const bucket = process.env.SUPABASE_SEASON_SNAPSHOT_BUCKET?.trim() || "season-stats";
+  return project && project + "/storage/v1/object/public/" + encodeURIComponent(bucket);
+}
+
+function isVersionedPath([hash, ...segments]: string[]) {
+  return (
+    /^[0-9a-f]{16}$/i.test(hash) &&
+    segments.length > 0 &&
+    segments.every(
+      (segment) => /^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(segment) && !segment.includes("..")
+    )
+  );
+}
+
+function errorResponse(status: 404 | 502) {
+  return new Response(null, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
+  const { path } = await params;
+  const isManifest = path.length === 1 && path[0] === "manifest.json";
+  if (!isManifest && !isVersionedPath(path)) return errorResponse(404);
+
+  const base = storageBase();
+  if (!base) return errorResponse(404);
+
+  const key = path.join("/");
+  try {
+    const upstream = await fetch(base + "/" + key, {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
+    });
+    if (upstream.status === 404) return errorResponse(404);
+    // Supabase Storage can report a missing object inside an HTTP 400 response.
+    if (upstream.status === 400) {
+      const detail = await upstream.json().catch(() => null);
+      if (
+        detail?.code === "NoSuchKey" ||
+        detail?.message === "Object not found" ||
+        String(detail?.statusCode) === "404"
+      ) {
+        return errorResponse(404);
+      }
+    }
+    if (upstream.status !== 200) return errorResponse(502);
+
+    return new Response(upstream.body, {
+      headers: {
+        "Cache-Control": isManifest ? MANIFEST_CACHE : IMMUTABLE_CACHE,
+        "Content-Type": key.endsWith(".gz") ? "application/gzip" : "application/json",
+      },
+    });
+  } catch {
+    return errorResponse(502);
+  }
+}

@@ -1,0 +1,180 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import manifest from "@/data/season-stats-snapshot.json";
+
+const base = "https://project.example/storage/v1/object/public/custom-bucket";
+const version = "abcdef0123456789";
+const remote = "/api/season-snapshot/";
+const local = "/data/season-stats/" + manifest.version + "/";
+const patch = manifest.statsPatches[0];
+const file = "stats/" + patch + ".json";
+const mockFetch = vi.fn<typeof fetch>();
+const json = (value: unknown) => Response.json(value);
+const pointer = (hash = version, patches = [patch]) =>
+  json({ version: hash, statsPatches: patches });
+const paths = () => mockFetch.mock.calls.map(([url]) => url);
+
+beforeEach(() => {
+  vi.resetModules();
+  mockFetch.mockReset();
+  vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", base + "///");
+  vi.stubGlobal("window", {});
+  vi.stubGlobal("fetch", mockFetch);
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("season snapshot pointer", () => {
+  it("keeps the bundled exports, local deduplication and unknown-patch behavior without a URL", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.example");
+    const { seasonSnapshot, seasonSnapshotPath, fetchSnapshotStatRows, fetchSeasonSnapshot } =
+      await import("@/lib/seasonSnapshot");
+    expect(seasonSnapshot).toEqual(manifest);
+    expect(seasonSnapshotPath(file)).toBe(local + file);
+    mockFetch
+      .mockResolvedValueOnce(json([1]))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+    expect(await Promise.all([fetchSnapshotStatRows(patch), fetchSnapshotStatRows(patch)])).toEqual(
+      [[1], [1]]
+    );
+    expect(await fetchSnapshotStatRows("unknown")).toEqual([]);
+    expect(await fetchSeasonSnapshot("absent.json")).toBeNull();
+    expect(paths()).toEqual([local + file, local + "absent.json"]);
+  });
+
+  it("uses absolute Storage URLs when rendering on the server", async () => {
+    vi.stubGlobal("window", undefined);
+    const { fetchSeasonSnapshot } = await import("@/lib/seasonSnapshot");
+    mockFetch.mockResolvedValueOnce(pointer()).mockResolvedValueOnce(json(["remote"]));
+    expect(await fetchSeasonSnapshot(file)).toEqual(["remote"]);
+    expect(paths()).toEqual([base + "/manifest.json", base + "/" + version + "/" + file]);
+  });
+
+  it("shares the pointer, discovers new remote patches and loads a new version after expiry", async () => {
+    const { fetchSnapshotStatRows, fetchSeasonSnapshot } = await import("@/lib/seasonSnapshot");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const newPatch = "99.1";
+    const newFile = "stats/" + newPatch + ".json";
+    const next = "0123456789abcdef";
+    mockFetch
+      .mockResolvedValueOnce(pointer(version, [newPatch]))
+      .mockResolvedValueOnce(json([1]))
+      .mockResolvedValueOnce(json({}))
+      .mockResolvedValueOnce(pointer(next, [newPatch]))
+      .mockResolvedValueOnce(json([2]));
+    const [rows] = await Promise.all([
+      fetchSnapshotStatRows(newPatch),
+      fetchSeasonSnapshot("character-stats/1.json"),
+    ]);
+    expect(rows).toEqual([1]);
+    expect(await fetchSnapshotStatRows(newPatch)).toEqual([1]);
+    vi.setSystemTime(Date.now() + 61_000);
+    expect(await fetchSnapshotStatRows(newPatch)).toEqual([2]);
+    expect(paths()).toEqual([
+      remote + "manifest.json",
+      remote + version + "/" + newFile,
+      remote + version + "/character-stats/1.json",
+      remote + "manifest.json",
+      remote + next + "/" + newFile,
+    ]);
+  });
+
+  it.each(["500", "network", "timeout", "unsafe version", "invalid patches"])(
+    "falls back for manifest %s",
+    async (mode) => {
+      const { fetchSeasonSnapshot } = await import("@/lib/seasonSnapshot");
+      if (mode === "network") mockFetch.mockRejectedValueOnce(new TypeError("offline"));
+      else if (mode === "timeout") {
+        vi.useFakeTimers();
+        mockFetch.mockImplementationOnce(
+          (_url, init) =>
+            new Promise((_resolve, reject) => {
+              init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason), {
+                once: true,
+              });
+            })
+        );
+        mockFetch.mockResolvedValueOnce(json(["local"]));
+        const result = fetchSeasonSnapshot(file);
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(await result).toEqual(["local"]);
+        expect(paths()).toEqual([remote + "manifest.json", local + file]);
+        return;
+      } else if (mode === "unsafe version") mockFetch.mockResolvedValueOnce(pointer("../x"));
+      else if (mode === "invalid patches")
+        mockFetch.mockResolvedValueOnce(pointer(version, ["../x"]));
+      else mockFetch.mockResolvedValueOnce(new Response(null, { status: 500 }));
+      mockFetch.mockResolvedValueOnce(json(["local"]));
+      expect(await fetchSeasonSnapshot(file)).toEqual(["local"]);
+      expect(paths()).toEqual([remote + "manifest.json", local + file]);
+    }
+  );
+
+  it("refreshes cached character history on the next lookup after the pointer expires", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const { fetchStats } = await import("@/components/features/character-analysis/utils");
+    const history = (totalGames: number) =>
+      json({
+        [patch]: {
+          rows: [
+            {
+              characterNum: 1,
+              bestWeapon: 1,
+              tier: "DIAMOND",
+              totalGames,
+              totalWins: 1,
+              totalTop3: 2,
+              totalRP: 10,
+              averageRank: 4,
+              patchVersion: patch,
+            },
+          ],
+          gamesByTier: { DIAMOND: totalGames },
+        },
+      });
+    mockFetch
+      .mockResolvedValueOnce(pointer())
+      .mockResolvedValueOnce(history(12))
+      .mockResolvedValueOnce(pointer("0000000000001234"))
+      .mockResolvedValueOnce(history(30));
+    expect((await fetchStats(1, patch, "DIAMOND"))?.totalGames).toBe(12);
+    expect((await fetchStats(1, patch, "DIAMOND"))?.totalGames).toBe(12);
+    vi.setSystemTime(Date.now() + 61_000);
+    expect((await fetchStats(1, patch, "DIAMOND"))?.totalGames).toBe(30);
+    expect(paths()).toHaveLength(4);
+  });
+
+  it("retries an unavailable remote file even after serving a local result", async () => {
+    const { fetchSnapshotStatRows } = await import("@/lib/seasonSnapshot");
+    mockFetch
+      .mockResolvedValueOnce(pointer())
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(json([1]))
+      .mockResolvedValueOnce(json([2]));
+    expect(await fetchSnapshotStatRows(patch)).toEqual([1]);
+    expect(await fetchSnapshotStatRows(patch)).toEqual([2]);
+    expect(paths()).toEqual([
+      remote + "manifest.json",
+      remote + version + "/" + file,
+      local + file,
+      remote + version + "/" + file,
+    ]);
+  });
+
+  it("does not issue a local request when the caller cancels the remote request", async () => {
+    const { fetchSeasonSnapshot } = await import("@/lib/seasonSnapshot");
+    const controller = new AbortController();
+    mockFetch.mockResolvedValueOnce(pointer()).mockImplementationOnce(async () => {
+      controller.abort();
+      throw controller.signal.reason;
+    });
+    await expect(fetchSeasonSnapshot(file, controller.signal)).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    expect(paths()).toHaveLength(2);
+  });
+});

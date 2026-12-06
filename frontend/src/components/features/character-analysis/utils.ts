@@ -3,7 +3,11 @@ import {
   selectCharacterStatRows,
   type CharacterStatsResponse,
 } from "@/lib/characterStatsShared";
-import { fetchSeasonSnapshot, type SnapshotStatRow } from "@/lib/seasonSnapshot";
+import {
+  fetchSeasonSnapshot,
+  seasonSnapshotCacheTtlMs,
+  type SnapshotStatRow,
+} from "@/lib/seasonSnapshot";
 import { expandCumulativeTier } from "@/utils/tier";
 
 export function mergeSuccessfulPatchStats(
@@ -37,24 +41,27 @@ type CharacterSnapshot = Record<
   { rows: SnapshotStatRow[]; gamesByTier: Record<string, number> }
 >;
 
-const characterRequests = new Map<number, Promise<CharacterSnapshot | null>>();
+const characterRequests = new Map<
+  number,
+  { request: Promise<CharacterSnapshot | null>; expires: number }
+>();
 const MAX_CACHED_CHARACTERS = 8;
 
 function readCharacterStats(characterCode: number) {
   const cached = characterRequests.get(characterCode);
-  if (cached) {
+  if (cached && cached.expires > Date.now()) {
     characterRequests.delete(characterCode);
     characterRequests.set(characterCode, cached);
-    return cached;
+    return cached.request;
   }
 
   const request = fetchSeasonSnapshot<CharacterSnapshot>(
     "character-stats/" + characterCode + ".json"
   ).catch((error) => {
-    if (characterRequests.get(characterCode) === request) characterRequests.delete(characterCode);
+    if (characterRequests.get(characterCode)?.request === request) characterRequests.delete(characterCode);
     throw error;
   });
-  characterRequests.set(characterCode, request);
+  characterRequests.set(characterCode, { request, expires: Date.now() + seasonSnapshotCacheTtlMs });
   if (characterRequests.size > MAX_CACHED_CHARACTERS) {
     const oldest = characterRequests.keys().next().value;
     if (oldest != null) characterRequests.delete(oldest);

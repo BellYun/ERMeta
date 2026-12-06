@@ -1,4 +1,5 @@
 import manifest from "@/data/season-stats-snapshot.json";
+import { isSnapshotPointer } from "@/lib/seasonSnapshotManifest.mjs";
 import { fetchStaticJson } from "@/lib/staticJson";
 
 export interface SnapshotStatRow {
@@ -19,29 +20,95 @@ export function seasonSnapshotPath(file: string): string {
   return "/data/season-stats/" + manifest.version + "/" + file;
 }
 
+type Pointer = Pick<typeof manifest, "version" | "statsPatches">;
+const base = process.env.NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL?.trim().replace(/\/+$/, "");
+export const hasRemoteSeasonSnapshot = Boolean(base);
+const remoteBase = typeof window === "undefined" ? base : "/api/season-snapshot";
+export const seasonSnapshotCacheTtlMs = hasRemoteSeasonSnapshot ? 60_000 : Infinity;
+
+// Share pointer lookups between callers, but give each file request its own abortable deadline.
+async function fetchRemoteJson<T>(file: string, signal?: AbortSignal): Promise<T | null> {
+  const controller = new AbortController();
+  const abort = () => controller.abort(signal?.reason);
+  const timer = setTimeout(() => controller.abort(), 3000);
+  signal?.addEventListener("abort", abort, { once: true });
+  try {
+    signal?.throwIfAborted();
+    return await fetchStaticJson<T>(remoteBase + "/" + file, controller.signal);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
+}
+
+let pointerCache: { expires: number; request: Promise<Pointer | null> } | undefined;
+
+function remotePointer(): Promise<Pointer | null> {
+  if (!pointerCache || Date.now() >= pointerCache.expires) {
+    const request = fetchRemoteJson<Pointer>("manifest.json")
+      .then((value) => (isSnapshotPointer(value) ? value : null))
+      .catch(() => null);
+    pointerCache = { request, expires: Date.now() + seasonSnapshotCacheTtlMs };
+  }
+  return pointerCache.request;
+}
+
 export async function fetchSeasonSnapshot<T>(
   file: string,
   signal?: AbortSignal
 ): Promise<T | null> {
+  if (hasRemoteSeasonSnapshot) {
+    signal?.throwIfAborted();
+    const pointer = await remotePointer();
+    signal?.throwIfAborted();
+    if (pointer) {
+      const data = await fetchRemoteJson<T>(pointer.version + "/" + file, signal).catch(() => null);
+      signal?.throwIfAborted();
+      if (data !== null) return data;
+    }
+  }
   return fetchStaticJson<T>(seasonSnapshotPath(file), signal);
 }
 
-const patchRequests = new Map<string, Promise<SnapshotStatRow[]>>();
+type RowRequests = Map<string, Promise<SnapshotStatRow[]>>;
+const localRows: RowRequests = new Map();
+let remoteRows: { version: string; requests: RowRequests } | undefined;
 
-export function fetchSnapshotStatRows(patch: string): Promise<SnapshotStatRow[]> {
-  if (!manifest.statsPatches.includes(patch)) return Promise.resolve([]);
-  const cached = patchRequests.get(patch);
+function cachedRows(
+  cache: RowRequests,
+  patch: string,
+  load: () => Promise<SnapshotStatRow[] | null>
+) {
+  const cached = cache.get(patch);
   if (cached) return cached;
-
-  const request = fetchSeasonSnapshot<SnapshotStatRow[]>("stats/" + patch + ".json")
+  const request = load()
     .then((rows) => {
-      if (!rows) throw new Error("statistics_snapshot_missing_patch");
+      if (!Array.isArray(rows)) throw new Error("statistics_snapshot_missing_patch");
       return rows;
     })
     .catch((error) => {
-      patchRequests.delete(patch);
+      cache.delete(patch);
       throw error;
     });
-  patchRequests.set(patch, request);
+  cache.set(patch, request);
   return request;
+}
+
+export async function fetchSnapshotStatRows(patch: string): Promise<SnapshotStatRow[]> {
+  const file = "stats/" + patch + ".json";
+  const pointer = hasRemoteSeasonSnapshot ? await remotePointer() : null;
+  if (pointer?.statsPatches.includes(patch)) {
+    if (remoteRows?.version !== pointer.version) {
+      remoteRows = { version: pointer.version, requests: new Map() };
+    }
+    try {
+      return await cachedRows(remoteRows.requests, patch, () =>
+        fetchRemoteJson(pointer.version + "/" + file)
+      );
+    } catch {
+      // Keep a transient failure out of the immutable remote version's row cache.
+    }
+  }
+  if (!manifest.statsPatches.includes(patch)) return [];
+  return cachedRows(localRows, patch, () => fetchStaticJson(seasonSnapshotPath(file)));
 }
