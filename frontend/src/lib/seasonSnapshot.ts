@@ -21,7 +21,26 @@ export function seasonSnapshotPath(file: string): string {
 }
 
 type Pointer = Pick<typeof manifest, "version" | "statsPatches">;
-const base = process.env.NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL?.trim().replace(/\/+$/, "");
+
+function resolveSnapshotBase(): string | undefined {
+  const explicit = process.env.NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL?.trim().replace(/\/+$/, "");
+  if (explicit) {
+    const normalized = explicit.toLowerCase();
+    if (normalized === "off" || normalized === "false" || normalized === "local") return undefined;
+    return explicit;
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
+  if (!supabaseUrl) return undefined;
+
+  const bucket =
+    process.env.NEXT_PUBLIC_SUPABASE_SEASON_SNAPSHOT_BUCKET?.trim() ||
+    process.env.SUPABASE_SEASON_SNAPSHOT_BUCKET?.trim() ||
+    "season-stats";
+  return `${supabaseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}`;
+}
+
+const base = resolveSnapshotBase();
 export const hasRemoteSeasonSnapshot = Boolean(base);
 const remoteBase = typeof window === "undefined" ? base : "/api/season-snapshot";
 export const seasonSnapshotCacheTtlMs = hasRemoteSeasonSnapshot ? 60_000 : Infinity;
