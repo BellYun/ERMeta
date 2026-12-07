@@ -30,7 +30,7 @@ afterEach(() => {
 describe("season snapshot pointer", () => {
   it("keeps the bundled exports, local deduplication and unknown-patch behavior without a URL", async () => {
     vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "");
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.example");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     const { seasonSnapshot, seasonSnapshotPath, fetchSnapshotStatRows, fetchSeasonSnapshot } =
       await import("@/lib/seasonSnapshot");
     expect(seasonSnapshot).toEqual(manifest);
@@ -44,6 +44,30 @@ describe("season snapshot pointer", () => {
     expect(await fetchSnapshotStatRows("unknown")).toEqual([]);
     expect(await fetchSeasonSnapshot("absent.json")).toBeNull();
     expect(paths()).toEqual([local + file, local + "absent.json"]);
+  });
+
+  it("derives the remote Storage URL from NEXT_PUBLIC_SUPABASE_URL when explicit URL is omitted", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.example");
+    vi.stubGlobal("window", undefined);
+    const { hasRemoteSeasonSnapshot, fetchSeasonSnapshot } = await import("@/lib/seasonSnapshot");
+    expect(hasRemoteSeasonSnapshot).toBe(true);
+    mockFetch.mockResolvedValueOnce(pointer()).mockResolvedValueOnce(json(["derived"]));
+    expect(await fetchSeasonSnapshot(file)).toEqual(["derived"]);
+    expect(paths()).toEqual([
+      "https://project.example/storage/v1/object/public/season-stats/manifest.json",
+      "https://project.example/storage/v1/object/public/season-stats/" + version + "/" + file,
+    ]);
+  });
+
+  it("disables remote snapshots when NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL is set to off", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "off");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.example");
+    const { hasRemoteSeasonSnapshot, fetchSeasonSnapshot } = await import("@/lib/seasonSnapshot");
+    expect(hasRemoteSeasonSnapshot).toBe(false);
+    mockFetch.mockResolvedValueOnce(json(["local-only"]));
+    expect(await fetchSeasonSnapshot(file)).toEqual(["local-only"]);
+    expect(paths()).toEqual([local + file]);
   });
 
   it("uses absolute Storage URLs when rendering on the server", async () => {

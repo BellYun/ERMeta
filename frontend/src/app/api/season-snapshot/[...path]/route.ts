@@ -3,10 +3,17 @@ const IMMUTABLE_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable"
 
 function storageBase() {
   const base = process.env.NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL?.trim().replace(/\/+$/, "");
-  if (base) return base;
+  if (base) {
+    const normalized = base.toLowerCase();
+    if (normalized === "off" || normalized === "false" || normalized === "local") return undefined;
+    return base;
+  }
 
   const project = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
-  const bucket = process.env.SUPABASE_SEASON_SNAPSHOT_BUCKET?.trim() || "season-stats";
+  const bucket =
+    process.env.NEXT_PUBLIC_SUPABASE_SEASON_SNAPSHOT_BUCKET?.trim() ||
+    process.env.SUPABASE_SEASON_SNAPSHOT_BUCKET?.trim() ||
+    "season-stats";
   return project && project + "/storage/v1/object/public/" + encodeURIComponent(bucket);
 }
 
