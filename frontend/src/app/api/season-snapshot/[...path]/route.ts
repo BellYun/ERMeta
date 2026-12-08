@@ -27,8 +27,10 @@ function isVersionedPath([hash, ...segments]: string[]) {
   );
 }
 
-function errorResponse(status: 404 | 502) {
-  return new Response(null, { status, headers: { "Cache-Control": "no-store" } });
+function errorResponse(status: 404 | 502, reason?: string) {
+  const headers: Record<string, string> = { "Cache-Control": "no-store" };
+  if (reason) headers["x-snapshot-reason"] = reason;
+  return new Response(null, { status, headers });
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -36,15 +38,24 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   const isManifest = path.length === 1 && path[0] === "manifest.json";
   if (!isManifest && !isVersionedPath(path)) return errorResponse(404);
 
-  const base = storageBase();
+  const base = storageBase()?.replace(/^["']|["']$/g, "");
   if (!base) return errorResponse(404);
 
   const key = path.join("/");
+  const controller = new AbortController();
+  const abort = () => controller.abort(request.signal.reason);
+  const timer = setTimeout(() => controller.abort(), 10_000);
+  if (request.signal.aborted) {
+    clearTimeout(timer);
+    return errorResponse(502, "aborted");
+  }
+  request.signal.addEventListener("abort", abort, { once: true });
+
   try {
     const upstream = await fetch(base + "/" + key, {
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
+      signal: controller.signal,
     });
     if (upstream.status === 404) return errorResponse(404);
     // Supabase Storage can report a missing object inside an HTTP 400 response.
@@ -58,7 +69,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
         return errorResponse(404);
       }
     }
-    if (upstream.status !== 200) return errorResponse(502);
+    if (upstream.status !== 200) {
+      const reason = `upstream_${upstream.status}`;
+      console.error("[season-snapshot] upstream error:", reason, key);
+      return errorResponse(502, reason);
+    }
 
     return new Response(upstream.body, {
       headers: {
@@ -66,7 +81,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
         "Content-Type": key.endsWith(".gz") ? "application/gzip" : "application/json",
       },
     });
-  } catch {
-    return errorResponse(502);
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "UnknownError";
+    const reason = `fetch_${name}`;
+    console.error("[season-snapshot] fetch failed:", reason, key);
+    return errorResponse(502, reason);
+  } finally {
+    clearTimeout(timer);
+    request.signal.removeEventListener("abort", abort);
   }
 }
