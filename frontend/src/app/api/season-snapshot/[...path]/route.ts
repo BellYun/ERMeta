@@ -1,20 +1,35 @@
 const MANIFEST_CACHE = "public, max-age=60, s-maxage=3600, stale-while-revalidate=3600";
 const IMMUTABLE_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
 
+function isHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 function storageBase() {
-  const base = process.env.NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL?.trim().replace(/\/+$/, "");
+  const base = process.env.NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL?.trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\/+$/, "");
   if (base) {
     const normalized = base.toLowerCase();
     if (normalized === "off" || normalized === "false" || normalized === "local") return undefined;
-    return base;
+    if (isHttpUrl(base)) return base;
   }
 
-  const project = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const project = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\/+$/, "");
+  if (!project || !isHttpUrl(project)) return undefined;
+
   const bucket =
     process.env.NEXT_PUBLIC_SUPABASE_SEASON_SNAPSHOT_BUCKET?.trim() ||
     process.env.SUPABASE_SEASON_SNAPSHOT_BUCKET?.trim() ||
     "season-stats";
-  return project && project + "/storage/v1/object/public/" + encodeURIComponent(bucket);
+  return project + "/storage/v1/object/public/" + encodeURIComponent(bucket);
 }
 
 function isVersionedPath([hash, ...segments]: string[]) {
@@ -54,7 +69,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   try {
     const upstream = await fetch(base + "/" + key, {
       cache: "no-store",
-      redirect: "error",
       signal: controller.signal,
     });
     if (upstream.status === 404) return errorResponse(404);
@@ -83,8 +97,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
     });
   } catch (error) {
     const name = error instanceof Error ? error.name : "UnknownError";
-    const reason = `fetch_${name}`;
-    console.error("[season-snapshot] fetch failed:", reason, key);
+    const cause = error instanceof Error ? (error as Error & { cause?: { code?: string } }).cause : undefined;
+    const code = cause?.code ? `_${cause.code}` : "";
+    const reason = `fetch_${name}${code}`.replace(/[^a-zA-Z0-9_.-]/g, "");
+    console.error("[season-snapshot] fetch failed:", reason, key, error);
     return errorResponse(502, reason);
   } finally {
     clearTimeout(timer);
