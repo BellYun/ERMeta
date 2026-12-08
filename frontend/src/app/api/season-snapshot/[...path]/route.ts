@@ -1,3 +1,5 @@
+export const preferredRegion = "icn1";
+
 const MANIFEST_CACHE = "public, max-age=60, s-maxage=3600, stale-while-revalidate=3600";
 const IMMUTABLE_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
 
