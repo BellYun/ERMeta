@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStatsPatchVersions } from "@/data/patch-notes";
 import { getCacheHeaders, NO_CACHE_HEADERS } from "@/lib/cache";
-import { comparePatchVersionsDescending, isPublicPatchVersion } from "@/lib/publicPatchVersion";
+import {
+  comparePatchVersionsDescending,
+  isPublicStatsPatchVersion,
+} from "@/lib/publicPatchVersion";
 import { createServerClient } from "@/lib/supabase";
 
 export const revalidate = 3600; // L1: 1시간 서버 캐시
@@ -26,7 +29,7 @@ export async function GET(request: NextRequest) {
     }
 
     const { data, error } = await query;
-    const publicPatches = (data ?? []).filter((patch) => isPublicPatchVersion(patch.version));
+    const publicPatches = (data ?? []).filter((patch) => isPublicStatsPatchVersion(patch.version));
 
     if (!error && publicPatches.length > 0) {
       const patches = publicPatches.slice(0, limit).map((patch) => patch.version);
@@ -46,7 +49,7 @@ export async function GET(request: NextRequest) {
     }
 
     const patches = [...new Set((statsData ?? []).map((r) => r.patchVersion as string))]
-      .filter(isPublicPatchVersion)
+      .filter(isPublicStatsPatchVersion)
       .sort(comparePatchVersionsDescending)
       .slice(0, limit);
 

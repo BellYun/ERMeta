@@ -1,4 +1,8 @@
-import { comparePatchVersionsDescending, isPublicPatchVersion } from "@/lib/publicPatchVersion";
+import {
+  FORECAST_PATCH_VERSION,
+  comparePatchVersionsDescending,
+  isPublicPatchVersion,
+} from "@/lib/publicPatchVersion";
 import { PATCH_NOTES as PATCH_10_1 } from "./10.1";
 import type { ChangeType, CharacterPatchNote } from "./10.1";
 import { PATCH_NOTES as PATCH_10_2 } from "./10.2";
@@ -26,6 +30,7 @@ import { PATCH_NOTES as PATCH_12_7 } from "./12.7";
 import { PATCH_NOTES as PATCH_13_0 } from "./13.0";
 import { PATCH_NOTES as PATCH_13_1 } from "./13.1";
 import { PATCH_NOTES as PATCH_13_2 } from "./13.2";
+import { PATCH_NOTES as PATCH_13_3 } from "./13.3";
 
 export type { ChangeType, PatchChange, CharacterPatchNote } from "./10.1";
 
@@ -56,6 +61,7 @@ export const PATCH_NOTES: CharacterPatchNote[] = [
   ...PATCH_13_0,
   ...PATCH_13_1,
   ...PATCH_13_2,
+  ...PATCH_13_3,
 ];
 
 export function getCharacterPatchNote(
@@ -81,7 +87,8 @@ export function getCharacterPatchHistory(characterCode: number): CharacterPatchN
 }
 
 // 통계 계산에서 제외할 패치 (표본/메타가 왜곡된 프리시즌 등). 패치노트 이력에는 그대로 노출.
-export const STATS_EXCLUDED_PATCHES = new Set(["11.0", "12.0", "13.0"]);
+export const PRESEASON_PATCHES = new Set(["11.0", "12.0", "13.0"]);
+export const STATS_EXCLUDED_PATCHES = new Set([...PRESEASON_PATCHES, FORECAST_PATCH_VERSION]);
 
 export function isStatsExcludedPatch(patch: string): boolean {
   return STATS_EXCLUDED_PATCHES.has(patch);

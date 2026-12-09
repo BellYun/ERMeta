@@ -6,7 +6,7 @@ import {
   aggregateSkillOrderChoices,
   aggregateTacticalSkillChoices,
 } from "@/lib/characterBuildChoices";
-import { isPublicPatchVersion } from "@/lib/publicPatchVersion";
+import { isPublicStatsPatchVersion } from "@/lib/publicPatchVersion";
 import { getAverageRP, getFixedEntryCost } from "@/lib/rpMetric";
 import { fetchSeasonSnapshot } from "@/lib/seasonSnapshot";
 import { buildTraitMainGroups } from "@/lib/traitBuildStats";
@@ -78,7 +78,7 @@ function readBuildSnapshot<T>(
   signal?: AbortSignal
 ): Promise<T | null> {
   if (
-    !isPublicPatchVersion(patchVersion) ||
+    !isPublicStatsPatchVersion(patchVersion) ||
     !Number.isSafeInteger(characterCode) ||
     characterCode <= 0
   ) {

@@ -32,14 +32,14 @@ import {
 import { buildHomeMetaView, DEFAULT_HOME_TIER, type HomeMetaStatRow } from "@/lib/homeMetaShared";
 
 describe("character patch history", () => {
-  it("keeps versions above 13.2 out of the public catalog and character history", () => {
+  it("keeps versions above 13.3 out of the public catalog and character history", () => {
     const lastPatchNote = getCharacterPatchHistory(5)[0];
-    PATCH_NOTES.push({ ...lastPatchNote, patch: "13.3" }, { ...lastPatchNote, patch: "14.0" });
+    PATCH_NOTES.push({ ...lastPatchNote, patch: "13.4" }, { ...lastPatchNote, patch: "14.0" });
 
     try {
-      expect(getAllPatchVersions()[0]).toBe("13.2");
+      expect(getAllPatchVersions()[0]).toBe("13.3");
       expect(getVisibleStatsPatchVersions()[0]).toBe("13.2");
-      expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("13.3");
+      expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("13.4");
       expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("14.0");
     } finally {
       PATCH_NOTES.splice(-2);
@@ -561,13 +561,14 @@ describe("12.7 publication", () => {
 
 describe("13.0–13.2 patch notes", () => {
   it("publishes the preseason notes while excluding 13.0 from stats", () => {
-    expect(getAllPatchVersions().slice(0, 4)).toEqual(["13.2", "13.1", "13.0", "12.7"]);
+    expect(getAllPatchVersions().slice(0, 5)).toEqual(["13.3", "13.2", "13.1", "13.0", "12.7"]);
     expect(getStatsPatchVersions().slice(0, 3)).toEqual(["13.2", "13.1", "12.7"]);
     expect(getVisibleStatsPatchVersions()).not.toContain("13.0");
-    expect(getCharacterPatchHistory(22).slice(0, 2).map((note) => note.patch)).toEqual([
-      "13.2",
-      "13.0",
-    ]);
+    expect(
+      getCharacterPatchHistory(22)
+        .slice(0, 2)
+        .map((note) => note.patch)
+    ).toEqual(["13.2", "13.0"]);
   });
 
   it.each([

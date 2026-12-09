@@ -17,6 +17,7 @@ import supportsData from "../../public/data/lab/supports.json";
 import tanksData from "../../public/data/lab/tanks.json";
 import warriorsData from "../../public/data/lab/warriors.json";
 import { isPatchPageTestFixtureMode } from "./patchPageCache";
+import { FORECAST_PATCH_VERSION } from "./publicPatchVersion";
 
 const ANALYSIS_TIER = "DIAMOND_PLUS";
 const ANALYSIS_TIERS = ["DIAMOND_PLUS", "MITHRIL_PLUS"] as const;
@@ -506,7 +507,7 @@ function buildAsOfLabel() {
 
 export function getPatchAnalysisVersions(): string[] {
   const patches = new Set(getStatsPatchVersions());
-  return PATCH_ANALYSIS_VERSIONS.filter((patch) => patches.has(patch));
+  return [FORECAST_PATCH_VERSION, ...PATCH_ANALYSIS_VERSIONS.filter((patch) => patches.has(patch))];
 }
 
 async function fetchPatchAnalysisData(requestedPatch?: string): Promise<PatchAnalysisData> {
@@ -609,7 +610,9 @@ async function fetchPatchAnalysisData(requestedPatch?: string): Promise<PatchAna
 }
 
 export async function getPatchAnalysisData(version?: string): Promise<PatchAnalysisData> {
-  const patchVersion = version ?? getPatchAnalysisVersions()[0] ?? "";
+  if (version === FORECAST_PATCH_VERSION)
+    throw new Error(`No post-patch observations for ${version}`);
+  const patchVersion = version ?? PATCH_ANALYSIS_VERSIONS[0];
   if (isPatchPageTestFixtureMode()) return fetchPatchAnalysisData(patchVersion);
   // 같은 패치의 계산 결과를 모든 언어와 서버 인스턴스에서 재사용한다.
   return unstable_cache(
