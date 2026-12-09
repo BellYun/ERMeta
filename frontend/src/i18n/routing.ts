@@ -1,9 +1,25 @@
 import { defineRouting } from "next-intl/routing";
 import type { SupportedLanguage } from "@/lib/detectLanguage";
+import { FORECAST_PATCH_VERSION } from "@/lib/publicPatchVersion";
 
 export const ROUTE_LOCALES = ["ko", "en", "ja"] as const;
 export type ActiveRouteLocale = (typeof ROUTE_LOCALES)[number];
 export type RouteLocale = ActiveRouteLocale | "zh-Hans" | "zh-Hant";
+
+export const PATCH_PAGE_LOCALES = [...ROUTE_LOCALES, "zh-Hans", "zh-Hant"] as const;
+
+export function isPatchPageLocale(locale: string, version: string): locale is RouteLocale {
+  return (
+    isRouteLocale(locale) ||
+    (version === FORECAST_PATCH_VERSION && (locale === "zh-Hans" || locale === "zh-Hant"))
+  );
+}
+
+export function patchDataLanguage(locale: RouteLocale) {
+  if (locale === "zh-Hans") return "ChineseSimplified";
+  if (locale === "zh-Hant") return "ChineseTraditional";
+  return LANGUAGE_BY_ROUTE_LOCALE[locale];
+}
 
 export const DEFAULT_ROUTE_LOCALE: RouteLocale = "ko";
 

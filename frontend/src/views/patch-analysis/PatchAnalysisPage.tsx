@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { SiteContentAd } from "@/components/ads/SiteContentAd";
+import { ForecastAnalysisView } from "@/components/features/patch-analysis/ForecastAnalysisView";
 import { ChangeTypeBadgeStatic } from "@/components/features/patches/ChangeTypeBadgeStatic";
 import { PATCH_12_4_SOURCE } from "@/data/12.4-balance-context";
 import { PATCH_12_5_SOURCE } from "@/data/12.5-balance-context";
@@ -18,6 +19,7 @@ import {
   getCharacterMiniWebpUrl,
   resolveCharacterName,
 } from "@/lib/characterMap";
+import { getForecastCopy } from "@/lib/forecastAnalysis";
 import { getPatchPageMetaStats } from "@/lib/homeMetaServer";
 import { isHomeMetaTargetReady } from "@/lib/homeMetaShared";
 import {
@@ -26,6 +28,7 @@ import {
   type PatchCharacterDelta,
   type PatchRoleMetric,
 } from "@/lib/patchAnalysis";
+import { FORECAST_PATCH_VERSION } from "@/lib/publicPatchVersion";
 import { loadL10nMap } from "@/lib/serverL10n";
 import { BASE_URL } from "@/lib/siteMetadata";
 import { cn } from "@/lib/utils";
@@ -951,7 +954,20 @@ function getRoleLabel(locale: RouteLocale, role: string) {
   return ROLE_LABELS[locale][role] ?? role;
 }
 
-export async function generateMetadata(version?: string): Promise<Metadata> {
+export async function generateMetadata(
+  version = getPatchAnalysisVersions()[0],
+  locale: RouteLocale = "ko"
+): Promise<Metadata> {
+  if (version === FORECAST_PATCH_VERSION) {
+    const copy = await getForecastCopy(locale);
+    return {
+      title: copy.title,
+      description: copy.intro,
+      alternates: { canonical: `/patch-analysis/${version}` },
+      openGraph: { title: copy.title, description: copy.intro, type: "article" },
+      robots: { index: true, follow: true },
+    };
+  }
   const data = await getPatchAnalysisData(version);
   const pathname = `/patch-analysis/${data.currentPatch}`;
 
@@ -1659,9 +1675,10 @@ function getEntryRoles(entry: PatchCharacterDelta) {
 }
 
 export default async function PatchAnalysisPage({
-  version,
+  version = getPatchAnalysisVersions()[0],
   locale = "ko",
 }: PatchAnalysisPageProps = {}) {
+  if (version === FORECAST_PATCH_VERSION) return <ForecastAnalysisView locale={locale} />;
   const data = await getPatchAnalysisData(version);
   const copy = PATCH_ANALYSIS_COPY[locale];
   const l10n = loadL10nMap(LANGUAGE_BY_ROUTE_LOCALE[locale]);
@@ -1678,9 +1695,7 @@ export default async function PatchAnalysisPage({
   const isPatch126 = data.currentPatch === "12.6";
   const isPatch127 = data.currentPatch === "12.7";
   const targetStats =
-    isPatch125 || isPatch126 || isPatch127
-      ? await getPatchPageMetaStats(data.currentPatch)
-      : null;
+    isPatch125 || isPatch126 || isPatch127 ? await getPatchPageMetaStats(data.currentPatch) : null;
   const isPreviewPatch =
     isPatch124 ||
     ((isPatch125 || isPatch126 || isPatch127) &&

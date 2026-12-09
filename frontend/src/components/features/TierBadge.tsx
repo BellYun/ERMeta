@@ -40,14 +40,16 @@ interface TierBadgeProps {
   tier: Tier | string;
   className?: string;
   /** 'number'일 경우 '1', '2' 등 숫자만, 'full'일 경우 '1티어', '2티어' */
-  format?: "full" | "number";
+  format?: "full" | "number" | "letter";
 }
 
 export function TierBadge({ tier, className, format = "full" }: TierBadgeProps) {
   const displayLabel =
     format === "number"
       ? (TIER_DISPLAY_NAMES[tier] || tier).replace("티어", "")
-      : TIER_DISPLAY_NAMES[tier] || tier;
+      : format === "letter"
+        ? tier
+        : TIER_DISPLAY_NAMES[tier] || tier;
 
   return (
     <span

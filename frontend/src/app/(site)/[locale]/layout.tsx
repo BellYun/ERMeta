@@ -11,12 +11,21 @@ import { L10nProvider } from "@/components/L10nProvider";
 import { RootDocumentExtras } from "@/components/RootDocumentExtras";
 import { ThemeInitScript } from "@/components/ThemeInitScript";
 import { getAllPatchVersions } from "@/data/patch-notes";
-import { LANGUAGE_BY_ROUTE_LOCALE, ROUTE_LOCALES, isRouteLocale } from "@/i18n/routing";
+import {
+  LANGUAGE_BY_ROUTE_LOCALE,
+  ROUTE_LOCALES,
+  isRouteLocale,
+  PATCH_PAGE_LOCALES,
+} from "@/i18n/routing";
 import { geistSans } from "@/lib/geistFont";
 import { getPatchAnalysisVersions } from "@/lib/patchAnalysis";
 import { loadL10nSeed } from "@/lib/serverL10n";
 import { buildSiteMetadata, buildWebsiteStructuredData } from "@/lib/siteMetadata";
-import { HTML_LANG_BY_LANGUAGE, loadIntlMessages } from "@/lib/staticIntl";
+import { loadLocaleMessages } from "@/lib/staticIntl";
+
+function isLayoutLocale(locale: string): locale is (typeof PATCH_PAGE_LOCALES)[number] {
+  return PATCH_PAGE_LOCALES.some((candidate) => candidate === locale);
+}
 
 interface LocaleLayoutProps {
   children: ReactNode;
@@ -30,7 +39,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LocaleLayoutProps): Promise<Metadata> {
   const { locale } = await params;
 
-  if (!isRouteLocale(locale)) {
+  if (!isLayoutLocale(locale)) {
     notFound();
   }
 
@@ -40,17 +49,17 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params;
 
-  if (!isRouteLocale(locale)) {
+  if (!isLayoutLocale(locale)) {
     notFound();
   }
 
   setRequestLocale(locale);
 
   const language = LANGUAGE_BY_ROUTE_LOCALE[locale];
-  const initialMessages = await loadIntlMessages(language);
+  const initialMessages = await loadLocaleMessages(locale);
   const structuredData = buildWebsiteStructuredData(language, locale, initialMessages);
   const initialL10nSeed = loadL10nSeed(language);
-  const htmlLang = HTML_LANG_BY_LANGUAGE[language] ?? "ko";
+  const htmlLang = locale;
   const currentPatch = getAllPatchVersions()[0] ?? "";
   const patchAnalysisPatch = getPatchAnalysisVersions()[0] ?? "";
 
@@ -71,7 +80,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             messages={initialMessages}
             currentPatch={currentPatch}
             patchAnalysisPatch={patchAnalysisPatch}
-            routeLocale={locale}
+            routeLocale={isRouteLocale(locale) ? locale : "en"}
           >
             {children}
           </AppFrame>

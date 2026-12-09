@@ -5,7 +5,9 @@ import { DEFAULT_LANGUAGE, type SupportedLanguage } from "@/lib/detectLanguage";
 
 const L10N_SEED_PREFIXES = ["Character/Name/", "WeaponType/", "Trait/Name/"] as const;
 
-export function loadL10nRecord(language: SupportedLanguage): Record<string, string> | undefined {
+type DataLanguage = SupportedLanguage | "ChineseSimplified" | "ChineseTraditional";
+
+export function loadL10nRecord(language: DataLanguage): Record<string, string> | undefined {
   try {
     const filePath = join(process.cwd(), `public/l10n/${language}.json`);
     const raw = readFileSync(filePath, "utf-8");
@@ -23,7 +25,7 @@ export function loadL10nRecord(language: SupportedLanguage): Record<string, stri
   }
 }
 
-export function loadL10nMap(language: SupportedLanguage): Map<string, string> {
+export function loadL10nMap(language: DataLanguage): Map<string, string> {
   return new Map(Object.entries(loadL10nRecord(language) ?? {}));
 }
 
