@@ -12,6 +12,7 @@ import {
   DEFAULT_HOME_TIER,
   type HomeMetaStats,
 } from "@/lib/homeMetaShared";
+import { getPatchAnalysisVersions } from "@/lib/patchAnalysis";
 import { FORECAST_PATCH_VERSION } from "@/lib/publicPatchVersion";
 import { localizeRoutePath } from "@/lib/seoLocales";
 import { HomeAdPlacementSlot } from "./HomeAdPlacementSlot";
@@ -33,9 +34,12 @@ export async function PatchHomePage({
   const t = await getTranslations({ locale, namespace: "patchHome" });
   const view = buildHomeMetaView(homeMetaStats, DEFAULT_HOME_TIER);
   const rankingsHref = localizeRoutePath("/rankings", locale);
+  const latestAnalysisPatch = getPatchAnalysisVersions()[0];
   const forecastPatch = getPatchTierForecastVersions()[0];
   const forecastStats =
-    forecastPatch && forecastPatch !== homeMetaStats.patchVersion
+    latestAnalysisPatch !== FORECAST_PATCH_VERSION &&
+    forecastPatch &&
+    forecastPatch !== homeMetaStats.patchVersion
       ? await getPatchPageMetaStats(forecastPatch).catch(() =>
           createEmptyHomeMetaStats(forecastPatch)
         )
@@ -52,7 +56,7 @@ export async function PatchHomePage({
           <p className="patch-home__kicker">ER&amp;GG · {t("patch", { patch: currentPatch })}</p>
           <h1 id="home-entry-title">{t("welcomeTitle")}</h1>
           {canRenderAdSlot(ADSENSE_SLOTS.homeRanking) ? <HomeAdPlacementSlot /> : null}
-          {forecastPatch === FORECAST_PATCH_VERSION ? (
+          {latestAnalysisPatch === FORECAST_PATCH_VERSION ? (
             <HomePatchAnalysisPreview locale={locale} />
           ) : forecastPatch ? (
             <PatchForecastComparison
