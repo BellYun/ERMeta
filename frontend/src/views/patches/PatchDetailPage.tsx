@@ -9,27 +9,27 @@ import { SiteContentAd } from "@/components/ads/SiteContentAd";
 import { ChangeTypeBadgeStatic } from "@/components/features/patches/ChangeTypeBadgeStatic";
 import { Patch126Intro, Patch126Extras } from "@/components/features/patches/Patch126Overview";
 import { Patch127Intro, Patch127Extras } from "@/components/features/patches/Patch127Overview";
+import { Patch133Overview, Patch133Extras } from "@/components/features/patches/Patch133Overview";
 import {
   PatchNotesBrowser,
   PatchVersionSelect,
 } from "@/components/features/patches/PatchNotesBrowser";
-import { TierBadge } from "@/components/features/TierBadge";
 import { PATCH_12_4_BALANCE_CONTEXT, PATCH_12_4_SOURCE } from "@/data/12.4-balance-context";
 import { PATCH_12_5_BALANCE_CONTEXT, PATCH_12_5_SOURCE } from "@/data/12.5-balance-context";
+import { PATCH_13_3_INTENT } from "@/data/13.3";
 import { hasPatchChangeLocalization, localizePatchNotes } from "@/data/patch-note-localization";
 import { getAllPatchVersions, getNotesByPatch, getPatchSummary } from "@/data/patch-notes";
-import { getCharacterTierForecasts } from "@/data/patch-tier-forecasts";
 import { Link } from "@/i18n/navigation";
-import { LANGUAGE_BY_ROUTE_LOCALE, type RouteLocale } from "@/i18n/routing";
+import { patchDataLanguage, isRouteLocale, type RouteLocale } from "@/i18n/routing";
 import {
   buildFallbackMap,
   getCharacterMiniWebpUrl,
   resolveCharacterName,
 } from "@/lib/characterMap";
-import type { Tier } from "@/lib/design-tokens";
+import { getForecastCopy } from "@/lib/forecastAnalysis";
+import { FORECAST_PATCH_VERSION } from "@/lib/publicPatchVersion";
 import { loadL10nMap } from "@/lib/serverL10n";
 import { getStaticTranslator } from "@/lib/staticIntl";
-import { resolveWeaponName } from "@/lib/weaponMap";
 
 export const dynamicParams = false;
 
@@ -114,37 +114,6 @@ function PatchValueSummary({
   );
 }
 
-function TierForecastResult({
-  tierLow,
-  tierMid,
-  tierHigh,
-  label,
-}: {
-  tierLow: Tier;
-  tierMid: Tier;
-  tierHigh: Tier;
-  label: string;
-}) {
-  const hasRange = tierLow !== tierHigh;
-
-  if (!hasRange) {
-    return <TierBadge tier={tierMid} className="h-8 min-w-8 text-sm ring-2" />;
-  }
-
-  return (
-    <span className="inline-flex items-center gap-1.5" aria-label={label}>
-      <TierBadge tier={tierHigh} className="h-8 min-w-8 text-sm ring-2" />
-      <span
-        className="font-mono text-base font-bold text-[var(--color-muted-foreground)]"
-        aria-hidden="true"
-      >
-        ~
-      </span>
-      <TierBadge tier={tierLow} className="h-8 min-w-8 text-sm ring-2" />
-    </span>
-  );
-}
-
 export function generateStaticParams() {
   return getAllPatchVersions().map((version) => ({ version }));
 }
@@ -158,7 +127,7 @@ export async function generateMetadata({ params, locale = "ko" }: PageProps): Pr
   const { version } = await params;
   if (!getAllPatchVersions().includes(version)) return {};
 
-  const t = await getStaticTranslator("patches", LANGUAGE_BY_ROUTE_LOCALE[locale]);
+  const t = await getStaticTranslator("patches", patchDataLanguage(locale));
   const summary = getPatchSummary(version);
   const title = t("detailTitle", { patch: version });
   const description = t("detailDescription", {
@@ -182,13 +151,16 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
   const versions = getAllPatchVersions();
   if (!versions.includes(version)) notFound();
 
-  const language = LANGUAGE_BY_ROUTE_LOCALE[locale];
-  const t = await getStaticTranslator("patches", language);
-  const tPatch = await getStaticTranslator("characterPatch", language);
+  const language = patchDataLanguage(locale);
+  const [t, tPatch, forecastCopy] = await Promise.all([
+    getStaticTranslator("patches", language),
+    getStaticTranslator("characterPatch", language),
+    version === FORECAST_PATCH_VERSION ? getForecastCopy(locale) : null,
+  ]);
   const summary = getPatchSummary(version);
   const notes = localizePatchNotes(getNotesByPatch(version), locale);
-  const showDetailedPatchNotes = locale === "ko" || hasPatchChangeLocalization(version, locale);
-  const showTierForecastReasons = locale === "ko";
+  const showDetailedPatchNotes =
+    !!forecastCopy || locale === "ko" || hasPatchChangeLocalization(version, locale);
   const l10n = loadL10nMap(language);
   const fallbackMap = buildFallbackMap();
   const nameCollator = new Intl.Collator(locale, { usage: "sort" });
@@ -213,13 +185,21 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
         portrait: getCharacterMiniWebpUrl(note.characterCode),
         changeTypes,
         groupType,
-        tierForecasts: getCharacterTierForecasts(version, note.characterCode),
       };
     })
     .sort((a, b) => nameCollator.compare(a.name, b.name) || a.characterCode - b.characterCode);
 
-  const labels =
-    locale === "ko"
+  const labels = forecastCopy
+    ? {
+        all: forecastCopy.all,
+        buff: forecastCopy.buff,
+        nerf: forecastCopy.nerf,
+        rework: forecastCopy.rework,
+        search: forecastCopy.characterSearch,
+        empty: forecastCopy.empty,
+        reset: forecastCopy.reset,
+      }
+    : locale === "ko"
       ? {
           all: "전체",
           buff: "상향",
@@ -253,6 +233,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
       <SiteContentAd />
       <header className="min-w-0">
         <Link
+          locale={isRouteLocale(locale) ? undefined : "en"}
           href="/patches"
           className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
         >
@@ -274,6 +255,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
         current={version}
         label={locale === "ko" ? "패치 선택" : t("breadcrumb")}
       />
+      {forecastCopy && <Patch133Overview copy={forecastCopy} locale={locale} />}
       {version === "12.6" && locale === "ko" ? <Patch126Intro /> : null}
       {version === "12.7" && locale === "ko" ? <Patch127Intro /> : null}
       <PatchNotesBrowser
@@ -291,6 +273,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
             >
               <header className="flex min-w-0 items-center gap-3 border-b border-[var(--color-border)] pb-4">
                 <Link
+                  locale={isRouteLocale(locale) ? undefined : "en"}
                   href={`/character/${note.characterCode}`}
                   className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] lg:h-14 lg:w-14"
                 >
@@ -304,6 +287,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
                 </Link>
                 <div className="min-w-0">
                   <Link
+                    locale={isRouteLocale(locale) ? undefined : "en"}
                     href={`/character/${note.characterCode}`}
                     className="block truncate text-base font-bold text-[var(--color-foreground)] outline-none hover:text-[var(--color-accent-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] lg:text-lg"
                   >
@@ -322,6 +306,12 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
                 </div>
               </header>
 
+              {forecastCopy && (
+                <blockquote className="my-3 border-s-2 border-[var(--color-accent)] ps-3 text-sm leading-6">
+                  <span className="block font-semibold">{forecastCopy.original}</span>
+                  <span lang="ko">{PATCH_13_3_INTENT[note.characterCode]}</span>
+                </blockquote>
+              )}
               {showDetailedPatchNotes ? (
                 <ul className="min-w-0 divide-y divide-[var(--color-border)]">
                   {note.changes.map((change, changeIndex) => {
@@ -378,62 +368,13 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
                   </p>
                 </div>
               )}
-
-              {note.tierForecasts.length > 0 ? (
-                <section className="mt-4 min-w-0 rounded-md bg-[var(--color-surface-2)] p-3 sm:p-4">
-                  <h3 className="text-sm font-semibold text-[var(--color-foreground)]">
-                    {t("tierForecastTitle")}
-                  </h3>
-                  <div className="mt-3 grid grid-cols-[minmax(0,1fr)_4rem_7rem] gap-2 text-xs text-[var(--color-muted-foreground)]">
-                    <span>{locale === "ko" ? "무기" : locale === "ja" ? "武器" : "Weapon"}</span>
-                    <span>
-                      {locale === "ko" ? "패치 전" : locale === "ja" ? "変更前" : "Before"}
-                    </span>
-                    <span>
-                      {locale === "ko" ? "예상 티어" : locale === "ja" ? "予想" : "Expected"}
-                    </span>
-                  </div>
-                  <div className="mt-2 divide-y divide-[var(--color-border)]">
-                    {note.tierForecasts.map((forecast) => {
-                      const hasRange = forecast.tierLow !== forecast.tierHigh;
-                      const range = `${forecast.tierHigh}~${forecast.tierLow}`;
-
-                      return (
-                        <div key={forecast.weaponCode} className="min-w-0 py-3.5 sm:py-4">
-                          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_4rem_7rem] items-center gap-2">
-                            <span className="text-sm font-semibold text-[var(--color-foreground)] [overflow-wrap:anywhere]">
-                              {resolveWeaponName(forecast.weaponCode, l10n)}
-                            </span>
-                            <span>
-                              <TierBadge
-                                tier={forecast.currentTier}
-                                className="h-8 min-w-8 text-sm"
-                              />
-                            </span>
-                            <TierForecastResult
-                              tierLow={forecast.tierLow}
-                              tierMid={forecast.tierMid}
-                              tierHigh={forecast.tierHigh}
-                              label={hasRange ? t("tierForecastRange", { range }) : range}
-                            />
-                          </div>
-                          {showTierForecastReasons && forecast.reason ? (
-                            <p className="mt-3 max-w-[72ch] text-sm leading-6 text-[var(--color-muted-foreground)]">
-                              {forecast.reason}
-                            </p>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null}
             </article>
           ),
         }))}
       />
       {version === "12.6" && locale === "ko" ? <Patch126Extras /> : null}
       {version === "12.7" && locale === "ko" ? <Patch127Extras /> : null}
+      {version === "13.3" && locale === "ko" ? <Patch133Extras /> : null}
       {version === "12.5" && locale === "ko" ? (
         <section
           className="dashboard-panel flex items-center gap-4 p-4 sm:p-6"
@@ -525,6 +466,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
         className="flex justify-between gap-4 border-t border-[var(--color-border)] pt-3 text-sm text-[var(--color-muted-foreground)]"
       >
         <Link
+          locale={isRouteLocale(locale) ? undefined : "en"}
           className="inline-flex min-h-11 items-center gap-2"
           href={newerVersion ? `/patches/${newerVersion}` : "/patches"}
         >
@@ -532,6 +474,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
           {newerVersion ?? t("breadcrumb")}
         </Link>
         <Link
+          locale={isRouteLocale(locale) ? undefined : "en"}
           className="inline-flex min-h-11 items-center gap-2"
           href={olderVersion ? `/patches/${olderVersion}` : "/patches"}
         >
