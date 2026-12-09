@@ -1,6 +1,6 @@
 export const preferredRegion = "icn1";
 
-const MANIFEST_CACHE = "public, max-age=60, s-maxage=3600, stale-while-revalidate=3600";
+const MANIFEST_CACHE = "public, max-age=60, s-maxage=10800, stale-while-revalidate=10800";
 const IMMUTABLE_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
 
 function isHttpUrl(value: string): boolean {
@@ -70,7 +70,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
 
   try {
     const upstream = await fetch(base + "/" + key, {
-      cache: "no-store",
+      ...(isManifest ? { cache: "no-store" } : {}),
       signal: controller.signal,
     });
     if (upstream.status === 404) return errorResponse(404);
