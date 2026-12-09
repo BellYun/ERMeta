@@ -1,0 +1,1543 @@
+{
+  "12.1": {
+    "traits": [],
+    "tacticalSkills": [
+      {
+        "name": "라이트 윙",
+        "skillCode": 190,
+        "changeType": "nerf",
+        "valueSummary": "적 실험체에게 기본 공격 적중 시 이동 속도 감소 (삭제)"
+      }
+    ],
+    "weaponSkills": [
+      {
+        "name": "암기 - 마름쇠 투척(D)",
+        "weaponCode": 6,
+        "stat": "투척에 걸리는 시간",
+        "changeType": "buff",
+        "valueSummary": "0.25초 → 0.2초"
+      },
+      {
+        "name": "채찍 - 바람 가르기(D)",
+        "weaponCode": 4,
+        "stat": "이동 속도 감소",
+        "changeType": "buff",
+        "valueSummary": "20/25/30% → 25/30/35%"
+      },
+      {
+        "name": "활 - 곡사(D)",
+        "weaponCode": 7,
+        "stat": "기본 피해량",
+        "changeType": "nerf",
+        "valueSummary": "100/200/300(+추가 공격력 100%)(+스킬 증폭의 40%) → 90/170/250(+추가 공격력 100%)(+스킬 증폭의 40%)"
+      },
+      {
+        "name": "활 - 곡사(D)",
+        "weaponCode": 7,
+        "stat": "중심부 피해량",
+        "changeType": "nerf",
+        "valueSummary": "200/400/600(+추가 공격력의 170%)(+스킬 증폭의 55%) → 180/340/500(+추가 공격력의 170%)(+스킬 증폭의 55%)"
+      }
+    ],
+    "items": [
+      {
+        "name": "필드 쏜",
+        "itemCode": 120504,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "86 → 82"
+      },
+      {
+        "name": "롤리팝",
+        "itemCode": 108506,
+        "stat": "최대 체력",
+        "changeType": "nerf",
+        "valueSummary": "150 → 120"
+      },
+      {
+        "name": "더 문",
+        "itemCode": 130405,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "95 → 97"
+      },
+      {
+        "name": "더 행맨",
+        "itemCode": 130504,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "92 → 88"
+      },
+      {
+        "name": "더 데스-진홍",
+        "itemCode": 130701,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "114 → 117"
+      },
+      {
+        "name": "이퀄리브리엄",
+        "itemCode": 102504,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "67 → 64"
+      },
+      {
+        "name": "군복",
+        "itemCode": 202205,
+        "changeType": "rework",
+        "valueSummary": "조합식 변경: 셔츠 + 화약 → 셔츠 + 나뭇가지"
+      },
+      {
+        "name": "서리바람 흉갑",
+        "itemCode": 202531,
+        "stat": "피해량",
+        "changeType": "nerf",
+        "valueSummary": "20(+추가 체력의 6%) → 20(+추가 체력의 5%)"
+      }
+    ]
+  },
+  "12.2": {
+    "traits": [
+      {
+        "name": "폭발 선인장",
+        "traitCodes": [7211301],
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "8~160(+대상 최대 체력의 4%) → 8~160(+대상 최대 체력의 5%)"
+      }
+    ],
+    "tacticalSkills": [],
+    "weaponSkills": [
+      {
+        "name": "석궁 - 강노(D)",
+        "weaponCode": 8,
+        "stat": "이동 속도 감소",
+        "changeType": "nerf",
+        "valueSummary": "50% → 40%"
+      },
+      {
+        "name": "암기 - 마름쇠 투척(D)",
+        "weaponCode": 6,
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "60/90/120(+추가 공격력의 50%)(+스킬 증폭의 20/25/30%) → 60/90/120(+추가 공격력의 65%)(+스킬 증폭의 25/30/35%)"
+      },
+      {
+        "name": "채찍 - 바람 가르기(D)",
+        "weaponCode": 4,
+        "stat": "재사용 가능 시간",
+        "changeType": "buff",
+        "valueSummary": "4초 → 5초"
+      },
+      {
+        "name": "채찍 - 바람 가르기(D)",
+        "weaponCode": 4,
+        "stat": "2차 피해량",
+        "changeType": "buff",
+        "valueSummary": "110/140/170(+추가 공격력 40%)(+스킬 증폭의 30%)(+대상 잃은 체력의 8%) → 110/140/170(+추가 공격력 40%)(+스킬 증폭의 30%)(+대상 잃은 체력의 12%)"
+      }
+    ],
+    "items": [
+      {
+        "name": "AK-12",
+        "itemCode": 117404,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "61 → 63"
+      },
+      {
+        "name": "엔데버 AX",
+        "itemCode": 117504,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "76 → 78"
+      },
+      {
+        "name": "필드 쏜",
+        "itemCode": 120504,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "82 → 79"
+      },
+      {
+        "name": "서리바람 흉갑",
+        "itemCode": 202531,
+        "stat": "피해량",
+        "changeType": "nerf",
+        "valueSummary": "20(+추가 체력의 5%) → 10(+추가 체력의 5%)"
+      },
+      {
+        "name": "큐브 워치",
+        "itemCode": 203408,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "18 → 15"
+      },
+      {
+        "name": "해적의 증표",
+        "itemCode": 205306,
+        "stat": "최대 체력",
+        "changeType": "buff",
+        "valueSummary": "200 → 220"
+      },
+      {
+        "name": "해적의 증표",
+        "itemCode": 205306,
+        "stat": "곰 처치 시 금화 중첩 획득량",
+        "changeType": "buff",
+        "valueSummary": "4 → 5"
+      }
+    ]
+  },
+  "12.3": {
+    "traits": [
+      {
+        "name": "불괴",
+        "traitCodes": [7100201],
+        "range": "melee",
+        "stat": "근거리 · 받는 피해 감소",
+        "changeType": "nerf",
+        "valueSummary": "12(+캐릭터 레벨*1)% → 10(+캐릭터 레벨*1)%"
+      },
+      {
+        "name": "불괴",
+        "traitCodes": [7100201],
+        "range": "melee",
+        "stat": "근거리 · 방해 효과 저항",
+        "changeType": "nerf",
+        "valueSummary": "25(+방어력의 15%)% → 20(+방어력의 15%)%"
+      },
+      {
+        "name": "불괴",
+        "traitCodes": [7100201],
+        "range": "ranged",
+        "stat": "원거리 · 방해 효과 저항",
+        "changeType": "nerf",
+        "valueSummary": "18(+방어력의 15%)% → 12(+방어력의 15%)%"
+      },
+      {
+        "name": "폭발 선인장",
+        "traitCodes": [7211301],
+        "stat": "스스로 터졌을 때 피해량 감소",
+        "changeType": "buff",
+        "valueSummary": "70% → 50%"
+      },
+      {
+        "name": "초재생",
+        "traitCodes": [7200101],
+        "stat": "보호막 및 체력 회복량 증가",
+        "changeType": "buff",
+        "valueSummary": "5% → 6%"
+      }
+    ],
+    "tacticalSkills": [
+      {
+        "name": "강한 결속",
+        "skillCode": 110,
+        "stat": "이동 속도 증가",
+        "changeType": "buff",
+        "valueSummary": "20/30(+에너지*0.3)% → 20/30(+에너지*0.4)%"
+      },
+      {
+        "name": "라이트 윙",
+        "skillCode": 190,
+        "stat": "공격 속도 증가",
+        "changeType": "buff",
+        "valueSummary": "15% → 20%"
+      }
+    ],
+    "weaponSkills": [
+      {
+        "name": "단검 - 망토와 단검(D)",
+        "weaponCode": 15,
+        "stat": "망토(D1) 이동 속도 증가",
+        "changeType": "nerf",
+        "valueSummary": "30/40/50% → 30/35/40%"
+      },
+      {
+        "name": "단검 - 망토와 단검(D)",
+        "weaponCode": 15,
+        "stat": "단검(D2) 피해량",
+        "changeType": "buff",
+        "valueSummary": "10/30/50(+추가 공격력의 40%)(+스킬 증폭의 15%) → 10/30/50(+추가 공격력의 40%)(+스킬 증폭의 25%)"
+      },
+      {
+        "name": "단검 - 망토와 단검(D)",
+        "weaponCode": 15,
+        "stat": "단검(D2) 적 이동 속도 감소",
+        "changeType": "nerf",
+        "valueSummary": "30/40/50% → 20/25/30%"
+      },
+      {
+        "name": "단검 - 망토와 단검(D)",
+        "weaponCode": 15,
+        "stat": "단검(D2) 재사용 가능 시간",
+        "changeType": "nerf",
+        "valueSummary": "4초 → 3초"
+      },
+      {
+        "name": "투척 - 연막(D)",
+        "weaponCode": 5,
+        "stat": "1차 피해량",
+        "changeType": "nerf",
+        "valueSummary": "80/120/160(+추가 공격력의 80/100/120%)(+스킬 증폭의 40/50/60%) → 80/120/160(+추가 공격력의 80/100/120%)(+스킬 증폭의 35/45/55%)"
+      },
+      {
+        "name": "투척 - 연막(D)",
+        "weaponCode": 5,
+        "stat": "2차 피해량",
+        "changeType": "nerf",
+        "valueSummary": "60/90/120(+추가 공격력의 70%)(+스킬 증폭의 30%) → 60/90/120(+추가 공격력의 70%)(+스킬 증폭의 25%)"
+      },
+      {
+        "name": "투척 - 연막(D)",
+        "weaponCode": 5,
+        "stat": "2차 이동 속도 감소",
+        "changeType": "nerf",
+        "valueSummary": "40/50/60% → 30/35/40%"
+      }
+    ],
+    "items": [
+      {
+        "name": "마하라자",
+        "itemCode": 101407,
+        "stat": "이동 속도 증가",
+        "changeType": "nerf",
+        "valueSummary": "24% → 20%"
+      },
+      {
+        "name": "마하라자",
+        "itemCode": 101407,
+        "stat": "공격력 증가",
+        "changeType": "nerf",
+        "valueSummary": "12% → 10%"
+      },
+      {
+        "name": "초진동나이프",
+        "itemCode": 101404,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "58 → 54"
+      },
+      {
+        "name": "초진동나이프",
+        "itemCode": 101404,
+        "stat": "공격 속도",
+        "changeType": "nerf",
+        "valueSummary": "30% → 25%"
+      },
+      {
+        "name": "소울 리퍼",
+        "itemCode": 101502,
+        "stat": "이동 속도 증가",
+        "changeType": "nerf",
+        "valueSummary": "24% → 20%"
+      },
+      {
+        "name": "소울 리퍼",
+        "itemCode": 101502,
+        "stat": "공격력 증가",
+        "changeType": "nerf",
+        "valueSummary": "14% → 12%"
+      },
+      {
+        "name": "프라가라흐",
+        "itemCode": 101405,
+        "stat": "공격 속도",
+        "changeType": "nerf",
+        "valueSummary": "50% → 40%"
+      },
+      {
+        "name": "95식 자동 소총",
+        "itemCode": 117403,
+        "stat": "공격 속도",
+        "changeType": "buff",
+        "valueSummary": "20% → 25%"
+      },
+      {
+        "name": "아그니",
+        "itemCode": 117501,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "69 → 71"
+      },
+      {
+        "name": "AK-12",
+        "itemCode": 117404,
+        "stat": "공격 속도",
+        "changeType": "buff",
+        "valueSummary": "20% → 25%"
+      },
+      {
+        "name": "엔데버 AX",
+        "itemCode": 117504,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "78 → 80"
+      },
+      {
+        "name": "저지먼트",
+        "itemCode": 117406,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "88 → 90"
+      },
+      {
+        "name": "헬파이어-진홍",
+        "itemCode": 117701,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "93 → 95"
+      },
+      {
+        "name": "주와이외즈",
+        "itemCode": 120405,
+        "stat": "이동 속도",
+        "changeType": "nerf",
+        "valueSummary": "3% → 2%"
+      },
+      {
+        "name": "필드 쏜",
+        "itemCode": 120504,
+        "changeType": "rework",
+        "valueSummary": "징벌 삭제 → 신속 - 산들바람 (4초 내 3회 적중 시 2.5초간 이동 속도 +15% 및 보호막 획득, 쿨다운 12초)"
+      },
+      {
+        "name": "블랙맘바킹",
+        "itemCode": 131402,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "52 → 50"
+      },
+      {
+        "name": "집사복",
+        "itemCode": 202413,
+        "stat": "방어력",
+        "changeType": "buff",
+        "valueSummary": "10 → 12"
+      },
+      {
+        "name": "서리바람 흉갑",
+        "itemCode": 202531,
+        "stat": "이동 속도 감소",
+        "changeType": "nerf",
+        "valueSummary": "25% → 20%"
+      },
+      {
+        "name": "슈팅스타 자켓",
+        "itemCode": 202513,
+        "stat": "쿨다운 감소",
+        "changeType": "buff",
+        "valueSummary": "10 → 15"
+      },
+      {
+        "name": "사이버 스토커",
+        "itemCode": 201520,
+        "stat": "피해량",
+        "changeType": "nerf",
+        "valueSummary": "30(+스킬 증폭의 25%) → 30(+스킬 증폭의 20%)"
+      },
+      {
+        "name": "황야의 별",
+        "itemCode": 201506,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "33 → 35"
+      },
+      {
+        "name": "진리는 나의 빛",
+        "itemCode": 205405,
+        "stat": "방어력",
+        "changeType": "nerf",
+        "valueSummary": "10 → 8"
+      },
+      {
+        "name": "요명월",
+        "itemCode": 205406,
+        "stat": "방어력",
+        "changeType": "nerf",
+        "valueSummary": "10 → 8"
+      }
+    ]
+  },
+  "12.4": {
+    "traits": [
+      {
+        "name": "도깨비불",
+        "traitCodes": [7300201],
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "60~250(+추가 공격력의 70%)(+스킬 증폭의 20%) → 80~270(+추가 공격력의 70%)(+스킬 증폭의 20%)"
+      },
+      {
+        "name": "속사",
+        "traitCodes": [7310601],
+        "stat": "지속 시간",
+        "changeType": "buff",
+        "valueSummary": "5초 → 6초"
+      },
+      {
+        "name": "폭발 선인장",
+        "traitCodes": [7211301],
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "8~160(+대상 최대 체력의 5%) → 8~160(+대상 최대 체력의 6%)"
+      }
+    ],
+    "tacticalSkills": [],
+    "weaponSkills": [
+      {
+        "name": "VF 의수 - VF 안정화(D)",
+        "weaponCode": 25,
+        "changeType": "buff",
+        "valueSummary": "사용 중 전술 스킬 - 블링크를 사용할 수 있도록 개선됩니다."
+      }
+    ],
+    "items": [
+      {
+        "name": "소수",
+        "itemCode": 110411,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "59 → 60"
+      },
+      {
+        "name": "보헤미안",
+        "itemCode": 121401,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "70 → 72"
+      },
+      {
+        "name": "하르페",
+        "itemCode": 105406,
+        "stat": "공격 속도",
+        "changeType": "buff",
+        "valueSummary": "25% → 30%"
+      },
+      {
+        "name": "골드 러시",
+        "itemCode": 117407,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "78 → 82"
+      },
+      {
+        "name": "활빈검",
+        "itemCode": 120302,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "69 → 71"
+      },
+      {
+        "name": "대소반룡곤",
+        "itemCode": 119401,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "66 → 68"
+      },
+      {
+        "name": "푸른색 단도",
+        "itemCode": 113409,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "64 → 66"
+      },
+      {
+        "name": "레바테인",
+        "itemCode": 102409,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "53 → 55"
+      },
+      {
+        "name": "빛의 검",
+        "itemCode": 102412,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "69 → 71"
+      },
+      {
+        "name": "다인슬라이프-진홍",
+        "itemCode": 102701,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "82 → 84"
+      },
+      {
+        "name": "글레이프니르",
+        "itemCode": 109403,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "78 → 82"
+      },
+      {
+        "name": "뇌룡편",
+        "itemCode": 109401,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "65 → 68"
+      },
+      {
+        "name": "미러리스",
+        "itemCode": 122401,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "77 → 80"
+      },
+      {
+        "name": "컴파운드 사이트",
+        "itemCode": 122402,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "55 → 58"
+      },
+      {
+        "name": "다비드슬링",
+        "itemCode": 112401,
+        "stat": "공격 속도",
+        "changeType": "buff",
+        "valueSummary": "20% → 25%"
+      },
+      {
+        "name": "제베의 활",
+        "itemCode": 114406,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "70 → 72"
+      },
+      {
+        "name": "트윈보우",
+        "itemCode": 114405,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "63 → 65"
+      },
+      {
+        "name": "엘프 드레스",
+        "itemCode": 202516,
+        "stat": "방어력",
+        "changeType": "buff",
+        "valueSummary": "25 → 28"
+      },
+      {
+        "name": "화령장",
+        "itemCode": 202529,
+        "stat": "공격 속도",
+        "changeType": "buff",
+        "valueSummary": "30% → 33%"
+      },
+      {
+        "name": "버건디 47",
+        "itemCode": 202504,
+        "stat": "방어력",
+        "changeType": "buff",
+        "valueSummary": "15 → 18"
+      },
+      {
+        "name": "예언자의 터번",
+        "itemCode": 201504,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "80 → 82"
+      },
+      {
+        "name": "쿤달라",
+        "itemCode": 205503,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "80 → 82"
+      },
+      {
+        "name": "우주 비행사의 헬멧",
+        "itemCode": 201507,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "55 → 57"
+      },
+      {
+        "name": "야생의 허기",
+        "itemCode": 201537,
+        "stat": "체력 회복량",
+        "changeType": "nerf",
+        "valueSummary": "30(+추가 체력의 10%)(+잃은 체력의 4%) → 체력 회복량 30(+추가 체력의 8%)(+잃은 체력의 4%)"
+      },
+      {
+        "name": "월왕구천",
+        "itemCode": 205305,
+        "changeType": "rework",
+        "valueSummary": "신규 전설 등급 · 공격력 27, 공격 속도 30%, 치명타 확률 35%, 치유 감소 20%"
+      },
+      {
+        "name": "별 조각",
+        "itemCode": 705619,
+        "changeType": "rework",
+        "valueSummary": "신규 전설 등급 · 방어력 10, 스킬 증폭 85, 최대 체력 250, 쿨다운 감소 15"
+      },
+      {
+        "name": "슈뢰딩거의 상자",
+        "itemCode": 205404,
+        "stat": "최대 체력",
+        "changeType": "buff",
+        "valueSummary": "120 → 150"
+      },
+      {
+        "name": "플라즈마 아크",
+        "itemCode": 203412,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "20 → 22"
+      },
+      {
+        "name": "임세티",
+        "itemCode": 705608,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "90 → 92"
+      },
+      {
+        "name": "해적의 증표",
+        "itemCode": 205306,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "26 → 28"
+      },
+      {
+        "name": "노바 실드",
+        "itemCode": 203515,
+        "stat": "맞춤형 능력치",
+        "changeType": "buff",
+        "valueSummary": "43 → 45"
+      },
+      {
+        "name": "로즈 스텝",
+        "itemCode": 204511,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "45 → 50"
+      },
+      {
+        "name": "갤럭시 스텝",
+        "itemCode": 204507,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "25 → 23"
+      }
+    ]
+  },
+  "12.5": {
+    "traits": [
+      {
+        "name": "벽력",
+        "traitCodes": [7000501],
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "30(+레벨*2)(+추가 공격력의 45% 혹은 스킬 증폭의 26%) → 30(+레벨*2)(+추가 공격력의 65% 혹은 스킬 증폭의 26%)"
+      },
+      {
+        "name": "와류",
+        "traitCodes": [7300301],
+        "stat": "체력 회복량",
+        "changeType": "buff",
+        "valueSummary": "(+추가 공격력의 70%)(+스킬 증폭의 20%)(+최대 체력의 7%)(+잃은 체력의 10%) → (+추가 공격력의 70%)(+스킬 증폭의 20%)(+최대 체력의 8%)(+잃은 체력의 10%)"
+      }
+    ],
+    "tacticalSkills": [],
+    "weaponSkills": [
+      {
+        "name": "도끼 - 피의 나선(D)",
+        "weaponCode": 14,
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "50/75/100(+추가 공격력의 50/65/80%)(+스킬 증폭의 25%)(+대상 최대 체력의 6%) → 50/75/100(+추가 공격력의 50/65/80%)(+스킬 증폭의 30%)(+대상 최대 체력의 6%)"
+      },
+      {
+        "name": "아르카나 - VF 매개(D)",
+        "weaponCode": 24,
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "20/40/60(+스킬 증폭의 18%) → 20/40/60(+스킬 증폭의 20%)"
+      }
+    ],
+    "items": [
+      {
+        "name": "블랙맘바킹",
+        "itemCode": 131402,
+        "stat": "모든 피해 흡혈",
+        "changeType": "nerf",
+        "valueSummary": "10% → 8%"
+      },
+      {
+        "name": "블랙맘바킹-TL",
+        "itemCode": 131504,
+        "stat": "모든 피해 흡혈",
+        "changeType": "nerf",
+        "valueSummary": "10% → 8%"
+      },
+      {
+        "name": "블랙맘바킹-TL",
+        "itemCode": 601504,
+        "stat": "모든 피해 흡혈",
+        "changeType": "nerf",
+        "valueSummary": "10% → 8%"
+      },
+      {
+        "name": "핏빛 망토",
+        "itemCode": 202511,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "22 → 14"
+      },
+      {
+        "name": "핏빛 망토",
+        "itemCode": 202511,
+        "stat": "피해량 대상 최대 체력의",
+        "changeType": "buff",
+        "valueSummary": "0.9(+스킬 증폭의 0.2%)% → 최대 체력의 1.2(+스킬 증폭의 0.2%)%"
+      },
+      {
+        "name": "백야의 관",
+        "itemCode": 201536,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "70 → 75"
+      },
+      {
+        "name": "우주 비행사의 헬멧",
+        "itemCode": 201507,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "57 → 50"
+      },
+      {
+        "name": "우주 비행사의 헬멧",
+        "itemCode": 201507,
+        "stat": "피해량 대상 최대 체력의",
+        "changeType": "buff",
+        "valueSummary": "0.9(+스킬 증폭의 0.2%)% → 최대 체력의 1.2(+스킬 증폭의 0.2%)%"
+      },
+      {
+        "name": "황야의 별",
+        "itemCode": 201506,
+        "changeType": "buff",
+        "valueSummary": "대상 주변 추가 타격 탐지 범위가 대폭 증가합니다."
+      },
+      {
+        "name": "별 조각",
+        "itemCode": 705619,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "85 → 80"
+      },
+      {
+        "name": "별 조각",
+        "itemCode": 705619,
+        "stat": "최대 체력",
+        "changeType": "nerf",
+        "valueSummary": "250 → 230"
+      },
+      {
+        "name": "클라다 반지",
+        "itemCode": 705604,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "55 → 60"
+      },
+      {
+        "name": "토템",
+        "itemCode": 705607,
+        "stat": "방어력",
+        "changeType": "nerf",
+        "valueSummary": "13 → 11"
+      }
+    ]
+  },
+  "12.6": {
+    "traits": [
+      {
+        "name": "액셀러레이터",
+        "traitCodes": [7000701],
+        "stat": "공격 속도 증가",
+        "changeType": "buff",
+        "valueSummary": "120% → 130%"
+      },
+      {
+        "name": "폭발 선인장",
+        "traitCodes": [7211301],
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "8~160(+대상 최대 체력의 6%) → 8~160(+대상 최대 체력의 7%)"
+      }
+    ],
+    "tacticalSkills": [
+      {
+        "name": "강한 결속",
+        "skillCode": 110,
+        "stat": "잃어버린 체력 당 에너지 획득",
+        "changeType": "nerf",
+        "valueSummary": "1.5/1.2% → 2/1.5%"
+      }
+    ],
+    "weaponSkills": [
+      {
+        "name": "방망이 - 풀스윙(D)",
+        "weaponCode": 3,
+        "stat": "기절 지속 시간",
+        "changeType": "nerf",
+        "valueSummary": "0.8/0.9/1초 → 0.7/0.8/0.9초"
+      },
+      {
+        "name": "투척 - 연막탄(D)",
+        "weaponCode": 5,
+        "stat": "2차 이동 속도 감소",
+        "changeType": "nerf",
+        "valueSummary": "30/35/40% → 20/25/30%"
+      }
+    ],
+    "items": [
+      {
+        "name": "저거너트",
+        "itemCode": 105407,
+        "stat": "중첩 당 공격 속도",
+        "changeType": "nerf",
+        "valueSummary": "12% → 8%"
+      },
+      {
+        "name": "저거너트",
+        "itemCode": 105407,
+        "stat": "최대 중첩 수",
+        "changeType": "nerf",
+        "valueSummary": "3 → 4"
+      },
+      {
+        "name": "저거너트",
+        "itemCode": 105407,
+        "stat": "최대 중첩 시 공격력 증가",
+        "changeType": "nerf",
+        "valueSummary": "12 → 10"
+      },
+      {
+        "name": "시체매",
+        "itemCode": 108505,
+        "stat": "중첩 당 공격 속도",
+        "changeType": "nerf",
+        "valueSummary": "12% → 8%"
+      },
+      {
+        "name": "시체매",
+        "itemCode": 108505,
+        "stat": "최대 중첩 수",
+        "changeType": "nerf",
+        "valueSummary": "3 → 4"
+      },
+      {
+        "name": "시체매",
+        "itemCode": 108505,
+        "stat": "최대 중첩 시 공격력 증가",
+        "changeType": "nerf",
+        "valueSummary": "12 → 10"
+      },
+      {
+        "name": "선녀강림",
+        "itemCode": 202509,
+        "stat": "공격 속도",
+        "changeType": "buff",
+        "valueSummary": "40% → 42%"
+      },
+      {
+        "name": "핏빛 망토",
+        "itemCode": 202511,
+        "stat": "피해량 대상 최대 체력의",
+        "changeType": "buff",
+        "valueSummary": "1.2(+스킬 증폭의 0.2%)% → 최대 체력의 1.3(+스킬 증폭의 0.2%)%"
+      },
+      {
+        "name": "현자의 로브",
+        "itemCode": 202525,
+        "stat": "이동 속도 증가",
+        "changeType": "nerf",
+        "valueSummary": "12% → 10%"
+      },
+      {
+        "name": "야생의 허기",
+        "itemCode": 201537,
+        "stat": "피해량",
+        "changeType": "nerf",
+        "valueSummary": "20(+추가 체력의 12%) → 20(+추가 체력의 10%)"
+      },
+      {
+        "name": "우주 비행사의 헬멧",
+        "itemCode": 201507,
+        "stat": "피해량 대상 최대 체력의",
+        "changeType": "buff",
+        "valueSummary": "1.2(+스킬 증폭의 0.2%)% → 최대 체력의 1.3(+스킬 증폭의 0.2%)%"
+      },
+      {
+        "name": "택티컬 바이저",
+        "itemCode": 701451,
+        "stat": "최대 체력",
+        "changeType": "buff",
+        "valueSummary": "220 → 250"
+      },
+      {
+        "name": "황야의 별",
+        "itemCode": 201506,
+        "stat": "공격 속도",
+        "changeType": "buff",
+        "valueSummary": "40% → 42%"
+      },
+      {
+        "name": "황야의 별",
+        "itemCode": 201506,
+        "stat": "피해량 공격력의",
+        "changeType": "buff",
+        "valueSummary": "65% → 공격력의 70%"
+      },
+      {
+        "name": "핏빛 왕관",
+        "itemCode": 201701,
+        "stat": "공격 속도 증가",
+        "changeType": "buff",
+        "valueSummary": "15% → 20%"
+      },
+      {
+        "name": "미스릴 퀴버",
+        "itemCode": 205407,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "30 → 33"
+      },
+      {
+        "name": "별 조각",
+        "itemCode": 705619,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "80 → 77"
+      },
+      {
+        "name": "에메랄드 타블렛",
+        "itemCode": 205508,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "85 → 88"
+      },
+      {
+        "name": "큐브 워치",
+        "itemCode": 203408,
+        "changeType": "buff",
+        "valueSummary": "치명타 피해량 4% (신규)"
+      },
+      {
+        "name": "큐브 워치",
+        "itemCode": 203408,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "15 → 10"
+      },
+      {
+        "name": "토템",
+        "itemCode": 705607,
+        "stat": "쿨다운 감소",
+        "changeType": "nerf",
+        "valueSummary": "15 → 10"
+      },
+      {
+        "name": "헬릭스",
+        "itemCode": 203513,
+        "stat": "방어력",
+        "changeType": "buff",
+        "valueSummary": "20 → 22"
+      },
+      {
+        "name": "파프니르",
+        "itemCode": 203516,
+        "stat": "중첩 획득을 위한 피해 누적량",
+        "changeType": "nerf",
+        "valueSummary": "350 → 400"
+      },
+      {
+        "name": "파프니르",
+        "itemCode": 203516,
+        "stat": "최대 중첩 시 이동 속도 증가",
+        "changeType": "nerf",
+        "valueSummary": "10% → 8%"
+      },
+      {
+        "name": "레이싱 부츠",
+        "itemCode": 204509,
+        "stat": "공격 속도",
+        "changeType": "buff",
+        "valueSummary": "26% → 28%"
+      },
+      {
+        "name": "로즈 스텝",
+        "itemCode": 204511,
+        "stat": "방어 관통",
+        "changeType": "buff",
+        "valueSummary": "10% → 12%"
+      },
+      {
+        "name": "엘디안 부츠",
+        "itemCode": 204510,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "17 → 18"
+      }
+    ]
+  },
+  "12.7": {
+    "traits": [],
+    "tacticalSkills": [
+      {
+        "name": "진실의 칼날",
+        "skillCode": 130,
+        "stat": "쿨다운",
+        "changeType": "buff",
+        "valueSummary": "10/8초 → 9/7초"
+      }
+    ],
+    "weaponSkills": [],
+    "items": [
+      {
+        "name": "이단심판관",
+        "itemCode": 202526,
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "12(+스킬 증폭의 4%) → 12(+스킬 증폭의 5%)"
+      },
+      {
+        "name": "이단심판관",
+        "itemCode": 702601,
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "12(+스킬 증폭의 4%) → 12(+스킬 증폭의 5%)"
+      },
+      {
+        "name": "서슬가시 체인",
+        "itemCode": 203511,
+        "stat": "방어 관통",
+        "changeType": "buff",
+        "valueSummary": "12 → 13"
+      }
+    ]
+  },
+  "13.1": {
+    "traits": [],
+    "tacticalSkills": [],
+    "weaponSkills": [],
+    "items": [
+      {
+        "name": "오토바이 헬멧",
+        "itemCode": 201405,
+        "stat": "포톤 런처",
+        "changeType": "nerf",
+        "valueSummary": "적중 판정에서 한 번만 효과가 발동되도록 변경됩니다."
+      },
+      {
+        "name": "바이탈 센서",
+        "itemCode": 203405,
+        "stat": "포톤 런처",
+        "changeType": "nerf",
+        "valueSummary": "적중 판정에서 한 번만 효과가 발동되도록 변경됩니다."
+      },
+      {
+        "name": "레이더",
+        "itemCode": 203502,
+        "stat": "포톤 런처",
+        "changeType": "nerf",
+        "valueSummary": "적중 판정에서 한 번만 효과가 발동되도록 변경됩니다."
+      },
+      {
+        "name": "레이싱 헬멧",
+        "itemCode": 201505,
+        "stat": "포톤 런처",
+        "changeType": "nerf",
+        "valueSummary": "적중 판정에서 한 번만 효과가 발동되도록 변경됩니다."
+      },
+      {
+        "name": "황야의 별",
+        "itemCode": 201506,
+        "stat": "유도 비늘",
+        "changeType": "nerf",
+        "valueSummary": "적중 판정에서 한 번만 효과가 발동되도록 변경됩니다."
+      },
+      {
+        "name": "더 행맨",
+        "itemCode": 130504,
+        "stat": "투사체 속도",
+        "changeType": "nerf",
+        "valueSummary": "12m/s → 11m/s"
+      },
+      {
+        "name": "더 행맨",
+        "itemCode": 130504,
+        "stat": "피해량",
+        "changeType": "nerf",
+        "valueSummary": "20(+스킬 증폭의 30%)(+캐릭터 레벨*3) → 20(+스킬 증폭의 25%)(+캐릭터 레벨*3)"
+      },
+      {
+        "name": "고스트",
+        "itemCode": 202510,
+        "stat": "표식 부여 피해량",
+        "changeType": "nerf",
+        "valueSummary": "30(+공격력의 10%) → 10(+공격력의 10%)"
+      },
+      {
+        "name": "서리바람 흉갑",
+        "itemCode": 202531,
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "10(+추가 체력의 5%) → 15(+추가 체력의 5%)"
+      },
+      {
+        "name": "아흐라만의 손길",
+        "itemCode": 203512,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "73 → 70"
+      },
+      {
+        "name": "에메랄드 타블렛",
+        "itemCode": 205508,
+        "stat": "쿨다운 회복 속도 증가",
+        "changeType": "nerf",
+        "valueSummary": "40% → 30%"
+      },
+      {
+        "name": "월왕구천",
+        "itemCode": 205305,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "15 → 16"
+      },
+      {
+        "name": "클라다 반지",
+        "itemCode": 705604,
+        "stat": "이동 속도 증가 지속 시간",
+        "changeType": "nerf",
+        "valueSummary": "1.5초 → 1초"
+      },
+      {
+        "name": "아이보리 스텝",
+        "itemCode": 204515,
+        "stat": "발동 조건 현재 체력",
+        "changeType": "nerf",
+        "valueSummary": "60% 이상 → 현재 체력 70% 이상"
+      }
+    ]
+  },
+  "13.2": {
+    "traits": [
+      {
+        "name": "스텔라 차지",
+        "traitCodes": [7300101],
+        "stat": "적 실험체 및 소환수 공격 시 추가 피해량",
+        "changeType": "buff",
+        "valueSummary": "32~70 → 33~90"
+      },
+      {
+        "name": "경계심",
+        "traitCodes": [7111101],
+        "stat": "피해 감소",
+        "changeType": "buff",
+        "valueSummary": "5(+레벨*0.5)% → 6(+레벨*0.5)%"
+      },
+      {
+        "name": "담금질",
+        "traitCodes": [7111201],
+        "stat": "2일차 낮 이후 방어력 1 증가 주기",
+        "changeType": "nerf",
+        "valueSummary": "80초 → 90초"
+      },
+      {
+        "name": "캠핑 가이드",
+        "traitCodes": [7110801],
+        "stat": "매일 밤마다 가젯 에너지 추가 획득량",
+        "changeType": "buff",
+        "valueSummary": "10 → 15"
+      }
+    ],
+    "tacticalSkills": [
+      {
+        "name": "플라즈마 대시",
+        "skillCode": 170,
+        "stat": "피해량",
+        "changeType": "buff",
+        "valueSummary": "120(+캐릭터 레벨*5)/150(+캐릭터 레벨*10) → 120(+캐릭터 레벨*7)/150(+캐릭터 레벨*12)"
+      },
+      {
+        "name": "프로토콜 위반",
+        "skillCode": 50,
+        "stat": "쿨다운",
+        "changeType": "buff",
+        "valueSummary": "60/45초 → 50/40초"
+      }
+    ],
+    "weaponSkills": [
+      {
+        "name": "아르카나 - VF 매개(D)",
+        "weaponCode": 24,
+        "stat": "피해량",
+        "changeType": "nerf",
+        "valueSummary": "20/40/60(+스킬 증폭의 20%) → 20/40/60(+스킬 증폭의 18%)"
+      },
+      {
+        "name": "아르카나 - VF 매개(D)",
+        "weaponCode": 24,
+        "changeType": "rework",
+        "valueSummary": "쿨다운 30/25/20초 → 25초"
+      }
+    ],
+    "items": [
+      {
+        "name": "락커의 자켓",
+        "itemCode": 202406,
+        "stat": "방어 관통",
+        "changeType": "nerf",
+        "valueSummary": "10 → 8"
+      },
+      {
+        "name": "고스트",
+        "itemCode": 202510,
+        "stat": "표식 제거 피해량",
+        "changeType": "nerf",
+        "valueSummary": "40(+공격력의 25%)(+치명타 확률의 50%) → 20(+공격력의 25%)(+치명타 확률의 50%)"
+      },
+      {
+        "name": "슈팅스타 자켓",
+        "itemCode": 202513,
+        "stat": "방어 관통",
+        "changeType": "nerf",
+        "valueSummary": "12 → 10"
+      },
+      {
+        "name": "쿼드 아이",
+        "itemCode": 201518,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "25 → 24"
+      },
+      {
+        "name": "미닛맨의 표식",
+        "itemCode": 203415,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "25 → 24"
+      },
+      {
+        "name": "백우선",
+        "itemCode": 205201,
+        "stat": "스킬 증폭",
+        "changeType": "nerf",
+        "valueSummary": "55 → 50"
+      }
+    ]
+  },
+  "13.3": {
+    "traits": [
+      {
+        "name": "들개 탈",
+        "traitCodes": [7011401],
+        "stat": "모든 피해 흡혈 증가",
+        "changeType": "buff",
+        "valueSummary": "1% → 2%"
+      },
+      {
+        "name": "상처 악화",
+        "traitCodes": [7010701],
+        "stat": "쿨다운",
+        "changeType": "buff",
+        "valueSummary": "10초 → 9초"
+      }
+    ],
+    "tacticalSkills": [
+      {
+        "name": "리펄서 미사일",
+        "skillCode": 160,
+        "stat": "피해량",
+        "changeType": "nerf",
+        "valueSummary": "10(+캐릭터 레벨*1)(+대상 최대 체력의 0.6%) → 10(+캐릭터 레벨*1)(+대상 최대 체력의 0.5%)"
+      }
+    ],
+    "weaponSkills": [
+      {
+        "name": "채찍 - 바람 가르기(D)",
+        "weaponCode": 4,
+        "stat": "1타 피해량",
+        "changeType": "buff",
+        "valueSummary": "40/70/100(+추가 공격력의 40%)(+스킬 증폭의 20%)(+대상 현재 체력의 12%) → 60/90/120(+추가 공격력의 40%)(+스킬 증폭의 25%)(+대상 현재 체력의 12%)"
+      }
+    ],
+    "items": [
+      {
+        "name": "맨티스 톤파",
+        "itemCode": 111504,
+        "stat": "징벌 · 피해량",
+        "changeType": "nerf",
+        "valueSummary": "40(+추가 공격력의 50%)(+캐릭터 레벨*5) → 20(+추가 공격력의 50%)(+캐릭터 레벨*3)"
+      },
+      {
+        "name": "이퀄리브리엄",
+        "itemCode": 102504,
+        "stat": "징벌 · 피해량",
+        "changeType": "nerf",
+        "valueSummary": "40(+추가 공격력의 50%)(+캐릭터 레벨*5) → 20(+추가 공격력의 50%)(+캐릭터 레벨*3)"
+      },
+      {
+        "name": "칼날 톤파-진홍",
+        "itemCode": 111701,
+        "stat": "징벌 · 피해량",
+        "changeType": "nerf",
+        "valueSummary": "40(+추가 공격력의 50%)(+캐릭터 레벨*5) → 20(+추가 공격력의 50%)(+캐릭터 레벨*3)"
+      },
+      {
+        "name": "맨티스 톤파",
+        "itemCode": 111504,
+        "stat": "징벌 · 보호막량",
+        "changeType": "buff",
+        "valueSummary": "100(+공격력의 55%)(+캐릭터 레벨*5) → 100(+공격력의 60%)(+캐릭터 레벨*5)"
+      },
+      {
+        "name": "이퀄리브리엄",
+        "itemCode": 102504,
+        "stat": "징벌 · 보호막량",
+        "changeType": "buff",
+        "valueSummary": "100(+공격력의 55%)(+캐릭터 레벨*5) → 100(+공격력의 60%)(+캐릭터 레벨*5)"
+      },
+      {
+        "name": "칼날 톤파-진홍",
+        "itemCode": 111701,
+        "stat": "징벌 · 보호막량",
+        "changeType": "buff",
+        "valueSummary": "100(+공격력의 55%)(+캐릭터 레벨*5) → 100(+공격력의 60%)(+캐릭터 레벨*5)"
+      },
+      {
+        "name": "트윈보우",
+        "itemCode": 114405,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "65 → 63"
+      },
+      {
+        "name": "고스트",
+        "itemCode": 202510,
+        "stat": "표식 제거 피해량",
+        "changeType": "nerf",
+        "valueSummary": "20(+공격력의 25%)(+치명타 확률의 50%) → 10(+공격력의 20%)(+치명타 확률의 50%)"
+      },
+      {
+        "name": "고스트",
+        "itemCode": 202510,
+        "stat": "이동 속도 증가",
+        "changeType": "buff",
+        "valueSummary": "8% → 10%"
+      },
+      {
+        "name": "슈팅스타 자켓",
+        "itemCode": 202513,
+        "stat": "피해량",
+        "changeType": "nerf",
+        "valueSummary": "10(+방어 관통의 50%)(+추가 공격력의 10%) → 5(+방어 관통의 50%)(+추가 공격력의 8%)"
+      },
+      {
+        "name": "제너레이터",
+        "itemCode": 202532,
+        "stat": "스킬 증폭",
+        "changeType": "buff",
+        "valueSummary": "10 → 15"
+      },
+      {
+        "name": "버건디 47",
+        "itemCode": 202504,
+        "stat": "방어력",
+        "changeType": "buff",
+        "valueSummary": "18 → 20"
+      },
+      {
+        "name": "커맨더 헤드셋",
+        "itemCode": 201522,
+        "stat": "쿨다운",
+        "changeType": "buff",
+        "valueSummary": "13초 → 10초"
+      },
+      {
+        "name": "기사의 신조",
+        "itemCode": 203406,
+        "stat": "공격력",
+        "changeType": "buff",
+        "valueSummary": "22 → 23"
+      },
+      {
+        "name": "별 조각",
+        "itemCode": 705619,
+        "stat": "최대 체력",
+        "changeType": "buff",
+        "valueSummary": "230 → 250"
+      },
+      {
+        "name": "샤를마뉴의 방패",
+        "itemCode": 203508,
+        "stat": "최대 체력",
+        "changeType": "buff",
+        "valueSummary": "200 → 220"
+      },
+      {
+        "name": "오르비스",
+        "itemCode": 205504,
+        "stat": "최대 중첩 수",
+        "changeType": "buff",
+        "valueSummary": "20 → 25"
+      },
+      {
+        "name": "오르비스",
+        "itemCode": 705504,
+        "stat": "최대 중첩 수",
+        "changeType": "buff",
+        "valueSummary": "20 → 25"
+      },
+      {
+        "name": "오르비스",
+        "itemCode": 205504,
+        "stat": "중첩 획득 쿨다운",
+        "changeType": "buff",
+        "valueSummary": "15초 → 12초"
+      },
+      {
+        "name": "오르비스",
+        "itemCode": 705504,
+        "stat": "중첩 획득 쿨다운",
+        "changeType": "buff",
+        "valueSummary": "15초 → 12초"
+      },
+      {
+        "name": "오르비스",
+        "itemCode": 205504,
+        "stat": "적 실험체에게 피해를 입혔을 때 [마력] 중첩 획득량",
+        "changeType": "buff",
+        "valueSummary": "3 → 4"
+      },
+      {
+        "name": "오르비스",
+        "itemCode": 705504,
+        "stat": "적 실험체에게 피해를 입혔을 때 [마력] 중첩 획득량",
+        "changeType": "buff",
+        "valueSummary": "3 → 4"
+      },
+      {
+        "name": "해적의 증표",
+        "itemCode": 205306,
+        "stat": "공격력 1 증가에 필요한 크레딧",
+        "changeType": "buff",
+        "valueSummary": "15 → 10"
+      },
+      {
+        "name": "미라지 워커",
+        "itemCode": 204508,
+        "stat": "공격력",
+        "changeType": "nerf",
+        "valueSummary": "25 → 24"
+      }
+    ]
+  }
+}
