@@ -32,7 +32,7 @@ describe("season snapshot CDN proxy", () => {
     expect(mockFetch.mock.calls[0][0]).toBe(storage + "/manifest.json");
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe(
-      "public, max-age=60, s-maxage=3600, stale-while-revalidate=3600"
+      "public, max-age=60, s-maxage=10800, stale-while-revalidate=10800"
     );
     expect(response.headers.get("content-type")).toBe("application/json");
     expect(await response.json()).toEqual({ version: hash });

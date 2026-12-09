@@ -81,7 +81,7 @@ function fakeBucket(fail?: (method: string, name: string) => number | undefined)
       expect(headers.get("content-type")).toBe(
         name.endsWith(".gz") ? "application/gzip" : "application/json"
       );
-      expect(headers.get("cache-control")).toBe("max-age=" + (name === key ? 3600 : 31536000));
+      expect(headers.get("cache-control")).toBe("max-age=" + (name === key ? 10800 : 31536000));
       objects.set(name, Buffer.from(init.body as Buffer));
       return Response.json({ Key: name });
     }
@@ -156,7 +156,7 @@ describe("Supabase fast path", () => {
       expect(
         await syncFastPath({ patch, bundle: input + ".missing", stateFile }, frontend, env)
       ).toMatchObject({ status: "cooldown" });
-      date.mockReturnValue(state.lastUploadedAt + 50 * 60_000);
+      date.mockReturnValue(state.lastUploadedAt + 170 * 60_000);
       expect(await syncFastPath({ patch, bundle: input, stateFile }, frontend, env)).toMatchObject({
         status: "skipped",
       });

@@ -171,7 +171,7 @@ export async function syncFastPath(options, frontend = FRONTEND, env = process.e
   const { patch, dryRun } = options;
   if (typeof patch !== "string" || !/^\d+\.\d+$/.test(patch))
     throw new Error("Expected --patch <major.minor>");
-  const minutes = options.minIntervalMinutes ?? 50;
+  const minutes = options.minIntervalMinutes ?? 170;
   const minInterval = Number(minutes);
   const keep = Number(options.keepSnapshots ?? 3);
   if (!String(minutes).trim() || !Number.isFinite(minInterval) || minInterval < 0) {
@@ -310,7 +310,7 @@ async function stageAndPublish({
     await forEachFile(snapshotFiles(destination), async (file) => {
       await store.put(version + "/" + file, readFileSync(path.join(destination, file)), 31536000);
     });
-    await store.put(MANIFEST, readFileSync(manifestFile), 3600);
+    await store.put(MANIFEST, readFileSync(manifestFile), 10800);
     try {
       await pruneSnapshots(store, retained, keep);
     } catch (error) {
