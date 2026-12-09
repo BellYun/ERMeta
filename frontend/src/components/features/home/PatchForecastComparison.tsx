@@ -471,7 +471,11 @@ export async function PatchForecastComparison({
         )}
         <Link
           className="home-forecast-preview__cta"
-          href={`${localizeRoutePath(`/patch-forecast/${currentPatch}`, locale)}#forecast-results`}
+          href={
+            currentPatch === "13.3"
+              ? localizeRoutePath(`/patch-analysis/${currentPatch}`, locale)
+              : `${localizeRoutePath(`/patch-forecast/${currentPatch}`, locale)}#forecast-results`
+          }
         >
           {t(ready ? "forecastDetailsLink" : "forecastPendingDetailsLink")}{" "}
           <ArrowUpRight size={16} aria-hidden="true" />
