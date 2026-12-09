@@ -12,9 +12,11 @@ import {
   DEFAULT_HOME_TIER,
   type HomeMetaStats,
 } from "@/lib/homeMetaShared";
+import { FORECAST_PATCH_VERSION } from "@/lib/publicPatchVersion";
 import { localizeRoutePath } from "@/lib/seoLocales";
 import { HomeAdPlacementSlot } from "./HomeAdPlacementSlot";
 import { HomeCompositionPreview } from "./HomeCompositionPreview";
+import { HomePatchAnalysisPreview } from "./HomePatchAnalysisPreview";
 import { HomePersonalizedPerformance } from "./HomePersonalizedPerformance";
 import { PatchForecastComparison } from "./PatchForecastComparison";
 import styles from "./PatchHomePage.module.css";
@@ -32,9 +34,12 @@ export async function PatchHomePage({
   const view = buildHomeMetaView(homeMetaStats, DEFAULT_HOME_TIER);
   const rankingsHref = localizeRoutePath("/rankings", locale);
   const forecastPatch = getPatchTierForecastVersions()[0];
-  const forecastStats = forecastPatch && forecastPatch !== homeMetaStats.patchVersion
-    ? await getPatchPageMetaStats(forecastPatch).catch(() => createEmptyHomeMetaStats(forecastPatch))
-    : homeMetaStats;
+  const forecastStats =
+    forecastPatch && forecastPatch !== homeMetaStats.patchVersion
+      ? await getPatchPageMetaStats(forecastPatch).catch(() =>
+          createEmptyHomeMetaStats(forecastPatch)
+        )
+      : homeMetaStats;
   return (
     <div className={`page-shell home-shell patch-home patch-home--editorial ${styles.hub}`}>
       <HomePersonalizedPerformance
@@ -47,7 +52,9 @@ export async function PatchHomePage({
           <p className="patch-home__kicker">ER&amp;GG · {t("patch", { patch: currentPatch })}</p>
           <h1 id="home-entry-title">{t("welcomeTitle")}</h1>
           {canRenderAdSlot(ADSENSE_SLOTS.homeRanking) ? <HomeAdPlacementSlot /> : null}
-          {forecastPatch ? (
+          {forecastPatch === FORECAST_PATCH_VERSION ? (
+            <HomePatchAnalysisPreview locale={locale} />
+          ) : forecastPatch ? (
             <PatchForecastComparison
               locale={locale}
               currentPatch={forecastPatch}
