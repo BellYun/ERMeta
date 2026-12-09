@@ -1,6 +1,15 @@
 "use client";
 
-import { ChevronDown, Menu, MessageSquarePlus, Moon, Search, Sun, X } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Menu,
+  MessageSquarePlus,
+  Moon,
+  Search,
+  Sun,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,6 +22,7 @@ import { Navigation } from "@/components/layout/Navigation";
 import { getNavigationConfig } from "@/components/layout/navigationConfig";
 import { IntentPrefetchLink } from "@/components/navigation/IntentPrefetchLink";
 import { Button } from "@/components/ui/button";
+import { withCurrentRouteLocale } from "@/lib/localizedPath";
 
 function LabNavigation({ links }: { links: ReturnType<typeof getNavigationConfig>["lab"] }) {
   const t = useTranslations("navigation");
@@ -144,32 +154,13 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = React.useState(false);
   const [announcementCollapsed, setAnnouncementCollapsed] = React.useState(false);
-  const [announcementDetailOpen, setAnnouncementDetailOpen] = React.useState(false);
   const [theme, setTheme] = React.useState<Theme>("light");
   const themePreference = React.useRef<Theme | null>(null);
-  const announcementDetailId = React.useId();
   const announcement = t("seasonDataCollectionNotice");
-  const announcementDetail = t("seasonDataCollectionNoticeDetail");
 
   React.useEffect(() => {
     setMobileMenuOpen(false);
-    setAnnouncementDetailOpen(false);
   }, [pathname]);
-
-  React.useEffect(() => {
-    if (!announcementDetailOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setAnnouncementDetailOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [announcementDetailOpen]);
 
   React.useEffect(() => {
     const syncAnnouncement = () => {
@@ -203,7 +194,8 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
       try {
         if (event && event.storageArea !== localStorage) return;
         const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-        themePreference.current = storedTheme === "dark" || storedTheme === "light" ? storedTheme : null;
+        themePreference.current =
+          storedTheme === "dark" || storedTheme === "light" ? storedTheme : null;
       } catch {
         // Keep the current preference if storage is unavailable.
       }
@@ -270,12 +262,9 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
 
         <div className="site-announcement">
           <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-6">
-            <button
-              type="button"
-              aria-expanded={announcementDetailOpen}
-              aria-controls={announcementDetailId}
-              className="site-announcement__trigger flex w-full cursor-pointer items-center gap-2.5 text-left"
-              onClick={() => setAnnouncementDetailOpen((prev) => !prev)}
+            <IntentPrefetchLink
+              href={withCurrentRouteLocale(pathname, "/patch-analysis/13.3")}
+              className="site-announcement__trigger flex w-full items-center gap-2.5 text-left"
             >
               <span className="site-announcement__badge inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-tight">
                 <span aria-hidden="true" className="site-announcement__dot size-1.5 rounded-full" />
@@ -288,47 +277,11 @@ export function Header({ currentPatch, patchAnalysisPatch }: HeaderProps) {
                 {announcement}
               </span>
               <span className="site-announcement__toggle inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors">
-                <span>
-                  {announcementDetailOpen
-                    ? t("seasonDataCollectionNoticeLess")
-                    : t("seasonDataCollectionNoticeMore")}
-                </span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`size-3.5 transition-transform duration-150 ${
-                    announcementDetailOpen ? "rotate-180" : ""
-                  }`}
-                />
+                <span>{t("seasonDataCollectionNoticeMore")}</span>
+                <ArrowRight aria-hidden="true" className="size-3.5" />
               </span>
-            </button>
+            </IntentPrefetchLink>
           </div>
-          {announcementDetailOpen ? (
-            <div id={announcementDetailId} className="site-announcement__detail">
-              <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-3 py-3.5 sm:px-4 lg:px-6">
-                <p className="site-announcement__detail-intro text-[13px] leading-relaxed">
-                  {announcementDetail}
-                </p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <div className="site-announcement__item flex items-start gap-2.5 rounded-lg px-3 py-2.5">
-                    <span className="site-announcement__item-badge site-announcement__item-badge--primary shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold">
-                      {t("seasonDataCollectionNoticeItem1Badge")}
-                    </span>
-                    <p className="site-announcement__item-body text-[13px] leading-snug">
-                      {t("seasonDataCollectionNoticeItem1Body")}
-                    </p>
-                  </div>
-                  <div className="site-announcement__item flex items-start gap-2.5 rounded-lg px-3 py-2.5">
-                    <span className="site-announcement__item-badge site-announcement__item-badge--upcoming shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold">
-                      {t("seasonDataCollectionNoticeItem2Badge")}
-                    </span>
-                    <p className="site-announcement__item-body text-[13px] leading-snug">
-                      {t("seasonDataCollectionNoticeItem2Body")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : null}
         </div>
 
         <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-4 lg:px-6">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { ROUTE_LOCALES, isRouteLocale } from "@/i18n/routing";
+import { PATCH_PAGE_LOCALES, isPatchPageLocale } from "@/i18n/routing";
 import { localizeMetadata } from "@/lib/routeMetadata";
 import PatchDetailPage, {
   generateMetadata as generateBaseMetadata,
@@ -17,14 +17,17 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return generateBaseStaticParams().flatMap(({ version }) =>
-    ROUTE_LOCALES.map((locale) => ({ locale, version }))
+    PATCH_PAGE_LOCALES.filter((locale) => isPatchPageLocale(locale, version)).map((locale) => ({
+      locale,
+      version,
+    }))
   );
 }
 
 export async function generateMetadata({ params }: LocalePageProps): Promise<Metadata> {
   const { locale, version } = await params;
 
-  if (!isRouteLocale(locale)) {
+  if (!isPatchPageLocale(locale, version)) {
     notFound();
   }
 
@@ -38,7 +41,7 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
 export default async function LocalizedPatchDetailPage({ params }: LocalePageProps) {
   const { locale, version } = await params;
 
-  if (!isRouteLocale(locale)) {
+  if (!isPatchPageLocale(locale, version)) {
     notFound();
   }
 
