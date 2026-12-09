@@ -1,9 +1,15 @@
 import type { Tier } from "@/lib/design-tokens";
-import { comparePatchVersionsDescending, isPublicPatchVersion } from "@/lib/publicPatchVersion";
+import {
+  FORECAST_PATCH_VERSION,
+  comparePatchVersionsDescending,
+  isPublicPatchVersion,
+} from "@/lib/publicPatchVersion";
 import { PATCH_12_4_TIER_FORECASTS } from "./12.4-tier-forecasts";
 import { PATCH_12_5_TIER_FORECASTS } from "./12.5-tier-forecasts";
 import { PATCH_12_6_TIER_FORECASTS } from "./12.6-tier-forecasts";
 import { PATCH_12_7_TIER_FORECASTS } from "./12.7-tier-forecasts";
+import report133 from "./13.3-forecast-analysis.json";
+import { PATCH_13_3_FORECAST_REASONS } from "./13.3-forecast-reasons";
 
 export interface PatchTierForecast {
   weaponCode: number;
@@ -20,6 +26,27 @@ export interface PatchTierForecastEntry extends PatchTierForecast {
 
 type StoredPatchTierForecast = Omit<PatchTierForecast, "reason">;
 
+function readTier(value: string): Tier {
+  if (value === "S" || value === "A" || value === "B" || value === "C" || value === "D")
+    return value;
+  throw new Error(`Invalid forecast tier: ${value}`);
+}
+
+const forecast133: Record<number, PatchTierForecast[]> = {};
+const signed = new Intl.NumberFormat("ko", { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+for (const row of report133.predictions) {
+  (forecast133[row.characterNum] ??= []).push({
+    weaponCode: row.bestWeapon,
+    currentTier: readTier(row.prev.tier),
+    tierLow: readTier(row.tierLow),
+    tierMid: readTier(row.tierMid),
+    tierHigh: readTier(row.tierHigh),
+    reason:
+      PATCH_13_3_FORECAST_REASONS[`${row.characterNum}:${row.bestWeapon}`] ??
+      `13.2 대비 승률 ${signed.format(row.delta.deltaWinRate)}%p, 평균 RP ${signed.format(row.delta.deltaAverageRP)}로 예상됩니다.`,
+  });
+}
+
 // 2026-09-02 기준 12.2 다이아+ 누적 지표를 바탕으로, 무기군별 스킬 사용 빈도와
 // 무기 스킬·장비의 간접 변경 및 12.2 예측 오차를 함께 검토한 보수적인 사전 예측입니다.
 // 실제 12.3 관측 티어와 구분하기 위해 패치 아카이브에서는 항상 "예상"으로 표시합니다.
@@ -27,6 +54,7 @@ const PATCH_TIER_FORECASTS: Record<
   string,
   Readonly<Record<number, readonly (StoredPatchTierForecast | PatchTierForecast)[]>>
 > = {
+  [FORECAST_PATCH_VERSION]: forecast133,
   "12.7": PATCH_12_7_TIER_FORECASTS,
   "12.6": PATCH_12_6_TIER_FORECASTS,
   "12.5": PATCH_12_5_TIER_FORECASTS,
@@ -212,9 +240,12 @@ const PATCH_TIER_FORECAST_REASONS: Record<string, Readonly<Record<string, string
 };
 
 export function getPatchTierForecastVersions(): string[] {
-  return Object.keys(PATCH_TIER_FORECASTS)
-    .filter(isPublicPatchVersion)
-    .sort(comparePatchVersionsDescending);
+  return (
+    Object.keys(PATCH_TIER_FORECASTS)
+      // The forecast-only report lives under /patch-analysis until observations are available.
+      .filter((patch) => patch !== FORECAST_PATCH_VERSION && isPublicPatchVersion(patch))
+      .sort(comparePatchVersionsDescending)
+  );
 }
 
 export function getCharacterTierForecasts(

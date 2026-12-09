@@ -1,4 +1,5 @@
-export const MAX_PUBLIC_PATCH_VERSION = "13.2";
+export const FORECAST_PATCH_VERSION = "13.3";
+export const MAX_PUBLIC_PATCH_VERSION = FORECAST_PATCH_VERSION;
 
 export function comparePatchVersionsDescending(left: string, right: string): number {
   const [leftMajor, leftMinor] = left.split(".").map(Number);
@@ -17,4 +18,8 @@ export function isPublicPatchVersion(version: string): boolean {
     /^\d+\.\d+$/.test(version) &&
     comparePatchVersionsDescending(version, MAX_PUBLIC_PATCH_VERSION) >= 0
   );
+}
+
+export function isPublicStatsPatchVersion(version: string): boolean {
+  return version !== FORECAST_PATCH_VERSION && isPublicPatchVersion(version);
 }
