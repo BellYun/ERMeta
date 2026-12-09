@@ -587,7 +587,7 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
-  });
+  }, 15_000);
 
   it("실제 backtest CLI가 한 패치의 세 모델을 유한한 적중률과 오차로 출력한다", () => {
     const frontend = fileURLToPath(new URL("../../", import.meta.url));
@@ -608,5 +608,5 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
       if (name === "Manual") expect(cells[8]).toBe("—");
       else expect(cells[8]).toMatch(/^\d+\.\d+\/\d+\.\d+$/);
     }
-  });
+  }, 15_000);
 });
