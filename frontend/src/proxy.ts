@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_ROUTE_LOCALE, LANGUAGE_BY_ROUTE_LOCALE } from "@/i18n/routing";
 import { LANGUAGE_COOKIE } from "@/lib/detectLanguage";
 import { getRouteLocaleSegmentFromPathname } from "@/lib/localizedPath";
-import { isPublicPatchVersion } from "@/lib/publicPatchVersion";
+import { FORECAST_PATCH_VERSION, isPublicPatchVersion } from "@/lib/publicPatchVersion";
 import { parseSynergyShareSelection } from "@/lib/synergyShare";
 import { getRepresentativeWeaponCode } from "@/lib/weaponMap";
 
@@ -52,6 +52,14 @@ function getCharacterCodeFromPathname(pathname: string, routeLocale: string | nu
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const [, language, section, version, ...rest] = pathname.replace(/\/$/, "").split("/");
+  if (
+    (language === "zh-Hans" || language === "zh-Hant") &&
+    (section === "patches" || section === "patch-analysis") &&
+    rest.length === 0 &&
+    version === FORECAST_PATCH_VERSION
+  )
+    return NextResponse.next();
   const routeLocale = getRouteLocaleSegmentFromPathname(pathname);
   const cookieLanguage = routeLocale
     ? LANGUAGE_BY_ROUTE_LOCALE[routeLocale]

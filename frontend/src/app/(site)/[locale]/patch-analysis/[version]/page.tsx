@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { isRouteLocale, ROUTE_LOCALES } from "@/i18n/routing";
+import { isPatchPageLocale, PATCH_PAGE_LOCALES } from "@/i18n/routing";
 import { getPatchAnalysisVersions } from "@/lib/patchAnalysis";
+import { FORECAST_PATCH_VERSION } from "@/lib/publicPatchVersion";
 import { localizeMetadata } from "@/lib/routeMetadata";
 import PatchAnalysisPage, {
   generateMetadata as generateBaseMetadata,
@@ -104,26 +105,29 @@ export function generateStaticParams() {
     (version) => !skippedVersions.has(version)
   );
 
-  return ROUTE_LOCALES.flatMap((locale) =>
-    patchVersions.map((version) => ({
-      locale,
-      version,
-    }))
+  return PATCH_PAGE_LOCALES.flatMap((locale) =>
+    patchVersions
+      .filter((version) => isPatchPageLocale(locale, version))
+      .map((version) => ({
+        locale,
+        version,
+      }))
   );
 }
 
 export async function generateMetadata({ params }: LocalePageProps): Promise<Metadata> {
   const { locale, version } = await params;
 
-  if (!isRouteLocale(locale) || !getPatchAnalysisVersions().includes(version)) {
+  if (!isPatchPageLocale(locale, version) || !getPatchAnalysisVersions().includes(version)) {
     notFound();
   }
 
   const base = localizeMetadata(
-    await generateBaseMetadata(version),
+    await generateBaseMetadata(version, locale),
     `/patch-analysis/${version}`,
     locale
   );
+  if (version === FORECAST_PATCH_VERSION) return base;
   const copy = PATCH_ANALYSIS_METADATA[locale];
 
   return {
@@ -143,7 +147,7 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
 export default async function LocalizedPatchAnalysisVersionPage({ params }: LocalePageProps) {
   const { locale, version } = await params;
 
-  if (!isRouteLocale(locale) || !getPatchAnalysisVersions().includes(version)) {
+  if (!isPatchPageLocale(locale, version) || !getPatchAnalysisVersions().includes(version)) {
     notFound();
   }
 

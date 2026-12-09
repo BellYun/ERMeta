@@ -334,6 +334,11 @@ const TACTICAL_SKILL_GROUPS: Record<number, number> = {
   190: 4118000,
 };
 
+export function getTacticalSkillSetImagePath(setCode: number): string | null {
+  const groupCode = TACTICAL_SKILL_GROUPS[setCode];
+  return groupCode == null ? null : `/images/tactical-skills/${groupCode}.webp`;
+}
+
 export function resolveTacticalSkillGroupCode(code: number): number {
   return TACTICAL_SKILL_GROUPS[code] ?? (code < 1000 ? code : normalizeSkillGroupCode(code));
 }
@@ -355,12 +360,13 @@ export function getTacticalSkillLevel(
   skill: TacticalSkillItem | TacticalSkillChoice,
   weaponTacticalSkills?: TacticalSkillItem[]
 ) {
-  const levels = "totalGames" in skill
-    ? weaponTacticalSkills?.find(
-        (entry) =>
-          resolveTacticalSkillGroupCode(entry.code) === resolveTacticalSkillGroupCode(skill.code)
-      )
-    : skill;
+  const levels =
+    "totalGames" in skill
+      ? weaponTacticalSkills?.find(
+          (entry) =>
+            resolveTacticalSkillGroupCode(entry.code) === resolveTacticalSkillGroupCode(skill.code)
+        )
+      : skill;
   const level = levels?.maxLevel || levels?.avgLevel;
   return level != null && level > 0 ? Math.round(level) : undefined;
 }

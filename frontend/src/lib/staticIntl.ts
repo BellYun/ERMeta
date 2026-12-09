@@ -26,6 +26,8 @@ const MESSAGE_LOADERS: Record<string, () => Promise<MessagesModule>> = {
   en: () => import("../../messages/en.json"),
   ko: () => import("../../messages/ko.json"),
   ja: () => import("../../messages/ja.json"),
+  "zh-Hans": () => import("../../messages/zh-Hans.json"),
+  "zh-Hant": () => import("../../messages/zh-Hant.json"),
 };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -64,7 +66,10 @@ function format(template: string, values?: Record<string, string | number>): str
 export async function loadIntlMessages(
   language: SupportedLanguage = DEFAULT_LANGUAGE
 ): Promise<IntlMessages> {
-  const locale = HTML_LANG_BY_LANGUAGE[language] ?? "ko";
+  return loadLocaleMessages(HTML_LANG_BY_LANGUAGE[language] ?? "ko");
+}
+
+export async function loadLocaleMessages(locale: string): Promise<IntlMessages> {
   const baseMessages = (await MESSAGE_LOADERS.en()).default as IntlMessages;
 
   if (locale === "en") {
@@ -90,8 +95,14 @@ export interface StaticTranslator {
 
 export async function getStaticTranslator(
   namespace: string,
-  language: SupportedLanguage = DEFAULT_LANGUAGE
+  language: SupportedLanguage | "ChineseSimplified" | "ChineseTraditional" = DEFAULT_LANGUAGE
 ): Promise<StaticTranslator> {
-  const messages = await loadIntlMessages(language);
+  const locale =
+    language === "ChineseSimplified"
+      ? "zh-Hans"
+      : language === "ChineseTraditional"
+        ? "zh-Hant"
+        : HTML_LANG_BY_LANGUAGE[language];
+  const messages = await loadLocaleMessages(locale);
   return (key, values) => format(getMessage(messages, `${namespace}.${key}`), values);
 }

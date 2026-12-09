@@ -4,12 +4,6 @@
 
 export type TraitGroup = "havoc" | "fortification" | "support" | "chaos" | "unknown";
 
-const TRAIT_CODES_WITHOUT_ICON = new Set<number>();
-
-export function hasTraitIcon(code: number): boolean {
-  return !TRAIT_CODES_WITHOUT_ICON.has(code);
-}
-
 export const TRAIT_CORES: Record<TraitGroup, number[]> = {
   havoc: [7000201, 7000401, 7000601, 7000701],
   fortification: [7100101, 7100201, 7100401, 7100501],
@@ -34,6 +28,14 @@ export const TRAIT_SUBS_SLOT2: Record<TraitGroup, number[]> = {
   chaos: [7310101, 7310301, 7310501, 7310701],
   unknown: [],
 };
+
+const TRAIT_ICON_CODES = new Set(
+  [TRAIT_CORES, TRAIT_SUBS_SLOT1, TRAIT_SUBS_SLOT2].flatMap((slots) => Object.values(slots).flat())
+);
+
+export function hasTraitIcon(code: number): boolean {
+  return TRAIT_ICON_CODES.has(code);
+}
 
 export function getTraitGroup(code: number | null): TraitGroup {
   if (code == null) return "unknown";
