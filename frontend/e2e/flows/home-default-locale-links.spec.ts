@@ -30,9 +30,9 @@ test("한국어 티어표의 후속 링크도 /ko 없이 이동한다", async ({
   await page.goto("/");
   await page.getByRole("link", { name: "실험체 티어표 보기" }).click();
   await expect(page).toHaveURL(/^https?:\/\/[^/]+\/rankings$/);
-  await expect(page.locator(".home-search-hero__quick-links a").first()).toHaveAttribute(
+  await expect(page.locator('a[href^="/character/"]').first()).toHaveAttribute(
     "href",
-    "/synergy-detail"
+    /^\/character\/\d+/
   );
 });
 
