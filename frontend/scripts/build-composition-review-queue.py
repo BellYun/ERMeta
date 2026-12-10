@@ -20,7 +20,7 @@ INVENTORIES = FRONTEND / "analysis-snapshots/composition-affinity"
 REASONS = FRONTEND / "data/composition-explanations/why-good.v1.json"
 CONTENT = FRONTEND / "src/generated/compositionNarrativeContent.json"
 L10N = FRONTEND / "public/l10n/Korean.json"
-WEAPONS = FRONTEND / "src/lib/weaponMap.ts"
+WEAPONS = FRONTEND / "src/features/character/lib/weaponMap.ts"
 OUTPUT = FRONTEND / "src/generated/compositionReviewQueue.json"
 
 # These are overlapping ways to find similar prose. They do not assign a game role.

@@ -332,7 +332,7 @@ lines.push(
   "## 데이터 출처",
   "",
   "- `frontend/public/data/lab/*.json`의 시즌 10·11 관측 RP 데이터",
-  "- 계산 로직: `frontend/src/lib/labStatisticalSimilarity.ts`와 동일한 기준",
+  "- 계산 로직: `frontend/src/features/lab/lib/labStatisticalSimilarity.ts`와 동일한 기준",
   ""
 );
 
@@ -499,7 +499,7 @@ await writeFile(
   ),
   "utf8"
 );
-console.log(`Wrote ${outputPath}`);
-console.log(`Wrote ${notionPayloadPath}`);
-console.log(`Notion queue: ${notionPairs.length} pairs (${reviewedPairCount} reviewed pairs removed)`);
-console.log(`Pairs: ${totalPairs} (S ${gradeCounts.s}, A ${gradeCounts.a}, B ${gradeCounts.b})`);
+process.stdout.write(`Wrote ${outputPath}\n`);
+process.stdout.write(`Wrote ${notionPayloadPath}\n`);
+process.stdout.write(`Notion queue: ${notionPairs.length} pairs (${reviewedPairCount} reviewed pairs removed)\n`);
+process.stdout.write(`Pairs: ${totalPairs} (S ${gradeCounts.s}, A ${gradeCounts.a}, B ${gradeCounts.b})\n`);

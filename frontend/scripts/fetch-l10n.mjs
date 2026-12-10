@@ -10,7 +10,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_DIR = join(__dirname, "../public/l10n");
 const SEPARATOR = "\u2503"; // ┃
 
-// 서비스 노출 언어 화이트리스트 (src/lib/detectLanguage.ts 의 SUPPORTED_LANGUAGES 와 일치 유지).
+// 서비스 노출 언어 화이트리스트 (src/shared/lib/detectLanguage.ts 의 SUPPORTED_LANGUAGES 와 일치 유지).
 // 그 외 언어는 라우트가 없어 dead asset 이 되므로 fetch 하지 않는다.
 const LANGUAGES = ["Korean", "English", "Japanese", "ChineseSimplified", "ChineseTraditional"];
 
@@ -27,7 +27,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (let i = 0; i < LANGUAGES.length; i++) {
   const language = LANGUAGES[i];
   if (i > 0) await sleep(1500); // BSER API rate limit 회피
-  console.log(`[fetch-l10n] ${language} 처리 중...`);
+  process.stdout.write(`[fetch-l10n] ${language} 처리 중...\n`);
 
   // 1단계: l10Path URL 가져오기 (429 시 재시도)
   let metaRes;
@@ -37,7 +37,7 @@ for (let i = 0; i < LANGUAGES.length; i++) {
     });
     if (metaRes.status !== 429) break;
     const wait = 2000 * (attempt + 1);
-    console.log(`[fetch-l10n] 429 받음 → ${wait}ms 대기 후 재시도`);
+    process.stdout.write(`[fetch-l10n] 429 받음 → ${wait}ms 대기 후 재시도\n`);
     await sleep(wait);
   }
   if (!metaRes.ok) {
@@ -50,7 +50,7 @@ for (let i = 0; i < LANGUAGES.length; i++) {
     console.error("[fetch-l10n] l10Path를 찾을 수 없습니다.");
     process.exit(1);
   }
-  console.log(`[fetch-l10n] l10Path: ${l10Path}`);
+  process.stdout.write(`[fetch-l10n] l10Path: ${l10Path}\n`);
 
   // 2단계: 실제 파일 다운로드
   const fileRes = await fetch(l10Path);
@@ -73,5 +73,5 @@ for (let i = 0; i < LANGUAGES.length; i++) {
   // 4단계: 저장
   const outputPath = join(OUTPUT_DIR, `${language}.json`);
   writeFileSync(outputPath, `${JSON.stringify(parsed)}\n`, "utf-8");
-  console.log(`[fetch-l10n] 저장 완료: ${outputPath} (${Object.keys(parsed).length}개 키)`);
+  process.stdout.write(`[fetch-l10n] 저장 완료: ${outputPath} (${Object.keys(parsed).length}개 키)\n`);
 }

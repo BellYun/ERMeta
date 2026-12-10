@@ -62,7 +62,7 @@ function aheadAllThree(target, comparison) {
   );
 }
 
-const weaponMapSource = readFileSync("src/lib/weaponMap.ts", "utf8");
+const weaponMapSource = readFileSync("src/features/character/lib/weaponMap.ts", "utf8");
 const weaponMap = weaponMapSource
   .split("export const WEAPON_ENUM_BY_CODE: Record<number, string> = {")[1]
   ?.split("};")[0];

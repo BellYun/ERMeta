@@ -35,9 +35,9 @@ const OUT_DIR = COMBINED_CONFIDENCE
     : SAMPLE_CONFIDENCE
       ? path.resolve(LAB_ROOT_DIR, "sample-confidence")
       : LAB_ROOT_DIR;
-const CHARACTER_MAP = path.resolve(FRONTEND_DIR, "src", "lib", "characterMap.ts");
-const WEAPON_MAP = path.resolve(FRONTEND_DIR, "src", "lib", "weaponMap.ts");
-const SYNERGY_COMPOSITION = path.resolve(FRONTEND_DIR, "src", "lib", "synergyComposition.ts");
+const CHARACTER_MAP = path.resolve(FRONTEND_DIR, "src/features/character/lib/characterMap.ts");
+const WEAPON_MAP = path.resolve(FRONTEND_DIR, "src/features/character/lib/weaponMap.ts");
+const SYNERGY_COMPOSITION = path.resolve(FRONTEND_DIR, "src/features/synergy/lib/synergyComposition.ts");
 const SECOND_ORDER_OUT = path.resolve(OUT_DIR, "composition-types.json");
 const EXACT_TWO_PARTNER_OUT = path.resolve(
   OUT_DIR,

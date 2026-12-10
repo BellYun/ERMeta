@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { table } from "node:console";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 // Run from frontend after a production build. Assert the effective route TTL,
 // including all nested data-cache dependencies, not just the page's export.
 const manifest = JSON.parse(readFileSync(".next/prerender-manifest.json", "utf8"));
-const policySource = readFileSync("src/lib/homeMetaShared.ts", "utf8");
+const policySource = readFileSync("src/features/home/lib/homeMetaShared.ts", "utf8");
 const currentPatch = policySource.match(/HOME_META_TARGET_PATCH = "([^"]+)"/)[1];
 const rows = [];
 for (const [route, config] of Object.entries(manifest.routes)) {
@@ -29,5 +30,5 @@ assert(
   rows.some((row) => row.version !== currentPatch),
   "Missing archived patch routes"
 );
-console.table(rows);
-console.log(`Verified ${rows.length} patch routes; current patch ${currentPatch}.`);
+table(rows);
+process.stdout.write(`Verified ${rows.length} patch routes; current patch ${currentPatch}.\n`);

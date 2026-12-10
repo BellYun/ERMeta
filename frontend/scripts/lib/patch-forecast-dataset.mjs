@@ -6,15 +6,15 @@ import { changeStrength, changesForWeapon, directFeatures } from "./patch-foreca
 import { frontend, loadSource, readJson } from "./patch-forecast-source.mjs";
 
 const { computeMetaScores, getMetaRankingKey, assignTier } = loadSource(
-  "components/features/tier-ranking/utils.ts"
+  "features/rankings/components/utils.ts"
 );
-const { getAverageRP, hasComparableRP } = loadSource("lib/rpMetric.ts");
+const { getAverageRP, hasComparableRP } = loadSource("features/synergy/lib/rpMetric.ts");
 const { collapseWeaponAgnosticRows, WEAPON_AGNOSTIC_SENTINEL } =
-  loadSource("lib/weaponAgnostic.ts");
-const { expandCumulativeTier } = loadSource("utils/tier.ts");
+  loadSource("features/character/lib/weaponAgnostic.ts");
+const { expandCumulativeTier } = loadSource("features/character/lib/tier.ts");
 const diamondPlus = new Set(expandCumulativeTier("DIAMOND_PLUS"));
 const { PRESEASON_PATCHES } = loadSource("data/patch-notes.ts");
-const { comparePatchVersionsDescending } = loadSource("lib/publicPatchVersion.ts");
+const { comparePatchVersionsDescending } = loadSource("features/patches/lib/publicPatchVersion.ts");
 
 export { getMetaRankingKey, hasComparableRP };
 export const comparePatches = (a, b) => comparePatchVersionsDescending(b, a);

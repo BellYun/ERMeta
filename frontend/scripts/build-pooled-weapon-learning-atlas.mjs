@@ -11,7 +11,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "") || !Number.isInteger(requestedCount)
 const source = `analysis-snapshots/composition-affinity/pooled-all-trios-${date}.ndjson.gz`;
 const rows = gunzipSync(readFileSync(source)).toString("utf8").trimEnd().split("\n").map(JSON.parse);
 const l10n = JSON.parse(readFileSync("public/l10n/Korean.json", "utf8"));
-const weaponSource = readFileSync("src/lib/weaponMap.ts", "utf8");
+const weaponSource = readFileSync("src/features/character/lib/weaponMap.ts", "utf8");
 const enumBlock = weaponSource.split("export const WEAPON_ENUM_BY_CODE: Record<number, string> = {")[1]?.split("};")[0];
 if (!enumBlock) throw new Error("Weapon enum map format changed");
 const weaponEnums = Object.fromEntries([...enumBlock.matchAll(/(\d+):\s*"([^"]+)"/g)]
@@ -179,6 +179,6 @@ const result = { source, requestedCount,
     selectedReasons: { pairCoverage: selected.filter((row) => row.reason === "pair-coverage").length,
       alternateOutcome: selected.filter((row) => row.reason === "alternate-outcome").length,
       nextMostSupported: selected.filter((row) => row.reason === "next-most-supported").length } },
-  weaponPairs: pairs.map(({ contexts, ...rest }) => rest), selected };
+  weaponPairs: pairs.map(({ contexts: _contexts, ...rest }) => rest), selected };
 writeFileSync(output, `${JSON.stringify(result, null, 2)}\n`);
 process.stdout.write(`${output} ${JSON.stringify(result.summary)}\n`);
