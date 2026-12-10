@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { isSnapshotPointer } from "../src/lib/seasonSnapshotManifest.mjs";
+import { isSnapshotPointer } from "../src/features/season-recap/lib/seasonSnapshotManifest.mjs";
 import { bundledSeasonSnapshot } from "./lib/bundled-season-snapshot.mjs";
 import {
   patchManifest,

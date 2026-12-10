@@ -30,7 +30,7 @@ function loadSource(file) {
 }
 
 const { buildCompositionAffinitySnapshot } = loadSource(
-  resolve(frontend, "src/lib/characterAffinity.ts")
+  resolve(frontend, "src/features/character/lib/characterAffinity.ts")
 );
 const snapshot = buildCompositionAffinitySnapshot();
 const content = gzipSync(JSON.stringify(snapshot));

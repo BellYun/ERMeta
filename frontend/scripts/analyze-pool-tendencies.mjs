@@ -65,7 +65,7 @@ for (const slug of ["tanks", "warriors", "assassins", "skilldealers", "rangers",
   }
 }
 const l10n = JSON.parse(read("public/l10n/Korean.json"));
-const weaponSource = read("src/lib/weaponMap.ts").toString("utf8");
+const weaponSource = read("src/features/character/lib/weaponMap.ts").toString("utf8");
 const weaponBlock = weaponSource
   .split("export const WEAPON_ENUM_BY_CODE: Record<number, string> = {")[1]
   ?.split("};")[0];

@@ -78,7 +78,7 @@ if (narrativeByKey.size !== narratives.narratives.length) {
   throw new Error("Duplicate narrative key");
 }
 const seedByKey = new Map(seed.explanations.map((item) => [item.key, item]));
-const weaponMap = readFileSync("src/lib/weaponMap.ts", "utf8")
+const weaponMap = readFileSync("src/features/character/lib/weaponMap.ts", "utf8")
   .split("export const WEAPON_ENUM_BY_CODE: Record<number, string> = {")[1]
   ?.split("};")[0];
 if (!weaponMap) throw new Error("Weapon map format changed");
@@ -262,7 +262,7 @@ async function* modelLines() {
     const record = buildRecord(displayedRow);
     yield `${JSON.stringify({
       ...record,
-      pairContexts: record.pairContexts.map(({ alternatives, ...context }) => context),
+      pairContexts: record.pairContexts.map(({ alternatives: _alternatives, ...context }) => context),
       interpretation:
         "Full-period pooled metrics are observations; skill text describes possible actions; actual combat mechanism is a hypothesis. Historical types are seasons 10–11 search hints. Selected alternatives are examples from every outcome direction, ranked by games; every alternative was included in the full evidence and direction counts. Do not infer causality or claim an observed skill sequence.",
     })}\n`;

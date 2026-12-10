@@ -14,8 +14,8 @@ import { createClient } from "@supabase/supabase-js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_DIR = path.resolve(__dirname, "..");
 const OUTPUT_DIR = path.resolve(FRONTEND_DIR, "public", "data", "synergy-pairs");
-const CHARACTER_MAP_PATH = path.resolve(FRONTEND_DIR, "src", "lib", "characterMap.ts");
-const WEAPON_MAP_PATH = path.resolve(FRONTEND_DIR, "src", "lib", "weaponMap.ts");
+const CHARACTER_MAP_PATH = path.resolve(FRONTEND_DIR, "src/features/character/lib/characterMap.ts");
+const WEAPON_MAP_PATH = path.resolve(FRONTEND_DIR, "src/features/character/lib/weaponMap.ts");
 const ENV_PATH = path.resolve(FRONTEND_DIR, ".env");
 
 const TABLE = "v2_CharacterTrioWeaponSeason";

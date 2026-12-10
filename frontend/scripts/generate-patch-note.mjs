@@ -62,7 +62,7 @@ if (!GEMINI_API_KEY) {
 }
 
 async function fetchHtmlText(targetUrl) {
-  console.log(`🌐 Fetching patch notes from ${targetUrl}...`);
+  process.stdout.write(`🌐 Fetching patch notes from ${targetUrl}...\n`);
   const res = await fetch(targetUrl, {
     headers: {
       "User-Agent":
@@ -178,7 +178,7 @@ async function callGemini(prompt) {
 }
 
 async function main() {
-  console.log(`🚀 Starting Patch Note Generator for v${version}...`);
+  process.stdout.write(`🚀 Starting Patch Note Generator for v${version}...\n`);
 
   let rawContent = "";
   if (url) {
@@ -188,9 +188,9 @@ async function main() {
   }
 
   // Load character map and weapon map for reference
-  const charMapPath = path.resolve(FRONTEND_DIR, "src/lib/characterMap.ts");
+  const charMapPath = path.resolve(FRONTEND_DIR, "src/features/character/lib/characterMap.ts");
   const charMapCode = fs.readFileSync(charMapPath, "utf-8");
-  const weaponMapPath = path.resolve(FRONTEND_DIR, "src/lib/weaponMap.ts");
+  const weaponMapPath = path.resolve(FRONTEND_DIR, "src/features/character/lib/weaponMap.ts");
   const weaponMapCode = fs.readFileSync(weaponMapPath, "utf-8");
 
   const prompt = `
@@ -225,21 +225,21 @@ ${weaponMapCode.slice(0, 3000)}
 ${rawContent.slice(0, 70000)}
 `;
 
-  console.log("🤖 Asking Gemini to parse patch changes as JSON...");
+  process.stdout.write("🤖 Asking Gemini to parse patch changes as JSON...\n");
   const { model, notes } = await callGemini(prompt);
   const cleanCode = `import type { CharacterPatchNote } from "./10.1";\n\nexport const PATCH_NOTES: CharacterPatchNote[] = ${JSON.stringify(notes, null, 2)};\n`;
 
   if (isDryRun) {
-    console.log("\n--- [DRY RUN OUTPUT] ---\n");
-    console.log(cleanCode);
-    console.log("\n--- [END DRY RUN] ---\n");
+    process.stdout.write("\n--- [DRY RUN OUTPUT] ---\n\n");
+    process.stdout.write(cleanCode + "\n");
+    process.stdout.write("\n--- [END DRY RUN] ---\n\n");
     return;
   }
 
   // 1. Write the new version file: frontend/src/data/{version}.ts
   const targetFilePath = path.resolve(FRONTEND_DIR, `src/data/${version}.ts`);
   fs.writeFileSync(targetFilePath, cleanCode, "utf-8");
-  console.log(`✅ Created: frontend/src/data/${version}.ts`);
+  process.stdout.write(`✅ Created: frontend/src/data/${version}.ts\n`);
 
   // 2. Update frontend/src/data/patch-notes.ts
   const indexFilePath = path.resolve(FRONTEND_DIR, "src/data/patch-notes.ts");
@@ -271,12 +271,12 @@ ${rawContent.slice(0, 70000)}
     }
 
     fs.writeFileSync(indexFilePath, indexContent, "utf-8");
-    console.log(`✅ Updated: frontend/src/data/patch-notes.ts (registered ${varName})`);
+    process.stdout.write(`✅ Updated: frontend/src/data/patch-notes.ts (registered ${varName})\n`);
   } else {
-    console.log(`ℹ️ ${varName} already imported in patch-notes.ts`);
+    process.stdout.write(`ℹ️ ${varName} already imported in patch-notes.ts\n`);
   }
 
-  console.log(`\n🎉 Generated patch data for v${version} with ${model} (${notes.length} characters).`);
+  process.stdout.write(`\n🎉 Generated patch data for v${version} with ${model} (${notes.length} characters).\n`);
 }
 
 main().catch((err) => {

@@ -63,7 +63,7 @@ function compareMetrics(first, second) {
   };
 }
 
-const weaponMapSource = readFileSync(join(root, "src/lib/weaponMap.ts"), "utf8");
+const weaponMapSource = readFileSync(join(root, "src/features/character/lib/weaponMap.ts"), "utf8");
 const weaponEnumBlock = weaponMapSource
   .split("export const WEAPON_ENUM_BY_CODE: Record<number, string> = {")[1]
   ?.split("};")[0];

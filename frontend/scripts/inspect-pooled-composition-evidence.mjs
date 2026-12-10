@@ -36,7 +36,7 @@ for (const group of types.groups) {
     }
   }
 }
-const weaponMap = readFileSync("src/lib/weaponMap.ts", "utf8")
+const weaponMap = readFileSync("src/features/character/lib/weaponMap.ts", "utf8")
   .split("export const WEAPON_ENUM_BY_CODE: Record<number, string> = {")[1]
   ?.split("};")[0];
 if (!weaponMap) throw new Error("Weapon map format changed");
