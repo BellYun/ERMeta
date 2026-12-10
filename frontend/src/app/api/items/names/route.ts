@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCacheHeaders, NO_CACHE_HEADERS } from "@/lib/cache";
-import { getCachedItemNames } from "@/lib/l10nNames";
-import { tryNestApiProxy } from "@/lib/server/nestProxy";
+import { getCacheHeaders, NO_CACHE_HEADERS } from "@/shared/lib/cache";
+import { getCachedItemNames } from "@/shared/lib/l10nNames";
+import { tryNestApiProxy } from "@/shared/lib/server/nestProxy";
 
 // 사용 중단 예정 호환용 endpoint:
 // 내부 앱은 더 이상 이 route를 직접 쓰지 않고 L10nProvider/static l10n에서 아이템 이름을 읽는다.

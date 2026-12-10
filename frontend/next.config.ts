@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { bundledSeasonSnapshot } from "./scripts/lib/bundled-season-snapshot.mjs";
 import seasonStatsSnapshot from "./src/data/season-stats-snapshot.json";
-import { isPublicPatchVersion } from "./src/lib/publicPatchVersion";
+import { isPublicPatchVersion } from "./src/features/patches/lib/publicPatchVersion";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";

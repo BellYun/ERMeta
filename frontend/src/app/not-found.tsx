@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NotFoundContent } from "@/app/NotFoundContent";
-import { ThemeInitScript } from "@/components/ThemeInitScript";
+import { ThemeInitScript } from "@/shared/providers/ThemeInitScript";
 
 export const metadata: Metadata = {
   title: "페이지를 찾을 수 없습니다",

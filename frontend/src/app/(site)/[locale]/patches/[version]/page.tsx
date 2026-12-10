@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { PATCH_PAGE_LOCALES, isPatchPageLocale } from "@/i18n/routing";
-import { localizeMetadata } from "@/lib/routeMetadata";
 import PatchDetailPage, {
   generateMetadata as generateBaseMetadata,
   generateStaticParams as generateBaseStaticParams,
-} from "@/views/patches/PatchDetailPage";
+} from "@/features/patches/components/PatchDetailPage";
+import { PATCH_PAGE_LOCALES, isPatchPageLocale } from "@/i18n/routing";
+import { localizeMetadata } from "@/shared/lib/routeMetadata";
 
 interface LocalePageProps {
   params: Promise<{ locale: string; version: string }>;

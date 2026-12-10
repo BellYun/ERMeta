@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { SynergyShareRedirect } from "@/components/features/synergy-detail/SynergyShareRedirect";
+import { SynergyShareRedirect } from "@/features/synergy/components/synergy-detail/SynergyShareRedirect";
+import { generateMetadata as generateBaseMetadata } from "@/features/synergy/components/SynergyDetailPage";
+import { parseSynergyShareSelection } from "@/features/synergy/lib/synergyShare";
 import { isRouteLocale } from "@/i18n/routing";
-import { localizeMetadata } from "@/lib/routeMetadata";
-import { localizeRoutePath } from "@/lib/seoLocales";
-import { parseSynergyShareSelection } from "@/lib/synergyShare";
-import { generateMetadata as generateBaseMetadata } from "@/views/synergy-detail/SynergyDetailPage";
+import { localizeMetadata } from "@/shared/lib/routeMetadata";
+import { localizeRoutePath } from "@/shared/lib/seoLocales";
 
 interface SynergySharePageProps {
   params: Promise<{ locale: string; selection: string }>;

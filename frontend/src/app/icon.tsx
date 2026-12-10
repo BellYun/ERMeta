@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { renderBrandIconMarkup } from "@/lib/brandMark";
+import { renderBrandIconMarkup } from "@/shared/lib/brandMark";
 
 export const size = { width: 48, height: 48 };
 export const contentType = "image/png";

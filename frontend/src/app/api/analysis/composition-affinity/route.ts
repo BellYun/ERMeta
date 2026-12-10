@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
-import { getTrioCharacterAffinityEvidence } from "@/lib/characterAffinity";
+import { getTrioCharacterAffinityEvidence } from "@/features/character/lib/characterAffinity";
 import {
   buildCompositionAffinityKey,
   type CompositionAffinityMemberInput,
-} from "@/lib/characterAffinityComposition";
+} from "@/features/character/lib/characterAffinityComposition";
+import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
 
 const SNAPSHOT_ID = "season10-11-good-composition-prototypes-v1";
 const MAX_COMBOS_PER_REQUEST = 60;

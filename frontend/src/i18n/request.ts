@@ -1,6 +1,5 @@
 import { getRequestConfig } from "next-intl/server";
-import { DEFAULT_ROUTE_LOCALE, LANGUAGE_BY_ROUTE_LOCALE, type RouteLocale } from "@/i18n/routing";
-import { DEFAULT_LANGUAGE, type SupportedLanguage } from "@/lib/detectLanguage";
+import { DEFAULT_ROUTE_LOCALE, type RouteLocale } from "@/i18n/routing";
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -26,8 +25,6 @@ function mergeMessages(
 
 export default getRequestConfig(async ({ locale, requestLocale }) => {
   const routeLocale = (locale ?? (await requestLocale) ?? null) as RouteLocale | null;
-  const routeLanguage = routeLocale ? LANGUAGE_BY_ROUTE_LOCALE[routeLocale] : null;
-  const language: SupportedLanguage = routeLanguage ?? DEFAULT_LANGUAGE;
 
   const nextIntlLocale = routeLocale ?? DEFAULT_ROUTE_LOCALE;
 

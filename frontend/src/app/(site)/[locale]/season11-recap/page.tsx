@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import SeasonRecapPage, {
+  getSeasonRecapMetadata,
+} from "@/features/season-recap/components/Season10RecapPage";
 import { isRouteLocale } from "@/i18n/routing";
-import { localizeMetadata } from "@/lib/routeMetadata";
-import SeasonRecapPage, { getSeasonRecapMetadata } from "@/views/season10-recap/Season10RecapPage";
+import { localizeMetadata } from "@/shared/lib/routeMetadata";
 
 interface LocalePageProps {
   params: Promise<{ locale: string }>;

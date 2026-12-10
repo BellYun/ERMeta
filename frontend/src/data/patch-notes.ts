@@ -2,7 +2,7 @@ import {
   FORECAST_PATCH_VERSION,
   comparePatchVersionsDescending,
   isPublicPatchVersion,
-} from "@/lib/publicPatchVersion";
+} from "@/features/patches/lib/publicPatchVersion";
 import { PATCH_NOTES as PATCH_10_1 } from "./10.1";
 import type { ChangeType, CharacterPatchNote } from "./10.1";
 import { PATCH_NOTES as PATCH_10_2 } from "./10.2";

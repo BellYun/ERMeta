@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getPatchTierForecastVersions } from "@/data/patch-tier-forecasts";
 import { isRouteLocale } from "@/i18n/routing";
-import { localizeRoutePath } from "@/lib/seoLocales";
+import { localizeRoutePath } from "@/shared/lib/seoLocales";
 
 interface LocalePageProps {
   params: Promise<{ locale: string }>;

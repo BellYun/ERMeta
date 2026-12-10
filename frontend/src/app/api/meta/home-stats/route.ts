@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCacheHeaders, NO_CACHE_HEADERS } from "@/lib/cache";
-import { getPatches } from "@/lib/getPatches";
-import { getCachedHomeMetaStats } from "@/lib/homeMetaServer";
-import { tryNestApiProxy } from "@/lib/server/nestProxy";
-import { getUnsupportedPatchResponse } from "@/lib/server/publicPatchRequest";
+import { getCachedHomeMetaStats } from "@/features/home/lib/homeMetaServer";
+import { getPatches } from "@/features/patches/lib/getPatches";
+import { getUnsupportedPatchResponse } from "@/features/patches/lib/server/publicPatchRequest";
+import { getCacheHeaders, NO_CACHE_HEADERS } from "@/shared/lib/cache";
+import { tryNestApiProxy } from "@/shared/lib/server/nestProxy";
 
 export async function GET(request: NextRequest) {
   const requestedPatch = request.nextUrl.searchParams.get("patchVersion");

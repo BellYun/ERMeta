@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 import { getAllPatchVersions } from "@/data/patch-notes";
 import { getPatchTierForecastVersions } from "@/data/patch-tier-forecasts";
-import { CHARACTER_CODES } from "@/lib/characterMap";
-import { getPatchAnalysisVersions } from "@/lib/patchAnalysis";
+import { CHARACTER_CODES } from "@/features/character/lib/characterMap";
+import { getPatchAnalysisVersions } from "@/features/patches/lib/patchAnalysis";
 import {
   buildSeoAlternateLanguages,
   prefixSeoLocalePath,
   SEO_TARGET_LOCALE,
-} from "@/lib/seoLocales";
+} from "@/shared/lib/seoLocales";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = (process.env.NEXT_PUBLIC_BASE_URL ?? "https://erwagg.com").replace(/\/$/, "");

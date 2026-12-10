@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCacheHeaders, SERVER_ERROR_HEADERS, withCacheObservability } from "@/lib/cache";
-import { createServerClient } from "@/lib/supabase";
+import { getCacheHeaders, SERVER_ERROR_HEADERS, withCacheObservability } from "@/shared/lib/cache";
+import { createServerClient } from "@/shared/lib/supabase";
 
 const TRIO_WEAPON_PAIR_LOOKUP_SOURCE_TABLE = "v2_CharacterTrioWeaponPairLookup_all_next";
 const CORE_VARIANTS_LIMIT = 200;

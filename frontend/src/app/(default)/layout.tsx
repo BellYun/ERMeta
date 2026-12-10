@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import "../globals.css";
 import type { ReactNode } from "react";
-import { AppFrame } from "@/components/AppFrame";
-import FeedbackWidget from "@/components/features/FeedbackWidget";
-import { FontStylesheetLinks } from "@/components/FontStylesheetLinks";
-import { L10nProvider } from "@/components/L10nProvider";
-import { RootDocumentExtras } from "@/components/RootDocumentExtras";
-import { ThemeInitScript } from "@/components/ThemeInitScript";
 import { getStatsPatchVersions } from "@/data/patch-notes";
+import { getPatchAnalysisVersions } from "@/features/patches/lib/patchAnalysis";
 import { DEFAULT_ROUTE_LOCALE } from "@/i18n/routing";
-import { DEFAULT_LANGUAGE } from "@/lib/detectLanguage";
-import { getPatchAnalysisVersions } from "@/lib/patchAnalysis";
-import { loadL10nSeed } from "@/lib/serverL10n";
-import { buildDefaultSiteMetadata, buildWebsiteStructuredData } from "@/lib/siteMetadata";
-import { HTML_LANG_BY_LANGUAGE, loadIntlMessages } from "@/lib/staticIntl";
+import { AppFrame } from "@/shared/layout/AppFrame";
+import { DEFAULT_LANGUAGE } from "@/shared/lib/detectLanguage";
+import { loadL10nSeed } from "@/shared/lib/serverL10n";
+import { buildDefaultSiteMetadata, buildWebsiteStructuredData } from "@/shared/lib/siteMetadata";
+import { HTML_LANG_BY_LANGUAGE, loadIntlMessages } from "@/shared/lib/staticIntl";
+import { FontStylesheetLinks } from "@/shared/providers/FontStylesheetLinks";
+import { L10nProvider } from "@/shared/providers/L10nProvider";
+import { RootDocumentExtras } from "@/shared/providers/RootDocumentExtras";
+import { ThemeInitScript } from "@/shared/providers/ThemeInitScript";
+import FeedbackWidget from "@/shared/ui/FeedbackWidget";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildDefaultSiteMetadata();

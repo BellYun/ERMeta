@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCacheHeaders } from "@/lib/cache";
 import {
   aggregateSkillOrderChoices,
   aggregateTacticalSkillChoices,
@@ -7,11 +6,12 @@ import {
   type SkillOrderStatsRow,
   type TacticalSkillChoice,
   type TacticalSkillStatsRow,
-} from "@/lib/characterBuildChoices";
-import { getFixedEntryCost } from "@/lib/rpMetric";
-import { getUnsupportedPatchResponse } from "@/lib/server/publicPatchRequest";
-import { createServerClient } from "@/lib/supabase";
-import { expandCumulativeTier } from "@/utils/tier";
+} from "@/features/character/lib/characterBuildChoices";
+import { expandCumulativeTier } from "@/features/character/lib/tier";
+import { getUnsupportedPatchResponse } from "@/features/patches/lib/server/publicPatchRequest";
+import { getFixedEntryCost } from "@/features/synergy/lib/rpMetric";
+import { getCacheHeaders } from "@/shared/lib/cache";
+import { createServerClient } from "@/shared/lib/supabase";
 
 export const revalidate = 1800; // L1: 30분 서버 캐시
 

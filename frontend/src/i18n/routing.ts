@@ -1,6 +1,6 @@
 import { defineRouting } from "next-intl/routing";
-import type { SupportedLanguage } from "@/lib/detectLanguage";
-import { FORECAST_PATCH_VERSION } from "@/lib/publicPatchVersion";
+import { FORECAST_PATCH_VERSION } from "@/features/patches/lib/publicPatchVersion";
+import type { SupportedLanguage } from "@/shared/lib/detectLanguage";
 
 export const ROUTE_LOCALES = ["ko", "en", "ja"] as const;
 export type ActiveRouteLocale = (typeof ROUTE_LOCALES)[number];

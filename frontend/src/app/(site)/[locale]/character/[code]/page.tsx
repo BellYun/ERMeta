@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { CharacterPageContent } from "@/components/features/character-analysis/CharacterPageContent";
-import { CHARACTER_CODES } from "@/components/features/character-analysis/constants";
+import { CharacterPageContent } from "@/features/character/components/CharacterPageContent";
+import { CHARACTER_CODES } from "@/features/character/components/constants";
+import { buildFallbackMap, resolveCharacterName } from "@/features/character/lib/characterMap";
+import { getCachedCharacterStats } from "@/features/character/lib/characterStats";
+import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/features/character/lib/characterTier";
+import { getPatches, selectCharacterPatches } from "@/features/patches/lib/getPatches";
 import { LANGUAGE_BY_ROUTE_LOCALE, ROUTE_LOCALES, isRouteLocale } from "@/i18n/routing";
-import { buildFallbackMap, resolveCharacterName } from "@/lib/characterMap";
-import { getCachedCharacterStats } from "@/lib/characterStats";
-import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/lib/characterTier";
-import { getPatches, selectCharacterPatches } from "@/lib/getPatches";
-import { buildLocalizedAlternates, localizeRoutePath } from "@/lib/seoLocales";
-import { loadL10nMap } from "@/lib/serverL10n";
-import { BASE_URL } from "@/lib/siteMetadata";
-import { getStaticTranslator, OG_LOCALE_BY_LANGUAGE } from "@/lib/staticIntl";
+import { buildLocalizedAlternates, localizeRoutePath } from "@/shared/lib/seoLocales";
+import { loadL10nMap } from "@/shared/lib/serverL10n";
+import { BASE_URL } from "@/shared/lib/siteMetadata";
+import { getStaticTranslator, OG_LOCALE_BY_LANGUAGE } from "@/shared/lib/staticIntl";
 
 export const revalidate = false;
 export const dynamic = "force-static";

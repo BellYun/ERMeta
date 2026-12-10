@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getRepresentativeWeaponCode } from "@/features/character/lib/weaponMap";
+import { FORECAST_PATCH_VERSION, isPublicPatchVersion } from "@/features/patches/lib/publicPatchVersion";
+import { parseSynergyShareSelection } from "@/features/synergy/lib/synergyShare";
 import { DEFAULT_ROUTE_LOCALE, LANGUAGE_BY_ROUTE_LOCALE } from "@/i18n/routing";
-import { LANGUAGE_COOKIE } from "@/lib/detectLanguage";
-import { getRouteLocaleSegmentFromPathname } from "@/lib/localizedPath";
-import { FORECAST_PATCH_VERSION, isPublicPatchVersion } from "@/lib/publicPatchVersion";
-import { parseSynergyShareSelection } from "@/lib/synergyShare";
-import { getRepresentativeWeaponCode } from "@/lib/weaponMap";
+import { LANGUAGE_COOKIE } from "@/shared/lib/detectLanguage";
+import { getRouteLocaleSegmentFromPathname } from "@/shared/lib/localizedPath";
 
 const COOKIE_MAX_AGE = 365 * 24 * 60 * 60; // 1년
 

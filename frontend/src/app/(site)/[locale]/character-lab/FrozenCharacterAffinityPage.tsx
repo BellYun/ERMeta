@@ -4,13 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
 import {
   getCharacterAffinityGroupName,
   getCharacterAffinityTypeMembers,
-} from "@/lib/characterAffinity";
-import { getCharacterMiniWebpUrl } from "@/lib/characterMap";
-import { getCharacterCompositionTraits, type CompositionTraitKey } from "@/lib/synergyComposition";
+} from "@/features/character/lib/characterAffinity";
+import { getCharacterMiniWebpUrl } from "@/features/character/lib/characterMap";
+import {
+  getCharacterCompositionTraits,
+  type CompositionTraitKey,
+} from "@/features/synergy/lib/synergyComposition";
+import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
 import editorialOverridesJson from "../../../../../analysis-snapshots/composition-affinity/season10-11-exact-two-partner-affinity-v1/editorial-overrides.json";
 import frozenGroupsJson from "../../../../../analysis-snapshots/composition-affinity/season10-11-exact-two-partner-affinity-v1/groups.json";
 import frozenManifestJson from "../../../../../analysis-snapshots/composition-affinity/season10-11-exact-two-partner-affinity-v1/manifest.json";

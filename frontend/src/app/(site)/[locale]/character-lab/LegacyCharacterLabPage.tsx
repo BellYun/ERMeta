@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Fragment } from "react";
-import { SiteContentAd } from "@/components/ads/SiteContentAd";
+import { SiteContentAd } from "@/features/ads/components/SiteContentAd";
 import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
 import assassinsData from "../../../../../public/data/lab/assassins.json";
 import rangersData from "../../../../../public/data/lab/rangers.json";

@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { buildCharacterInsight } from "@/features/character/lib/characterInsights";
+import { buildFallbackMap, resolveCharacterName } from "@/features/character/lib/characterMap";
+import { getCachedCharacterStats } from "@/features/character/lib/characterStats";
+import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/features/character/lib/characterTier";
+import { resolveWeaponName } from "@/features/character/lib/weaponMap";
+import { getPatches } from "@/features/patches/lib/getPatches";
+import { getUnsupportedPatchResponse } from "@/features/patches/lib/server/publicPatchRequest";
 import { isRouteLocale, LANGUAGE_BY_ROUTE_LOCALE } from "@/i18n/routing";
-import { buildCharacterInsight } from "@/lib/characterInsights";
-import { buildFallbackMap, resolveCharacterName } from "@/lib/characterMap";
-import { getCachedCharacterStats } from "@/lib/characterStats";
-import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/lib/characterTier";
-import { getPatches } from "@/lib/getPatches";
-import { getUnsupportedPatchResponse } from "@/lib/server/publicPatchRequest";
-import { loadL10nMap } from "@/lib/serverL10n";
-import { resolveWeaponName } from "@/lib/weaponMap";
+import { loadL10nMap } from "@/shared/lib/serverL10n";
 
 interface RouteContext {
   params: Promise<{ characterCode: string }>;

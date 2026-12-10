@@ -1,17 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCacheHeaders } from "@/lib/cache";
-import { getPatches } from "@/lib/getPatches";
-import { tryNestApiProxy } from "@/lib/server/nestProxy";
-import { getUnsupportedPatchResponse } from "@/lib/server/publicPatchRequest";
-import { createServerClient } from "@/lib/supabase";
-import { buildTraitMainGroups } from "@/lib/traitBuildStats";
-import { expandCumulativeTier } from "@/utils/tier";
+import { expandCumulativeTier } from "@/features/character/lib/tier";
+import { buildTraitMainGroups } from "@/features/character/lib/traitBuildStats";
+import { getPatches } from "@/features/patches/lib/getPatches";
+import { getUnsupportedPatchResponse } from "@/features/patches/lib/server/publicPatchRequest";
+import { getCacheHeaders } from "@/shared/lib/cache";
+import { tryNestApiProxy } from "@/shared/lib/server/nestProxy";
+import { createServerClient } from "@/shared/lib/supabase";
 
 export const revalidate = 1800; // L1: 30분 서버 캐시
 
 // ─── 타입 ─────────────────────────────────────────────────────────────────────
 
-export type { TraitMainGroup, TraitSecondaryInfo, TraitSubOption } from "@/lib/traitBuildStats";
+export type {
+  TraitMainGroup,
+  TraitSecondaryInfo,
+  TraitSubOption,
+} from "@/features/character/lib/traitBuildStats";
 
 // ─── 핸들러 ───────────────────────────────────────────────────────────────────
 

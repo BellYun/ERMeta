@@ -1,4 +1,4 @@
-import { sanitizeFeedbackContext } from "@/lib/feedbackContext";
+import { sanitizeFeedbackContext } from "@/shared/lib/feedbackContext";
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStatsPatchVersions } from "@/data/patch-notes";
-import { getCacheHeaders, NO_CACHE_HEADERS } from "@/lib/cache";
 import {
   comparePatchVersionsDescending,
   isPublicStatsPatchVersion,
-} from "@/lib/publicPatchVersion";
-import { createServerClient } from "@/lib/supabase";
+} from "@/features/patches/lib/publicPatchVersion";
+import { getCacheHeaders, NO_CACHE_HEADERS } from "@/shared/lib/cache";
+import { createServerClient } from "@/shared/lib/supabase";
 
 export const revalidate = 3600; // L1: 1시간 서버 캐시
 

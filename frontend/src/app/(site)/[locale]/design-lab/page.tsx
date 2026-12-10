@@ -16,12 +16,12 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
-import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
 import {
   getCharacterHalfImageUrl,
   getCharacterImageUrl,
   getCharacterName,
-} from "@/lib/characterMap";
+} from "@/features/character/lib/characterMap";
+import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
 
 export const metadata: Metadata = {
   title: "Design Lab | ERMeta",

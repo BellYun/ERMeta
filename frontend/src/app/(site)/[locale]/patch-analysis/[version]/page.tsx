@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { isPatchPageLocale, PATCH_PAGE_LOCALES } from "@/i18n/routing";
-import { getPatchAnalysisVersions } from "@/lib/patchAnalysis";
-import { FORECAST_PATCH_VERSION } from "@/lib/publicPatchVersion";
-import { localizeMetadata } from "@/lib/routeMetadata";
 import PatchAnalysisPage, {
   generateMetadata as generateBaseMetadata,
-} from "@/views/patch-analysis/PatchAnalysisPage";
+} from "@/features/patches/components/PatchAnalysisPage";
+import { getPatchAnalysisVersions } from "@/features/patches/lib/patchAnalysis";
+import { FORECAST_PATCH_VERSION } from "@/features/patches/lib/publicPatchVersion";
+import { isPatchPageLocale, PATCH_PAGE_LOCALES } from "@/i18n/routing";
+import { localizeMetadata } from "@/shared/lib/routeMetadata";
 
 interface LocalePageProps {
   params: Promise<{ locale: string; version: string }>;

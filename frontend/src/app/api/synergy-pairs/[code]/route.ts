@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
-import { tryNestApiProxy } from "@/lib/server/nestProxy";
+import { tryNestApiProxy } from "@/shared/lib/server/nestProxy";
 
 export const revalidate = 3600;
 

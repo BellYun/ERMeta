@@ -1,9 +1,9 @@
-import type { Tier } from "@/lib/design-tokens";
 import {
   FORECAST_PATCH_VERSION,
   comparePatchVersionsDescending,
   isPublicPatchVersion,
-} from "@/lib/publicPatchVersion";
+} from "@/features/patches/lib/publicPatchVersion";
+import type { Tier } from "@/shared/lib/design-tokens";
 import { PATCH_12_4_TIER_FORECASTS } from "./12.4-tier-forecasts";
 import { PATCH_12_5_TIER_FORECASTS } from "./12.5-tier-forecasts";
 import { PATCH_12_6_TIER_FORECASTS } from "./12.6-tier-forecasts";

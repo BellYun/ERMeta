@@ -1,3 +1,3 @@
 "use client";
 
-export { default } from "@/views/character/CharacterRouteError";
+export { default } from "@/features/character/components/CharacterRouteError";

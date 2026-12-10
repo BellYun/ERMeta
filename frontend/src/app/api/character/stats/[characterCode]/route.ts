@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCacheHeaders, SERVER_ERROR_HEADERS, withCacheObservability } from "@/lib/cache";
-import { getCachedCharacterStats, type CharacterStatsResponse } from "@/lib/characterStats";
-import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/lib/characterTier";
-import { getPatches } from "@/lib/getPatches";
-import { tryNestApiProxy } from "@/lib/server/nestProxy";
-import { getUnsupportedPatchResponse } from "@/lib/server/publicPatchRequest";
+import {
+  getCachedCharacterStats,
+  type CharacterStatsResponse,
+} from "@/features/character/lib/characterStats";
+import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/features/character/lib/characterTier";
+import { getPatches } from "@/features/patches/lib/getPatches";
+import { getUnsupportedPatchResponse } from "@/features/patches/lib/server/publicPatchRequest";
+import { getCacheHeaders, SERVER_ERROR_HEADERS, withCacheObservability } from "@/shared/lib/cache";
+import { tryNestApiProxy } from "@/shared/lib/server/nestProxy";
 
-export type { CharacterStatsResponse, WeaponStatItem } from "@/lib/characterStats";
+export type {
+  CharacterStatsResponse,
+  WeaponStatItem,
+} from "@/features/character/lib/characterStats";
 
 export async function GET(
   request: NextRequest,
