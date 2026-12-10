@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyDesktopSessionToken } from "@/lib/auth/desktopAuthToken";
-import { isDesktopAuthEnabled } from "@/lib/auth/featureFlags";
+import { verifyDesktopSessionToken } from "@/shared/lib/auth/desktopAuthToken";
+import { isDesktopAuthEnabled } from "@/shared/lib/auth/featureFlags";
 
 export const dynamic = "force-dynamic";
 

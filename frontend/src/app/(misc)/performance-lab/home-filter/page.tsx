@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { HomeDashboardSections } from "@/components/features/home/HomeDashboardSections";
-import { getCachedHomeMetaStats } from "@/lib/homeMetaServer";
+import { HomeDashboardSections } from "@/features/home/components/HomeDashboardSections";
+import { getCachedHomeMetaStats } from "@/features/home/lib/homeMetaServer";
 
 export const dynamic = "force-dynamic";
 

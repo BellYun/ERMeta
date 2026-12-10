@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import "../globals.css";
 import type { ReactNode } from "react";
-import { FontStylesheetLinks } from "@/components/FontStylesheetLinks";
-import { L10nProvider } from "@/components/L10nProvider";
-import { RootDocumentExtras } from "@/components/RootDocumentExtras";
-import { ThemeInitScript } from "@/components/ThemeInitScript";
-import { DEFAULT_LANGUAGE } from "@/lib/detectLanguage";
-import { geistSans } from "@/lib/geistFont";
-import { loadL10nSeed } from "@/lib/serverL10n";
-import { HTML_LANG_BY_LANGUAGE, loadIntlMessages } from "@/lib/staticIntl";
+import { DEFAULT_LANGUAGE } from "@/shared/lib/detectLanguage";
+import { geistSans } from "@/shared/lib/geistFont";
+import { loadL10nSeed } from "@/shared/lib/serverL10n";
+import { HTML_LANG_BY_LANGUAGE, loadIntlMessages } from "@/shared/lib/staticIntl";
+import { FontStylesheetLinks } from "@/shared/providers/FontStylesheetLinks";
+import { L10nProvider } from "@/shared/providers/L10nProvider";
+import { RootDocumentExtras } from "@/shared/providers/RootDocumentExtras";
+import { ThemeInitScript } from "@/shared/providers/ThemeInitScript";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {

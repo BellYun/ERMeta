@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { getCacheHeaders, SERVER_ERROR_HEADERS, withCacheObservability } from "@/lib/cache";
-import { createServerClient } from "@/lib/supabase";
+import { getCacheHeaders, SERVER_ERROR_HEADERS, withCacheObservability } from "@/shared/lib/cache";
+import { createServerClient } from "@/shared/lib/supabase";
 
 const TRIO_MEMBER_COUNT = 3;
 const EXCLUDED_CHARACTER_CODES = new Set([9998, 9999]); // Dr. 하나, 나쟈

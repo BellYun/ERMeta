@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { NoIndexMeta } from "@/components/seo/NoIndexMeta";
-import { captureException } from "@/lib/sentry-client";
+import { captureException } from "@/shared/lib/sentry-client";
+import { NoIndexMeta } from "@/shared/providers/NoIndexMeta";
 
 export default function GlobalError({
   error,

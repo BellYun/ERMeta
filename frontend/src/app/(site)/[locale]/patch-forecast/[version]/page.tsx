@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { getPatchTierForecastVersions } from "@/data/patch-tier-forecasts";
 import {
   isPatchForecastActualReady,
   PatchForecastComparison,
-} from "@/components/features/home/PatchForecastComparison";
-import { getPatchTierForecastVersions } from "@/data/patch-tier-forecasts";
+} from "@/features/home/components/PatchForecastComparison";
+import { getPatchPageMetaStats } from "@/features/home/lib/homeMetaServer";
 import { ROUTE_LOCALES, isRouteLocale, type ActiveRouteLocale } from "@/i18n/routing";
-import { getPatchPageMetaStats } from "@/lib/homeMetaServer";
-import { buildLocalizedAlternates, localizeRoutePath } from "@/lib/seoLocales";
-import { BASE_URL } from "@/lib/siteMetadata";
+import { buildLocalizedAlternates, localizeRoutePath } from "@/shared/lib/seoLocales";
+import { BASE_URL } from "@/shared/lib/siteMetadata";
 
 interface LocalePageProps {
   params: Promise<{ locale: string; version: string }>;

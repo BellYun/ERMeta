@@ -1,3 +1,3 @@
 "use client";
 
-export { default } from "@/views/synergy-detail/SynergyDetailRouteError";
+export { default } from "@/features/synergy/components/SynergyDetailRouteError";

@@ -1,1 +1,1 @@
-export { default } from "@/views/synergy-detail/SynergyDetailRouteLoading";
+export { default } from "@/features/synergy/components/SynergyDetailRouteLoading";

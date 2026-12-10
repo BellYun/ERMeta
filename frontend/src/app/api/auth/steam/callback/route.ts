@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { issueDesktopSessionToken, verifySteamStateToken } from "@/lib/auth/desktopAuthToken";
-import { isDesktopAuthEnabled } from "@/lib/auth/featureFlags";
+import {
+  issueDesktopSessionToken,
+  verifySteamStateToken,
+} from "@/shared/lib/auth/desktopAuthToken";
+import { isDesktopAuthEnabled } from "@/shared/lib/auth/featureFlags";
 
 export const dynamic = "force-dynamic";
 

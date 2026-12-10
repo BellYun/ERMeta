@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { PoolGapAnalyzer } from "@/components/features/lab/PoolGapAnalyzer";
+import { getCharacterRecommendationCatalog } from "@/features/character/lib/server/characterRecommendationCatalog";
+import { PoolGapAnalyzer } from "@/features/lab/components/PoolGapAnalyzer";
 import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
-import { buildLocalizedAlternates, localizeRoutePath } from "@/lib/seoLocales";
-import { getCharacterRecommendationCatalog } from "@/lib/server/characterRecommendationCatalog";
-import { BASE_URL } from "@/lib/siteMetadata";
+import { buildLocalizedAlternates, localizeRoutePath } from "@/shared/lib/seoLocales";
+import { BASE_URL } from "@/shared/lib/siteMetadata";
 
 interface CharacterRecommendationPageProps {
   params: Promise<{ locale: string }>;

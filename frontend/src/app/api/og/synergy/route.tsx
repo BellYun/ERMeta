@@ -3,9 +3,9 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 import sharp from "sharp";
-import { renderBrandIconMarkup } from "@/lib/brandMark";
-import { getCharacterName } from "@/lib/characterMap";
-import { readOgSeasonSnapshot } from "@/lib/server/seasonSnapshot";
+import { getCharacterName } from "@/features/character/lib/characterMap";
+import { readOgSeasonSnapshot } from "@/features/season-recap/lib/server/seasonSnapshot";
+import { renderBrandIconMarkup } from "@/shared/lib/brandMark";
 
 // Satori 가 WebP 디코딩을 못 하므로 미리 PNG dataURL 로 변환해서 임베드한다.
 // 실험체 mini 이미지는 정적 자산이라 instance 메모리에 캐시 (87 chars × ~3KB ≈ 260KB)

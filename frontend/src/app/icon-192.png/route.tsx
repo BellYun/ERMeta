@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { renderBrandIconMarkup } from "@/lib/brandMark";
+import { renderBrandIconMarkup } from "@/shared/lib/brandMark";
 
 export async function GET() {
   return new ImageResponse(renderBrandIconMarkup({ size: 192, borderRadius: 40 }), {

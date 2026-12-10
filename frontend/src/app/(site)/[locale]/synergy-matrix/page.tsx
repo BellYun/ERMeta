@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { SiteContentAd } from "@/components/ads/SiteContentAd";
-import { SynergyMatrixClient } from "@/components/features/synergy-matrix/SynergyMatrixClient";
-import type { MatrixCopy } from "@/components/features/synergy-matrix/types";
+import { SiteContentAd } from "@/features/ads/components/SiteContentAd";
+import { SynergyMatrixClient } from "@/features/synergy/components/synergy-matrix/SynergyMatrixClient";
+import type { MatrixCopy } from "@/features/synergy/components/synergy-matrix/types";
 import { ROUTE_LOCALES, isRouteLocale, type ActiveRouteLocale } from "@/i18n/routing";
-import { buildLocalizedAlternates, localizeRoutePath } from "@/lib/seoLocales";
-import { BASE_URL } from "@/lib/siteMetadata";
+import { buildLocalizedAlternates, localizeRoutePath } from "@/shared/lib/seoLocales";
+import { BASE_URL } from "@/shared/lib/siteMetadata";
 
 export const dynamic = "force-static";
 

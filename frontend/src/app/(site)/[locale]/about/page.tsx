@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import AboutPage, { metadata as baseMetadata } from "@/features/legal/components/AboutPage";
 import { isRouteLocale } from "@/i18n/routing";
-import { localizeMetadata } from "@/lib/routeMetadata";
-import AboutPage, { metadata as baseMetadata } from "@/views/legal/AboutPage";
+import { localizeMetadata } from "@/shared/lib/routeMetadata";
 
 interface LocalePageProps {
   params: Promise<{ locale: string }>;

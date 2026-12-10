@@ -5,12 +5,12 @@ import {
   buildEquipmentStats,
   type EquipmentRow,
   type EquipmentBuildResult,
-} from "@/domain/equipmentStats";
-import { getCacheHeaders } from "@/lib/cache";
-import { tryNestApiProxy } from "@/lib/server/nestProxy";
-import { getUnsupportedPatchResponse } from "@/lib/server/publicPatchRequest";
-import { createServerClient } from "@/lib/supabase";
-import { expandCumulativeTier } from "@/utils/tier";
+} from "@/features/character/lib/equipmentStats";
+import { expandCumulativeTier } from "@/features/character/lib/tier";
+import { getUnsupportedPatchResponse } from "@/features/patches/lib/server/publicPatchRequest";
+import { getCacheHeaders } from "@/shared/lib/cache";
+import { tryNestApiProxy } from "@/shared/lib/server/nestProxy";
+import { createServerClient } from "@/shared/lib/supabase";
 
 const ITEM_GRADE = itemGradeMap as Record<string, string>;
 const WEAPON_ITEM_TYPE = weaponItemTypeMap as Record<string, number>;

@@ -1,13 +1,13 @@
 import { unstable_cache } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { getCacheHeaders, SERVER_ERROR_HEADERS, withCacheObservability } from "@/lib/cache";
-import { tryNestApiProxy } from "@/lib/server/nestProxy";
-import { createServerClient } from "@/lib/supabase";
 import {
   parseTrioWeaponTuple,
   trioWeaponTupleToResult,
   type CachedTrioWeaponTuple,
-} from "@/lib/trioWeaponTuple";
+} from "@/features/synergy/lib/trioWeaponTuple";
+import { getCacheHeaders, SERVER_ERROR_HEADERS, withCacheObservability } from "@/shared/lib/cache";
+import { tryNestApiProxy } from "@/shared/lib/server/nestProxy";
+import { createServerClient } from "@/shared/lib/supabase";
 
 const EXCLUDED_CHARACTER_CODES = new Set([9998, 9999]);
 const TRIO_WEAPON_SEARCH_TABLE = "v2_CharacterTrioWeaponSearch_all";

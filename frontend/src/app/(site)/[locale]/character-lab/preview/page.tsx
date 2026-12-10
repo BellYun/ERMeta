@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import type { LabCharacter, LabData, LabGroup } from "@/components/features/lab/types";
+import { getCharacterMiniWebpUrl } from "@/features/character/lib/characterMap";
+import type { LabCharacter, LabData, LabGroup } from "@/features/lab/components/types";
 import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
-import { getCharacterMiniWebpUrl } from "@/lib/characterMap";
-import { BASE_URL } from "@/lib/siteMetadata";
+import { BASE_URL } from "@/shared/lib/siteMetadata";
 import rangersData from "../../../../../../public/data/lab/rangers.json";
 
 export const dynamic = "force-static";

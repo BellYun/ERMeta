@@ -5,12 +5,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { SiteContentAd } from "@/components/ads/SiteContentAd";
+import { SiteContentAd } from "@/features/ads/components/SiteContentAd";
 import {
   FullTrendExplorer,
   PartnerAffinityExplorer,
-} from "@/components/features/lab/FullTrendExplorer";
-import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
+} from "@/features/lab/components/FullTrendExplorer";
 import type {
   LabCombinationValidation,
   LabCharacterRecommendation,
@@ -22,8 +21,9 @@ import type {
   LabRecommendationOption,
   LabTypeRecommendation,
   LabTypeCombination,
-} from "@/lib/labCompositionTypes";
-import { BASE_URL } from "@/lib/siteMetadata";
+} from "@/features/lab/lib/labCompositionTypes";
+import { isRouteLocale, type RouteLocale } from "@/i18n/routing";
+import { BASE_URL } from "@/shared/lib/siteMetadata";
 import consensusJson from "../../../../../public/data/lab/character-composition-types.json";
 import compositionJson from "../../../../../public/data/lab/composition-types.json";
 import adjustedConsensusJson from "../../../../../public/data/lab/entry-adjusted/character-composition-types.json";

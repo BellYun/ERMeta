@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CharacterPageContent } from "@/components/features/character-analysis/CharacterPageContent";
-import { CHARACTER_CODES } from "@/components/features/character-analysis/constants";
-import { buildFallbackMap, resolveCharacterName } from "@/lib/characterMap";
-import { getCachedCharacterStats } from "@/lib/characterStats";
-import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/lib/characterTier";
-import { DEFAULT_LANGUAGE } from "@/lib/detectLanguage";
-import { getPatches, selectCharacterPatches } from "@/lib/getPatches";
-import { buildDefaultAlternates } from "@/lib/seoLocales";
-import { loadL10nMap } from "@/lib/serverL10n";
-import { BASE_URL } from "@/lib/siteMetadata";
-import { getStaticTranslator, OG_LOCALE_BY_LANGUAGE } from "@/lib/staticIntl";
+import { CharacterPageContent } from "@/features/character/components/CharacterPageContent";
+import { CHARACTER_CODES } from "@/features/character/components/constants";
+import { buildFallbackMap, resolveCharacterName } from "@/features/character/lib/characterMap";
+import { getCachedCharacterStats } from "@/features/character/lib/characterStats";
+import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/features/character/lib/characterTier";
+import { getPatches, selectCharacterPatches } from "@/features/patches/lib/getPatches";
+import { DEFAULT_LANGUAGE } from "@/shared/lib/detectLanguage";
+import { buildDefaultAlternates } from "@/shared/lib/seoLocales";
+import { loadL10nMap } from "@/shared/lib/serverL10n";
+import { BASE_URL } from "@/shared/lib/siteMetadata";
+import { getStaticTranslator, OG_LOCALE_BY_LANGUAGE } from "@/shared/lib/staticIntl";
 
 export const revalidate = false;
 export const dynamic = "force-static";

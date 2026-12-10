@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { PatchHomePage } from "@/components/features/home/PatchHomePage";
 import { getAllPatchVersions } from "@/data/patch-notes";
+import { PatchHomePage } from "@/features/home/components/PatchHomePage";
+import { getCachedHomeMetaStats } from "@/features/home/lib/homeMetaServer";
+import {
+  HOME_META_FALLBACK_PATCH,
+  createEmptyHomeMetaStats,
+} from "@/features/home/lib/homeMetaShared";
+import { getPatches } from "@/features/patches/lib/getPatches";
 import { LANGUAGE_BY_ROUTE_LOCALE, ROUTE_LOCALES, isRouteLocale } from "@/i18n/routing";
-import { getPatches } from "@/lib/getPatches";
-import { getCachedHomeMetaStats } from "@/lib/homeMetaServer";
-import { HOME_META_FALLBACK_PATCH, createEmptyHomeMetaStats } from "@/lib/homeMetaShared";
-import { buildLocalizedAlternates, localizeRoutePath } from "@/lib/seoLocales";
-import { BASE_URL } from "@/lib/siteMetadata";
-import { getMessage, loadIntlMessages, OG_LOCALE_BY_LANGUAGE } from "@/lib/staticIntl";
+import { buildLocalizedAlternates, localizeRoutePath } from "@/shared/lib/seoLocales";
+import { BASE_URL } from "@/shared/lib/siteMetadata";
+import { getMessage, loadIntlMessages, OG_LOCALE_BY_LANGUAGE } from "@/shared/lib/staticIntl";
 
 export const revalidate = false;
 export const dynamic = "force-static";

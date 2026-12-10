@@ -3,25 +3,25 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import "../../globals.css";
 import type { ReactNode } from "react";
-import { AppFrame } from "@/components/AppFrame";
-import { AICoachWidget } from "@/components/features/ai-coach/AICoachWidget";
-import FeedbackWidget from "@/components/features/FeedbackWidget";
-import { FontStylesheetLinks } from "@/components/FontStylesheetLinks";
-import { L10nProvider } from "@/components/L10nProvider";
-import { RootDocumentExtras } from "@/components/RootDocumentExtras";
-import { ThemeInitScript } from "@/components/ThemeInitScript";
 import { getAllPatchVersions } from "@/data/patch-notes";
+import { AICoachWidget } from "@/features/ai-coach/components/AICoachWidget";
+import { getPatchAnalysisVersions } from "@/features/patches/lib/patchAnalysis";
 import {
   LANGUAGE_BY_ROUTE_LOCALE,
   ROUTE_LOCALES,
   isRouteLocale,
   PATCH_PAGE_LOCALES,
 } from "@/i18n/routing";
-import { geistSans } from "@/lib/geistFont";
-import { getPatchAnalysisVersions } from "@/lib/patchAnalysis";
-import { loadL10nSeed } from "@/lib/serverL10n";
-import { buildSiteMetadata, buildWebsiteStructuredData } from "@/lib/siteMetadata";
-import { loadLocaleMessages } from "@/lib/staticIntl";
+import { AppFrame } from "@/shared/layout/AppFrame";
+import { geistSans } from "@/shared/lib/geistFont";
+import { loadL10nSeed } from "@/shared/lib/serverL10n";
+import { buildSiteMetadata, buildWebsiteStructuredData } from "@/shared/lib/siteMetadata";
+import { loadLocaleMessages } from "@/shared/lib/staticIntl";
+import { FontStylesheetLinks } from "@/shared/providers/FontStylesheetLinks";
+import { L10nProvider } from "@/shared/providers/L10nProvider";
+import { RootDocumentExtras } from "@/shared/providers/RootDocumentExtras";
+import { ThemeInitScript } from "@/shared/providers/ThemeInitScript";
+import FeedbackWidget from "@/shared/ui/FeedbackWidget";
 
 function isLayoutLocale(locale: string): locale is (typeof PATCH_PAGE_LOCALES)[number] {
   return PATCH_PAGE_LOCALES.some((candidate) => candidate === locale);
