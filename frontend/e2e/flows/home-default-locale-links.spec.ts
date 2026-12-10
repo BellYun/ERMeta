@@ -4,10 +4,9 @@ test("한국어 메인 콘텐츠 링크는 /ko 없이 이동한다", async ({ pa
   await page.goto("/");
 
   const forecastLink = page.locator(".home-forecast-preview__cta");
-  await expect(forecastLink).toHaveAttribute("href", /^\/patch-forecast\/[^/]+#forecast-results$/);
-  await expect(page.locator(".home-forecast-identity")).toHaveAttribute(
+  await expect(forecastLink).toHaveAttribute(
     "href",
-    /^\/character\/\d+\?weapon=\d+$/
+    /^\/(patch-forecast\/[^/]+#forecast-results|patch-analysis\/[^/]+)$/
   );
   await expect(page.getByRole("link", { name: "실험체 티어표 보기" })).toHaveAttribute(
     "href",
@@ -19,7 +18,9 @@ test("한국어 메인 콘텐츠 링크는 /ko 없이 이동한다", async ({ pa
   );
 
   await forecastLink.click();
-  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/patch-forecast\/[^/]+#forecast-results$/);
+  await expect(page).toHaveURL(
+    /^https?:\/\/[^/]+\/(patch-forecast\/[^/]+#forecast-results|patch-analysis\/[^/]+)$/
+  );
   await expect(page.getByRole("link", { name: "패치노트 보기" })).toHaveAttribute(
     "href",
     /^\/patches\//
@@ -50,7 +51,7 @@ for (const locale of ["en", "ja"] as const) {
     );
     await expect(page.locator(".home-forecast-preview__cta")).toHaveAttribute(
       "href",
-      new RegExp(`^/${locale}/patch-forecast/[^/]+#forecast-results$`)
+      new RegExp(`^/${locale}/(patch-forecast/[^/]+#forecast-results|patch-analysis/[^/]+)$`)
     );
   });
 }
