@@ -1,5 +1,5 @@
 {
-  "version": "9f7df45761ee1a64",
+  "version": "3ebd08718121fa71",
   "patches": [
     {
       "version": "12.7",
@@ -118,6 +118,7 @@
     }
   ],
   "statsPatches": [
+    "13.3",
     "13.2",
     "12.7",
     "12.6",

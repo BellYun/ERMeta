@@ -1,6 +1,5 @@
 import { expandCumulativeTier } from "@/features/character/lib/tier";
 import { collapseWeaponAgnosticRows } from "@/features/character/lib/weaponAgnostic";
-import { HOME_META_TARGET_PATCH } from "@/features/home/lib/homeMetaShared";
 import { seasonSnapshot } from "@/features/season-recap/lib/seasonSnapshot";
 import { readSnapshotStatRows } from "@/features/season-recap/lib/server/seasonSnapshot";
 import { getAverageRP } from "@/features/synergy/lib/rpMetric";
@@ -112,10 +111,7 @@ export async function fetchRankingData(
   requestedTier: string,
   strict = false
 ): Promise<RankingResponse> {
-  const patchList = seasonSnapshot.patches.map(({ version }) => version);
-  if (patchVersion === HOME_META_TARGET_PATCH && !patchList.includes(patchVersion)) {
-    patchList.unshift(patchVersion);
-  }
+  const patchList = seasonSnapshot.statsPatches;
   const currentIndex = patchList.indexOf(patchVersion);
   const previousPatch =
     currentIndex >= 0 && currentIndex + 1 < patchList.length ? patchList[currentIndex + 1] : null;

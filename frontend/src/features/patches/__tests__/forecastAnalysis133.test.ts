@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { generateStaticParams as analysisParams } from "@/app/(site)/[locale]/patch-analysis/[version]/page";
 import { generateStaticParams as notesParams } from "@/app/(site)/[locale]/patches/[version]/page";
@@ -7,12 +8,20 @@ import { PATCH_13_3_FORECAST_REASONS } from "@/data/13.3-forecast-reasons";
 import { getNotesByPatch, getStatsPatchVersions } from "@/data/patch-notes";
 import { getCharacterTierForecasts } from "@/data/patch-tier-forecasts";
 import { getItemImagePath } from "@/features/character/lib/itemImage";
+import PatchAnalysisPage from "@/features/patches/components/PatchAnalysisPage";
 import { getForecastAnalysis, getForecastCopy } from "@/features/patches/lib/forecastAnalysis";
-import { getPatchAnalysisData, getPatchAnalysisVersions } from "@/features/patches/lib/patchAnalysis";
-import { isPublicPatchVersion } from "@/features/patches/lib/publicPatchVersion";
+import {
+  getPatchAnalysisData,
+  getPatchAnalysisVersions,
+} from "@/features/patches/lib/patchAnalysis";
+import {
+  isPublicPatchVersion,
+  isPublicStatsPatchVersion,
+} from "@/features/patches/lib/publicPatchVersion";
 import { PATCH_PAGE_LOCALES } from "@/i18n/routing";
 import { createDataset } from "../../../../scripts/lib/patch-forecast-dataset.mjs";
 
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: vi.fn() }));
 
 vi.mock("node:fs", async (importOriginal) => {
@@ -22,11 +31,12 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 describe("13.3 정적 사전 분석", () => {
-  it("패치노트와 분석을 다섯 언어로 공개하고 실측 패치 목록은 13.2로 유지한다", () => {
+  it("패치노트와 분석을 다섯 언어로 공개하고 13.3을 최신 실측 패치로 제공한다", () => {
     expect(isPublicPatchVersion("13.3")).toBe(true);
     expect(getNotesByPatch("13.3")).toHaveLength(29);
-    expect(getStatsPatchVersions()[0]).toBe("13.2");
-    expect(getPatchAnalysisVersions().slice(0, 2)).toEqual(["13.3", "12.7"]);
+    expect(isPublicStatsPatchVersion("13.3")).toBe(true);
+    expect(getStatsPatchVersions()[0]).toBe("13.3");
+    expect(getPatchAnalysisVersions().slice(0, 2)).toEqual(["13.3", "13.2"]);
     for (const params of [analysisParams(), notesParams()]) {
       expect(params.filter((p) => p.version === "13.3").map((p) => p.locale)).toEqual(
         PATCH_PAGE_LOCALES
@@ -50,8 +60,38 @@ describe("13.3 정적 사전 분석", () => {
     }
   });
 
-  it("예측 패치를 사후 실측 조회로 대체하지 않는다", async () => {
-    await expect(getPatchAnalysisData("13.3")).rejects.toThrow("No post-patch observations");
+  it("13.3의 다이아+ 표본을 13.2 실측 표본과 비교한다", async () => {
+    const analysis = await getPatchAnalysisData("13.3");
+    expect(analysis).toMatchObject({
+      currentPatch: "13.3",
+      previousPatch: "13.2",
+      totalMatches: 65_108,
+      previousTotalMatches: 792_185,
+    });
+    expect(analysis.mixed).toContainEqual(
+      expect.objectContaining({ characterNum: 54, changeTypes: ["rework"] })
+    );
+    expect(analysis.buffed.length).toBeGreaterThan(0);
+    expect(analysis.nerfed.length).toBeGreaterThan(0);
+    expect(
+      analysis.buffed.filter((entry) => entry.characterNum === 6).map((entry) => entry.weaponCodes)
+    ).toEqual([[8]]);
+  });
+
+  it("13.3 분석 페이지에 두 패치의 실제 표본을 표시한다", async () => {
+    const html = renderToStaticMarkup(await PatchAnalysisPage({ version: "13.3", locale: "ko" }));
+    expect(html).toContain("13.2 → 13.3");
+    expect(html).toContain("65,108판");
+    expect(html).toContain("이전 792,185판");
+  });
+
+  it("13.2는 표본이 있는 직전 패치 12.7과 비교한다", async () => {
+    await expect(getPatchAnalysisData("13.2")).resolves.toMatchObject({
+      currentPatch: "13.2",
+      previousPatch: "12.7",
+      totalMatches: 792_185,
+      previousTotalMatches: 1_600_921,
+    });
   });
 
   it("다섯 언어의 원본 메시지에 모든 모델 피처의 레이블이 있다", () => {

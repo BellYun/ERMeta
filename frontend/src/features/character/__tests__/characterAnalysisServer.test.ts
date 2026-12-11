@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("node:fs", () => ({ readFileSync: vi.fn() }));
 
-const directory = join(process.cwd(), "public/data/13.2");
+const directory = join(process.cwd(), "public/data/13.3");
 const labPath = join(directory, "character-lab.json");
 const rankPath = join(directory, "character-lab-power-ranks.json");
 const teamPath = join(directory, "team-resilience.json");
