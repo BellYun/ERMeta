@@ -28,6 +28,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", mockFetch);
 });
 afterEach(() => {
+  vi.doUnmock("@/features/season-recap/lib/server/seasonSnapshot");
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -162,6 +163,14 @@ describe("season snapshot pointer", () => {
     "applies the publication gate to %i remote games and reuses that version for rankings",
     async (totalGames, ready) => {
       vi.stubGlobal("window", undefined);
+      vi.doMock("@/features/season-recap/lib/server/seasonSnapshot", async () => {
+        const { fetchSnapshotStatRows } =
+          await import("@/features/season-recap/lib/seasonSnapshot");
+        return {
+          readSnapshotStatRows: (targetPatch: string, ptr: { version: string; statsPatches: string[] } | null = null) =>
+            ptr ? fetchSnapshotStatRows(targetPatch, ptr, async () => []) : Promise.resolve([]),
+        };
+      });
       const { fetchRemoteSnapshotPointer } =
         await import("@/features/season-recap/lib/seasonSnapshot");
       const { getPatches } = await import("@/features/patches/lib/getPatches");
@@ -227,9 +236,9 @@ describe("season snapshot pointer", () => {
     mockFetch.mockRejectedValueOnce(new TypeError("offline"));
     expect(await getCachedCharacterStats(1, patch, "DIAMOND_PLUS", snapshot)).toEqual(bundled);
 
-    mockFetch.mockResolvedValueOnce(json([{ characterNum: 1, tier: "DIAMOND", totalGames: 123 }]));
+    mockFetch.mockResolvedValueOnce(json([{ characterNum: 1, tier: "DIAMOND", totalGames: 300_000 }]));
     expect(await getCachedCharacterStats(1, patch, "DIAMOND_PLUS", snapshot)).toMatchObject({
-      totalGames: 123,
+      totalGames: 300_000,
     });
     expect(paths()).toEqual(Array(2).fill(`${base}/${version}/stats/${patch}.json`));
   });
@@ -356,5 +365,57 @@ describe("season snapshot pointer", () => {
       name: "AbortError",
     });
     expect(paths()).toHaveLength(2);
+  });
+
+  it("prefers bundled local rows over a stale remote snapshot with fewer totalGames", async () => {
+    const { fetchSnapshotStatRows } = await import("@/features/season-recap/lib/seasonSnapshot");
+    const makeRow = (totalGames: number) => ({
+      characterNum: 1,
+      bestWeapon: 1,
+      totalGames,
+      totalWins: 1,
+      totalRP: 10,
+      totalTop3: 2,
+      averageRank: 4,
+      tier: "DIAMOND",
+      patchVersion: patch,
+    });
+    const localRows = [makeRow(65_108)];
+    const staleRemote = [makeRow(4_881)];
+    const freshRemote = [makeRow(70_000)];
+    const readLocalRows = vi.fn().mockResolvedValue(localRows);
+
+    mockFetch.mockResolvedValueOnce(json(staleRemote));
+    expect(
+      await fetchSnapshotStatRows(patch, { version, statsPatches: [patch] }, readLocalRows)
+    ).toEqual(localRows);
+
+    mockFetch.mockResolvedValueOnce(json(freshRemote));
+    expect(
+      await fetchSnapshotStatRows(
+        patch,
+        { version: "0000000000009999", statsPatches: [patch] },
+        readLocalRows
+      )
+    ).toEqual(freshRemote);
+  });
+
+  it("keeps bundled 13.3 rankings when the remote pointer serves a smaller stale 13.3 snapshot", async () => {
+    vi.stubGlobal("window", undefined);
+    const { fetchRemoteSnapshotPointer } =
+      await import("@/features/season-recap/lib/seasonSnapshot");
+    const { getPatches } = await import("@/features/patches/lib/getPatches");
+    const { getCachedHomeMetaStats } = await import("@/features/home/lib/homeMetaServer");
+    const staleRow = { characterNum: 1, tier: "DIAMOND", totalGames: 4_881, patchVersion: "13.3" };
+    mockFetch
+      .mockResolvedValueOnce(pointer(version, ["13.3", "13.2"]))
+      .mockResolvedValueOnce(json([staleRow]))
+      .mockResolvedValueOnce(json([{ ...staleRow, patchVersion: "13.2" }]));
+
+    const snapshot = await fetchRemoteSnapshotPointer();
+    expect(await getPatches(snapshot)).toEqual(["13.3", "13.2"]);
+    const stats = await getCachedHomeMetaStats("13.3", snapshot);
+    expect(stats.patchVersion).toBe("13.3");
+    expect(stats.collectedGames).toBe(65_108);
   });
 });
