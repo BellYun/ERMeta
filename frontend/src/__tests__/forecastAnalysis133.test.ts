@@ -15,6 +15,12 @@ import { createDataset } from "../../scripts/lib/patch-forecast-dataset.mjs";
 
 vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: vi.fn() }));
 
+vi.mock("node:fs", async (importOriginal) => {
+  const fs = await importOriginal<typeof import("node:fs")>();
+  const { forecastSnapshotFs } = await import("./fixtures/forecastSnapshot.mjs");
+  return { ...fs, ...forecastSnapshotFs(fs) };
+});
+
 describe("13.3 정적 사전 분석", () => {
   it("패치노트와 분석을 다섯 언어로 공개하고 실측 패치 목록은 13.2로 유지한다", () => {
     expect(isPublicPatchVersion("13.3")).toBe(true);

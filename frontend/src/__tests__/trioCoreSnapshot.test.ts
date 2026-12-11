@@ -10,8 +10,8 @@ const MOCK_SHARDS: Record<string, unknown> = {
       [
         7,
         [
-          [7000501, 7200201, 7000401, 30, 3, 244.77777777777777, 131],
-          [7000501, 7200201, 7300101, 2, 0, -10, 9],
+          [7000501, 7200201, 7000401, 40, 5, 1281.7777777777778, 171],
+          [7000501, 7200201, 7100501, 4, 0, 102.22222222222223, 14],
         ],
       ],
     ],
@@ -37,7 +37,7 @@ function serveSnapshotFiles() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("loadSnapshotCoreVariants", () => {
-  it("merges patch 12.7 into an existing trait row in the 12.1–12.7 snapshot", async () => {
+  it("decodes merged trait totals for allies in canonical order", async () => {
     const fetchShard = serveSnapshotFiles();
     const trio = trioWeaponTupleToResult([84, 18, 17, 5, 42, 24, 32, 3, 270, 138]);
     const rows = await loadSnapshotCoreVariants(trio, [
@@ -59,7 +59,7 @@ describe("loadSnapshotCoreVariants", () => {
       totalGames: 40,
     });
     expect(combined?.winRate).toBeCloseTo((5 / 40) * 100);
-    expect(combined?.averageRP).toBeCloseTo((1293.7777777777778 - 12) / 40 / 3);
+    expect(combined?.averageRP).toBeCloseTo(1281.7777777777778 / 40 / 3);
     expect(combined?.averageRank).toBeCloseTo(171 / 40);
     expect(rows).toHaveLength(2);
   });

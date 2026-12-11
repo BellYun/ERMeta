@@ -180,9 +180,9 @@ describe("trio builder", () => {
     const bucketPayload = {
       version: 1,
       itemCount: 1,
-      items: [[8, 22, 52, 24, 87, 24, 106, 18, -2761.8, 455]],
+      items: [[8, 22, 52, 24, 87, 24, 159, 24, -3326.6, 692]],
     };
-    const fetcher = vi.fn(async () => ({
+    const fetcher = vi.fn(async (_path: string) => ({
       ok: true,
       json: async () => bucketPayload,
     }));
@@ -196,7 +196,7 @@ describe("trio builder", () => {
       );
       const team = metrics.get(teamKey(members));
       expect(team).toBeDefined();
-      expect(team!.totalGames).toBeGreaterThanOrEqual(111);
+      expect(team!.totalGames).toBe(159);
       if (!firstTeam) firstTeam = team;
       else expect(team).toEqual(firstTeam);
     }
