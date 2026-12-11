@@ -4,7 +4,7 @@ export const CHARACTER_ANALYSIS_TIERS = ["DIAMOND_PLUS", "METEORITE_PLUS", "MITH
 
 export type CharacterAnalysisTier = (typeof CHARACTER_ANALYSIS_TIERS)[number];
 
-export const ENABLE_MITHRIL_PLUS_FILTER = false;
+export const ENABLE_MITHRIL_PLUS_FILTER = true;
 
 export const VISIBLE_TIER_FILTER_OPTIONS: readonly CharacterAnalysisTier[] =
   CHARACTER_ANALYSIS_TIERS.filter((tier) => ENABLE_MITHRIL_PLUS_FILTER || tier !== "MITHRIL_PLUS");

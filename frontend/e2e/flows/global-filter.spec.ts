@@ -3,18 +3,17 @@ import { expect, test } from "@playwright/test";
 // 랭킹에서 티어를 바꾸면 클라이언트가 같은 패치의 통계를 다시 합산한다.
 // 패치를 바꾸면 해당 정적 통계 파일을 불러온다.
 test.describe("Flow: Global Filter → 랭킹 재계산", () => {
-  test("이전 미스릴+ 링크는 다이아+로 열리고 메테오라이트+를 선택할 수 있다", async ({ page }) => {
+  test("미스릴+ 링크에서 선택을 유지하고 방향키로 메테오라이트+로 이동한다", async ({ page }) => {
     await page.goto("/rankings?tier=MITHRIL_PLUS");
 
     await expect(page.getByRole("radio", { name: "미스릴", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("radio", { name: "미스릴+", exact: true })).toHaveCount(0);
-    const diamond = page.getByRole("radio", { name: "다이아+", exact: true });
-    await expect(diamond).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
-    await expect(diamond.locator("img")).toHaveAttribute("src", "/images/tiers/diamond.webp");
+    const mithril = page.getByRole("radio", { name: "미스릴+", exact: true });
+    await expect(mithril).toHaveAttribute("aria-checked", "true", { timeout: 15_000 });
+    await expect(mithril.locator("img")).toHaveAttribute("src", "/images/tiers/mithril.webp");
 
     const meteorite = page.getByRole("radio", { name: "메테오라이트+", exact: true });
     await expect(meteorite.locator("img")).toHaveAttribute("src", "/images/tiers/meteorite.webp");
-    await diamond.press("ArrowRight");
+    await mithril.press("ArrowLeft");
     await expect(meteorite).toBeFocused();
     await expect(meteorite).toHaveAttribute("aria-checked", "true");
     await expect(page).toHaveURL(/[?&]tier=METEORITE_PLUS/);

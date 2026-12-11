@@ -26,11 +26,12 @@ test.describe("홈 페이지 스모크", () => {
     await expect(patchSelect).toBeVisible({ timeout: 15_000 });
 
     await expect(page.getByRole("radio", { name: "미스릴", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("radio", { name: "미스릴+", exact: true })).toHaveCount(0);
     const diamond = page.getByRole("radio", { name: "다이아+", exact: true });
     const meteorite = page.getByRole("radio", { name: "메테오라이트+", exact: true });
+    const mithril = page.getByRole("radio", { name: "미스릴+", exact: true });
     await expect(diamond.locator("img")).toHaveAttribute("src", "/images/tiers/diamond.webp");
     await expect(meteorite.locator("img")).toHaveAttribute("src", "/images/tiers/meteorite.webp");
+    await expect(mithril.locator("img")).toHaveAttribute("src", "/images/tiers/mithril.webp");
   });
 
   test("티어 랭킹과 꿀챔 섹션이 순차 스트리밍되어 나타난다", async ({ page }) => {
