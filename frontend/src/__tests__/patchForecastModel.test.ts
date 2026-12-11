@@ -27,6 +27,18 @@ import { fitRidge, predictRows, trainModel } from "../../scripts/lib/patch-forec
 import * as forecastSource from "../../scripts/lib/patch-forecast-source.mjs";
 import { forecast } from "../../scripts/patch-forecast-model.mjs";
 
+vi.mock("node:fs", async (importOriginal) => {
+  const fs = await importOriginal<typeof import("node:fs")>();
+  const { forecastSnapshotFs } = await import("./fixtures/forecastSnapshot.mjs");
+  return { ...fs, ...forecastSnapshotFs(fs) };
+});
+
+const cliArgs = [
+  "--import",
+  "./src/__tests__/fixtures/preloadForecastSnapshot.mjs",
+  "scripts/patch-forecast-model.mjs",
+];
+
 describe("패치 수치와 변경 범위", () => {
   it.each([
     ["80% → 85%", [80], [85], 6.25],
@@ -307,36 +319,36 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
   });
 
   it("12.3 다이아+ 재키 쌍검 장비 파일의 무기 타입별 전체 게임 수로 채택률을 나눈다", () => {
-    // The 12.3 archive contains 6,037 dual-sword games across all three eligible tiers.
+    // Three eligible tiers contribute 3 + 2 + 5 dual-sword games.
     const rates = readEquipmentPickRates("12.3", 1, 18);
-    expect(rates.get(103501)).toBeCloseTo(1988 / 6037, 10);
-    expect(rates.get(202505)).toBeCloseTo(4508 / 6037, 10);
-    expect(rates.get(204507)).toBeCloseTo(2795 / 6037, 10);
+    expect(rates.get(103501)).toBeCloseTo(3 / 10, 10);
+    expect(rates.get(202505)).toBeCloseTo(5 / 10, 10);
+    expect(rates.get(204507)).toBeCloseTo(3 / 10, 10);
     expect(rates.has(102504)).toBe(false); // two-handed sword
     expect(rates.has(7000401)).toBe(false); // main trait
     expect(readEquipmentPickRates("12.3", 1, 999).size).toBe(0);
     expect(readEquipmentPickRates("12.3", 999, 18).size).toBe(0);
   });
 
-  it("13.2 재키 양손검의 다이아+ 3,034판에서 다섯 특성 슬롯과 전술 스킬을 집계한다", () => {
-    // Diamond 2,042 + Meteorite 846 + Mithril 146, with each build weighted by games.
+  it("13.2 재키 양손검의 다이아+ 표본에서 다섯 특성 슬롯과 전술 스킬을 집계한다", () => {
+    // Three Diamond games and one Mithril game.
     const traits = readTraitPickRates("13.2", 1, 16);
     for (const [code, games] of [
-      [7000401, 2940],
-      [7010901, 2558],
-      [7011401, 2278],
-      [7110101, 2693],
-      [7110201, 2202],
+      [7000401, 4],
+      [7010901, 3],
+      [7011401, 3],
+      [7110101, 4],
+      [7110201, 3],
     ]) {
-      expect(traits.get(code)).toBeCloseTo(games / 3034, 10);
+      expect(traits.get(code)).toBeCloseTo(games / 4, 10);
     }
     expect(traits.has(7010701)).toBe(false);
     const tactical = readTacticalPickRates("13.2", 1, 16);
-    expect(tactical.get(30)).toBeCloseTo(2963 / 3034, 10);
-    expect(tactical.get(160)).toBeCloseTo(31 / 3034, 10);
+    expect(tactical.get(30)).toBeCloseTo(3 / 4, 10);
+    expect(tactical.get(160)).toBeCloseTo(1 / 4, 10);
     expect([...tactical.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10);
-    expect(readTraitPickRates("13.2", 27, 0).get(7010701)).toBeCloseTo(77 / 4089, 10);
-    expect(readTacticalPickRates("13.2", 27, 0).get(160)).toBeCloseTo(868 / 4089, 10);
+    expect(readTraitPickRates("13.2", 27, 0).get(7010701)).toBeCloseTo(2 / 5, 10);
+    expect(readTacticalPickRates("13.2", 27, 0).get(160)).toBeCloseTo(2 / 5, 10);
     for (const read of [readTraitPickRates, readTacticalPickRates]) {
       expect(read("13.2", 1, 999).size).toBe(0);
       expect(read("13.2", 999, 16).size).toBe(0);
@@ -344,9 +356,9 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
   });
 
   it("불괴의 근거리·원거리 변경은 알렉스의 해당 무기 게임만 분자에 포함한다", () => {
-    // 12.2 Alex used Indomitable in 5 melee and 8 ranged games, out of 8,811.
-    expect(readTraitPickRates("12.2", 27, 0, "melee").get(7100201)).toBeCloseTo(5 / 8811, 10);
-    expect(readTraitPickRates("12.2", 27, 0, "ranged").get(7100201)).toBeCloseTo(8 / 8811, 10);
+    // Both numerators use the ten-game, pooled-weapon denominator.
+    expect(readTraitPickRates("12.2", 27, 0, "melee").get(7100201)).toBeCloseTo(2 / 10, 10);
+    expect(readTraitPickRates("12.2", 27, 0, "ranged").get(7100201)).toBeCloseTo(3 / 10, 10);
   });
 
   it("13.3 들개 탈·상처 악화·리펄서와 채찍 D 강도를 실제 사용자에게만 반영한다", () => {
@@ -359,16 +371,16 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
     const wound = 1 + Math.log1p(0.1);
     // Repulsor changes one of three damage terms (0.6% → 0.5%).
     const repulsor = -(1 + Math.log1p(1 / 6 / 3));
-    expect(jackie.traitExposure).toBeCloseTo((2278 / 3034) * dog, 10);
-    expect(sissela.traitExposure).toBeCloseTo((2399 / 2428) * wound, 10);
+    expect(jackie.traitExposure).toBeCloseTo((3 / 4) * dog, 10);
+    expect(sissela.traitExposure).toBeCloseTo(wound, 10);
     expect(profile(45, 4).features.traitExposure).toBe(0);
-    expect(profile(8, 22).features.tacticalExposure).toBeCloseTo((3515 / 3768) * repulsor, 10);
+    expect(profile(8, 22).features.tacticalExposure).toBeCloseTo((2 / 5) * repulsor, 10);
     // Across a gap all usage comes from the explicitly selected 12.7 build files.
     const earlier = dataset
       .inputs("13.3", "12.7")
       .find(({ prev }) => prev.characterNum === 1 && prev.bestWeapon === 16)!.features;
-    expect(earlier.traitExposure).toBeCloseTo((5710 * dog + wound) / 11662, 10);
-    expect(earlier.tacticalExposure).toBeCloseTo((46 / 11662) * repulsor, 10);
+    expect(earlier.traitExposure).toBeCloseTo((4 * dog + wound) / 5, 10);
+    expect(earlier.tacticalExposure).toBeCloseTo(repulsor / 5, 10);
     const whip = 1 + Math.log1p((20 / 40 + 20 / 70 + 20 / 100 + 5 / 20) / 6);
     expect(profile(47, 4).direct).toBe(false);
     for (const row of rows) {
@@ -391,8 +403,8 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
     };
     const twinbow = -(1 + Math.log1p(2 / 65));
     const ghost = Math.log1p(2 / 8) - Math.log1p((10 / 20 + 5 / 25) / 3);
-    expect(difference(8)).toBeCloseTo((2227 / 3601) * ghost, 10);
-    expect(difference(92)).toBeCloseTo((6428 * twinbow + 16 * ghost) / 17873, 10);
+    expect(difference(8)).toBeCloseTo((3 / 4) * ghost, 10);
+    expect(difference(92)).toBeCloseTo((4 * twinbow + ghost) / 5, 10);
   });
 
   it("12.7 공식 장비 변경과 수동 추가 항목은 명시한 기준 패치에서 한 번씩 반영한다", () => {
@@ -414,7 +426,7 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
       10
     );
     expect(dualSwords(dataset.inputs("12.7", "12.3", items))).toBeCloseTo(
-      (4508 / 6037) * extra,
+      (5 / 10) * extra,
       10
     );
   });
@@ -561,7 +573,7 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
       execFileSync(
         process.execPath,
         [
-          "scripts/patch-forecast-model.mjs",
+          ...cliArgs,
           "predict",
           "--patch",
           "13.2",
@@ -593,7 +605,7 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
     const frontend = fileURLToPath(new URL("../../", import.meta.url));
     const output = execFileSync(
       process.execPath,
-      ["scripts/patch-forecast-model.mjs", "backtest", "--eval-patches", "12.7"],
+      [...cliArgs, "backtest", "--eval-patches", "12.7"],
       { cwd: frontend, encoding: "utf8" }
     );
     expect(output).not.toMatch(/NaN|Infinity|undefined/);

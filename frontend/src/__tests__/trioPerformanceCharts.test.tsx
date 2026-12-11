@@ -44,12 +44,12 @@ function readTrioBucket(name: string) {
             24,
             87,
             24,
-            106,
-            18,
-            -2761.8,
-            455,
-            [0, 1, 1, 0, 2, 0, 0, 0],
-            [4.25, 3.25, 1.25, 0.75],
+            159,
+            24,
+            -3326.6,
+            692,
+            [7, 14, 7, 1, 4, 5, 10, 9],
+            [3.04, 1.81, 0.9, 0.91],
           ],
         ],
       })
@@ -68,12 +68,12 @@ function readTrioBucket(name: string) {
             1,
             81,
             9,
-            121,
-            21,
-            486,
-            490,
-            [1, 1, 1, 1, 0, 2, 0, 1],
-            [3.29, 2.86, 1.28, 0.72],
+            181,
+            31,
+            3093.3,
+            746,
+            [11, 12, 4, 7, 8, 11, 7, 7],
+            [3.25, 2.13, 1.36, 1.18],
           ],
         ],
       })
@@ -161,7 +161,7 @@ describe("trio performance charts", () => {
     expect(html).not.toMatch(/NaN|Infinity/);
   });
 
-  it("adds patch 12.7 to the base totals and weights kills by detail games", async () => {
+  it("decodes merged totals and per-day kills for a matching weapon pair", async () => {
     const json = await readTrioBucket("6-8");
     const { items } = parseTrioWeaponTupleBucket(JSON.parse(json));
     const matching = filterTrioWeaponTuples(items, [
