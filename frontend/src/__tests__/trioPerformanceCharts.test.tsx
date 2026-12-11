@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { readFile } from "node:fs/promises";
 import { NextIntlClientProvider } from "next-intl";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -12,7 +11,6 @@ import {
   TrioDetailCollectingNotice,
   TrioPowerCurveChart,
 } from "@/components/features/synergy-detail/TrioPerformanceCharts";
-import trioSnapshot from "@/data/trio-builder-snapshot.json";
 import { groupTrioWeaponResults } from "@/lib/trioWeaponGrouping";
 import {
   filterTrioWeaponTuples,
@@ -33,7 +31,55 @@ function render(charts: ReactNode) {
 }
 
 function readTrioBucket(name: string) {
-  return readFile(`public/data/trio-builder/${trioSnapshot.version}/${name}.json`, "utf8");
+  if (name === "8-22") {
+    return Promise.resolve(
+      JSON.stringify({
+        version: 1,
+        itemCount: 1,
+        items: [
+          [
+            8,
+            22,
+            52,
+            24,
+            87,
+            24,
+            106,
+            18,
+            -2761.8,
+            455,
+            [0, 1, 1, 0, 2, 0, 0, 0],
+            [4.25, 3.25, 1.25, 0.75],
+          ],
+        ],
+      })
+    );
+  }
+  if (name === "6-8") {
+    return Promise.resolve(
+      JSON.stringify({
+        version: 1,
+        itemCount: 1,
+        items: [
+          [
+            6,
+            8,
+            33,
+            1,
+            81,
+            9,
+            121,
+            21,
+            486,
+            490,
+            [1, 1, 1, 1, 0, 2, 0, 1],
+            [3.29, 2.86, 1.28, 0.72],
+          ],
+        ],
+      })
+    );
+  }
+  return Promise.reject(new Error(`Unexpected bucket: ${name}`));
 }
 
 describe("trio performance charts", () => {

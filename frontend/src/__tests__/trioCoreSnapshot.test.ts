@@ -1,12 +1,33 @@
-import { readFile } from "node:fs/promises";
+import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import trioCoresSnapshot from "@/data/trio-cores-snapshot.json";
 import { loadSnapshotCoreVariants } from "@/lib/trioCoreSnapshot";
 import { trioWeaponTupleToResult } from "@/lib/trioWeaponTuple";
 
+const MOCK_SHARDS: Record<string, unknown> = {
+  [`/data/trio-cores/${trioCoresSnapshot.version}/0.json.gz`]: {
+    "17:5|42:24|84:18": [
+      [
+        7,
+        [
+          [7000501, 7200201, 7000401, 30, 3, 244.77777777777777, 131],
+          [7000501, 7200201, 7300101, 2, 0, -10, 9],
+        ],
+      ],
+    ],
+  },
+  [`/data/trio-cores/${trioCoresSnapshot.version}/4.json.gz`]: {
+    "13:15|15:6|27:6": [[7, [[7200201, 7000501, 7300101, 1, 0, -179, 6]]]],
+  },
+};
+
 function serveSnapshotFiles() {
   const fetchShard = vi.fn(async (path: string) => {
-    const bytes = await readFile(new URL(`../../public${path}`, import.meta.url));
+    const payload = MOCK_SHARDS[path];
+    if (!payload) {
+      return new Response(null, { status: 404 });
+    }
+    const bytes = gzipSync(Buffer.from(JSON.stringify(payload), "utf8"));
     return new Response(new Uint8Array(bytes));
   });
   vi.stubGlobal("fetch", fetchShard);
