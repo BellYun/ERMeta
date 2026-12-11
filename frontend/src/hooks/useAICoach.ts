@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+export type AICoachErrorCode = "QUOTA_EXCEEDED" | "SERVER_ERROR" | "NETWORK_ERROR";
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   status?: "streaming" | "completed" | "aborted" | "error";
+  errorCode?: AICoachErrorCode;
   errorMessage?: string;
 }
 
@@ -15,9 +18,6 @@ type StreamStatus = "idle" | "waiting" | "streaming";
 export const AI_COACH_MESSAGE_MAX_LENGTH = 500;
 export const AI_COACH_NICKNAME_MAX_LENGTH = 32;
 const NICKNAME_STORAGE_KEY = "ergg_ai_coach_nickname";
-const QUOTA_ERROR = "오늘 일일 질문 한도(30회)를 초과했습니다. 내일 09:00(KST)에 초기화됩니다.";
-const SERVER_ERROR = "서버와 통신 중 오류가 발생했습니다.";
-const NETWORK_ERROR = "네트워크 연결이 끊겼습니다.";
 
 function readNickname() {
   try {
@@ -144,8 +144,13 @@ export function useAICoach() {
       );
     }
 
-    function fail(errorMessage: string) {
-      updateAssistant((entry) => ({ ...entry, status: "error", errorMessage }));
+    function fail(error: { errorCode?: AICoachErrorCode; errorMessage?: string }) {
+      updateAssistant((entry) => ({
+        ...entry,
+        status: "error",
+        errorCode: error.errorCode,
+        errorMessage: error.errorMessage,
+      }));
     }
 
     try {
@@ -162,7 +167,7 @@ export function useAICoach() {
       controller.signal.throwIfAborted();
 
       if (!response.ok || !response.body) {
-        fail(response.status === 429 ? QUOTA_ERROR : SERVER_ERROR);
+        fail({ errorCode: response.status === 429 ? "QUOTA_EXCEEDED" : "SERVER_ERROR" });
         return;
       }
 
@@ -193,7 +198,11 @@ export function useAICoach() {
             message?: string;
           } | null;
           if (event === "error") {
-            fail(typeof payload?.message === "string" ? payload.message : SERVER_ERROR);
+            if (typeof payload?.message === "string" && payload.message.length > 0) {
+              fail({ errorMessage: payload.message });
+            } else {
+              fail({ errorCode: "SERVER_ERROR" });
+            }
             return;
           }
           if (event === "session" && typeof payload?.sessionId === "string") {
@@ -224,7 +233,7 @@ export function useAICoach() {
         }
 
         if (done) {
-          fail(NETWORK_ERROR);
+          fail({ errorCode: "NETWORK_ERROR" });
           return;
         }
       }
@@ -235,7 +244,7 @@ export function useAICoach() {
       ) {
         updateAssistant((entry) => ({ ...entry, status: "aborted" }));
       } else {
-        fail(NETWORK_ERROR);
+        fail({ errorCode: "NETWORK_ERROR" });
       }
     } finally {
       flushPendingText();
