@@ -11,6 +11,13 @@
     "question": "질문을 입력하세요...",
     "stop": "중단 ⏹️",
     "send": "전송",
+    "statusGenerating": "답변 생성 중",
+    "statusUnread": "새로운 답변 도착",
+    "errors": {
+      "QUOTA_EXCEEDED": "오늘 일일 질문 한도(30회)를 초과했습니다. 내일 09:00(KST)에 초기화됩니다.",
+      "SERVER_ERROR": "서버와 통신 중 오류가 발생했습니다.",
+      "NETWORK_ERROR": "네트워크 연결이 끊겼습니다."
+    },
     "quickQuestions": ["시즌 13 피오라 공략", "근딜 추천해줘", "3인 조합 추천"]
   },
   "en": {
@@ -25,6 +32,13 @@
     "question": "Ask a question...",
     "stop": "Stop ⏹️",
     "send": "Send",
+    "statusGenerating": "Generating answer",
+    "statusUnread": "New answer arrived",
+    "errors": {
+      "QUOTA_EXCEEDED": "Daily question limit (30) exceeded. Resets tomorrow at 09:00 KST.",
+      "SERVER_ERROR": "An error occurred while communicating with the server.",
+      "NETWORK_ERROR": "Network connection was lost."
+    },
     "quickQuestions": [
       "Season 13 Fiora guide",
       "Recommend melee carries",
@@ -43,6 +57,13 @@
     "question": "質問を入力してください...",
     "stop": "中断 ⏹️",
     "send": "送信",
+    "statusGenerating": "回答を生成中",
+    "statusUnread": "新しい回答が届きました",
+    "errors": {
+      "QUOTA_EXCEEDED": "1日の質問上限（30回）を超えました。明日09:00（KST）にリセットされます。",
+      "SERVER_ERROR": "サーバーとの通信中にエラーが発生しました。",
+      "NETWORK_ERROR": "ネットワーク接続が切断されました。"
+    },
     "quickQuestions": [
       "シーズン13のフィオラ攻略",
       "近接アタッカーをおすすめして",

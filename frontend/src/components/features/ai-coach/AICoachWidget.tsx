@@ -81,7 +81,7 @@ function AICoachPanel() {
           <span aria-hidden="true">💬</span> {copy.title}
           {isBusy ? (
             <span
-              aria-label="답변 생성 중"
+              aria-label={copy.statusGenerating}
               className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-zinc-900 bg-cyan-500 shadow"
             >
               <svg
@@ -103,7 +103,7 @@ function AICoachPanel() {
             </span>
           ) : hasUnread ? (
             <span
-              aria-label="새로운 답변 도착"
+              aria-label={copy.statusUnread}
               className="absolute -right-1 -top-1 flex h-3.5 w-3.5"
             >
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
@@ -188,7 +188,9 @@ function AICoachPanel() {
                   <span className="block text-xs text-amber-300">{copy.aborted}</span>
                 )}
                 {message.status === "error" && (
-                  <p className="text-xs text-red-300">{message.errorMessage}</p>
+                  <p className="text-xs text-red-300">
+                    {message.errorMessage ?? copy.errors[message.errorCode ?? "SERVER_ERROR"]}
+                  </p>
                 )}
                 {(message.status === "aborted" || message.status === "error") &&
                   index === messages.length - 1 && (
