@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import trioSnapshot from "@/data/trio-builder-snapshot.json";
 import {
@@ -88,10 +87,15 @@ describe("trio builder", () => {
       { charCode: 52, weaponCode: 24 },
       { charCode: 87, weaponCode: 24 },
     ];
-    const fetcher = vi.fn(async (path: string) => {
-      const json = await readFile(new URL(`../../public${path}`, import.meta.url), "utf8");
-      return { ok: true, json: async () => JSON.parse(json) };
-    });
+    const bucketPayload = {
+      version: 1,
+      itemCount: 1,
+      items: [[8, 22, 52, 24, 87, 24, 106, 18, -2761.8, 455]],
+    };
+    const fetcher = vi.fn(async () => ({
+      ok: true,
+      json: async () => bucketPayload,
+    }));
     vi.stubGlobal("fetch", fetcher);
     for (let index = 0; index < members.length; index++) {
       const [first, second, third] = members.slice(index).concat(members.slice(0, index));
