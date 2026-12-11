@@ -16,9 +16,9 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { BASE_VERSION, bundledSeasonSnapshot } from "./lib/bundled-season-snapshot.mjs";
 
 const FRONTEND = fileURLToPath(new URL("../", import.meta.url));
-const BASE_VERSION = "795a37f70283c759";
 const KINDS = ["equipment", "skills", "traits"];
 const BASE_TIERS = new Set(["DIAMOND", "METEORITE", "MITHRIL"]);
 const PATCH = /^\d+\.\d+$/;
@@ -171,9 +171,10 @@ export function mergeSeasonStatsPatch(patch, frontend = FRONTEND) {
       throw new Error("Expected the immutable base snapshot and an active season stats manifest");
     }
 
+    const bundled = bundledSeasonSnapshot(snapshots, manifest, patch);
     staged = mkdtempSync(path.join(snapshots, ".merge-"));
     const output = path.join(staged, "snapshot");
-    cpSync(path.join(snapshots, manifest.version), output, { recursive: true, mode: constants.COPYFILE_FICLONE });
+    cpSync(path.join(snapshots, bundled.version), output, { recursive: true, mode: constants.COPYFILE_FICLONE });
     writePatch(output, patch, bundle);
     const version = snapshotVersion(output);
     const nextManifest = patchManifest(manifest, patch, version);

@@ -18,6 +18,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { isSnapshotPointer } from "../src/lib/seasonSnapshotManifest.mjs";
+import { bundledSeasonSnapshot } from "./lib/bundled-season-snapshot.mjs";
 import {
   patchManifest,
   snapshotFiles,
@@ -247,9 +248,10 @@ async function stageAndPublish({
   }
 
   const published = await previousManifest(store);
-  const local = readManifest(readJson(path.join(frontend, "src/data/season-stats-snapshot.json")));
-  const previous = published ?? local;
   const snapshots = path.join(frontend, "public/data/season-stats");
+  const manifest = readManifest(readJson(path.join(frontend, "src/data/season-stats-snapshot.json")));
+  const local = bundledSeasonSnapshot(snapshots, manifest, published ? null : patch);
+  const previous = published ?? local;
   const statsFile = "stats/" + patch + ".json";
   const staged = mkdtempSync(path.join(tmpdir(), "erwagg-fast-path-"));
   try {

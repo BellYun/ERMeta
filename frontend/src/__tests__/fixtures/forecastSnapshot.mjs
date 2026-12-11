@@ -110,7 +110,8 @@ export function forecastSnapshotFs({ readFileSync, existsSync }) {
   const isSnapshot = (path) => typeof path === "string" && path.startsWith(root);
   return {
     existsSync(path) {
-      return isSnapshot(path) ? files.has(path) : existsSync(path);
+      if (!isSnapshot(path)) return existsSync(path);
+      return path === join(root, version) || files.has(path);
     },
     readFileSync(path, ...args) {
       if (!isSnapshot(path)) return readFileSync(path, ...args);

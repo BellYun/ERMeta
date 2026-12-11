@@ -3,12 +3,18 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { seasonSnapshot, type SnapshotStatRow } from "@/lib/seasonSnapshot";
+import {
+  bundledSeasonSnapshot,
+  fetchSnapshotStatRows,
+  hasRemoteSeasonSnapshot,
+  seasonSnapshot,
+  type SnapshotStatRow,
+} from "@/lib/seasonSnapshot";
 
 // Next.js 파일 추적이 public 전체를 포함하지 않도록 파일 경로를 용도별로 지정한다.
 export async function readOgSeasonSnapshot<T>(): Promise<T> {
   const buffer = await readFile(
-    join(process.cwd(), "public/data/season-stats", seasonSnapshot.version, "og.json.gz")
+    join(process.cwd(), "public/data/season-stats", bundledSeasonSnapshot.version, "og.json.gz")
   );
   return JSON.parse(gunzipSync(buffer).toString("utf8"));
 }
@@ -17,6 +23,9 @@ const patchRequests = new Map<string, Promise<SnapshotStatRow[]>>();
 
 export function readSnapshotStatRows(patch: string): Promise<SnapshotStatRow[]> {
   if (!seasonSnapshot.statsPatches.includes(patch)) return Promise.resolve([]);
+  if (!bundledSeasonSnapshot.statsPatches.includes(patch)) {
+    return hasRemoteSeasonSnapshot ? fetchSnapshotStatRows(patch) : Promise.resolve([]);
+  }
   const cached = patchRequests.get(patch);
   if (cached) return cached;
 
@@ -24,7 +33,7 @@ export function readSnapshotStatRows(patch: string): Promise<SnapshotStatRow[]> 
     join(
       process.cwd(),
       "public/data/season-stats",
-      seasonSnapshot.version,
+      bundledSeasonSnapshot.version,
       "stats",
       patch + ".json"
     ),
