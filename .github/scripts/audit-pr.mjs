@@ -143,18 +143,20 @@ async function callGemini(prompt) {
   const models = [
     process.env.GEMINI_MODEL,
     "gemini-3.8-flash",
-    "gemini-3.8-pro",
+    "gemini-2.5-flash",
+    "gemini-2.5-pro",
   ].filter(Boolean);
 
   let lastError = null;
 
-  for (const model of models) {
+  for (const model of new Set(models)) {
     // Retry up to 3 times on temporary errors (503 / 429)
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
         const response = await fetch(url, {
           method: "POST",
+          signal: AbortSignal.timeout(45_000),
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
@@ -183,13 +185,11 @@ async function callGemini(prompt) {
         }
         return text.trim();
       } catch (err) {
-        if (attempt < 3 && (err.message.includes("503") || err.message.includes("429"))) {
-          const waitMs = attempt * 2000;
-          console.warn(`⏳ [${model}] Temporary error. Retrying in ${waitMs / 1000}s...`);
-          await new Promise((r) => setTimeout(r, waitMs));
-          continue;
+        if (err.name === "TimeoutError" || err.name === "AbortError") {
+          console.warn(`⚠️ Model ${model} request timed out or was aborted:`, err.message);
+        } else {
+          console.warn(`⚠️ Model ${model} failed:`, err.message);
         }
-        console.warn(`⚠️ Model ${model} failed:`, err.message);
         lastError = err;
         break; // break retry loop to try next model
       }
