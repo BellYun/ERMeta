@@ -42,7 +42,7 @@ describe("character patch history", () => {
 
     try {
       expect(getAllPatchVersions()[0]).toBe("13.3");
-      expect(getVisibleStatsPatchVersions()[0]).toBe("13.2");
+      expect(getVisibleStatsPatchVersions()[0]).toBe("13.3");
       expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("13.4");
       expect(getCharacterPatchHistory(5).map((note) => note.patch)).not.toContain("14.0");
     } finally {
@@ -525,7 +525,7 @@ describe("12.7 publication", () => {
   it("covers every directly changed character with the 12.6 snapshot", () => {
     const forecasts = getPatchTierForecasts("12.7");
     const directCharacters = new Set(getNotesByPatch("12.7").map((note) => note.characterCode));
-    expect(getPatchTierForecastVersions()[0]).toBe("12.7");
+    expect(getPatchTierForecastVersions()).toContain("12.7");
     expect(
       [...directCharacters].every((code) => forecasts.some((item) => item.characterCode === code))
     ).toBe(true);
@@ -566,7 +566,7 @@ describe("12.7 publication", () => {
 describe("13.0–13.2 patch notes", () => {
   it("publishes the preseason notes while excluding 13.0 from stats", () => {
     expect(getAllPatchVersions().slice(0, 5)).toEqual(["13.3", "13.2", "13.1", "13.0", "12.7"]);
-    expect(getStatsPatchVersions().slice(0, 3)).toEqual(["13.2", "13.1", "12.7"]);
+    expect(getStatsPatchVersions().slice(0, 4)).toEqual(["13.3", "13.2", "13.1", "12.7"]);
     expect(getVisibleStatsPatchVersions()).not.toContain("13.0");
     expect(
       getCharacterPatchHistory(22)

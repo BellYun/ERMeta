@@ -34,7 +34,8 @@ describe("GET /api/patches/history", () => {
   it("applies the limit after removing newer patches and keeps the public patch date", async () => {
     from.mockReturnValue(
       query([
-        { version: "13.3", startDate: "2026-12-03" },
+        { version: "13.4", startDate: "2026-12-24" },
+        { version: "13.3", startDate: "2026-12-10" },
         { version: "13.2", startDate: "2026-11-26" },
         { version: "12.7", startDate: "2026-10-29" },
       ])
@@ -43,7 +44,7 @@ describe("GET /api/patches/history", () => {
     const response = await getPatchHistory(
       new NextRequest("http://localhost/api/patches/history?limit=1")
     );
-    expect(await response.json()).toEqual({ patches: ["13.2"], latestStartDate: "2026-11-26" });
+    expect(await response.json()).toEqual({ patches: ["13.3"], latestStartDate: "2026-12-10" });
     expect(from).toHaveBeenCalledTimes(1);
   });
 
@@ -60,14 +61,14 @@ describe("GET /api/patches/history", () => {
       );
 
     const response = await getPatchHistory(new NextRequest("http://localhost/api/patches/history"));
-    expect(await response.json()).toEqual({ patches: ["12.7", "12.6"] });
+    expect(await response.json()).toEqual({ patches: ["13.3", "12.7", "12.6"] });
   });
 });
 
-it("offers the merged 13.2 snapshot first and excludes patches without stats", async () => {
+it("offers the merged 13.3 snapshot first and excludes patches without stats", async () => {
   const patches = await getPatches();
 
-  expect(patches.slice(0, 4)).toEqual(["13.2", "12.7", "12.6", "12.5"]);
+  expect(patches.slice(0, 4)).toEqual(["13.3", "13.2", "12.7", "12.6"]);
   expect(patches).not.toContain("13.0");
   expect(patches).not.toContain("13.1");
   expect(from).not.toHaveBeenCalled();
@@ -80,13 +81,13 @@ describe("GET /api/meta/home-stats with Nest enabled", () => {
   });
 
   it("passes the latest available stats patch to Nest when the request omits the patch", async () => {
-    const fetchUpstream = vi.fn().mockResolvedValue(Response.json({ patchVersion: "13.2" }));
+    const fetchUpstream = vi.fn().mockResolvedValue(Response.json({ patchVersion: "13.3" }));
     vi.stubGlobal("fetch", fetchUpstream);
 
     const response = await getHomeStats(new NextRequest("http://localhost/api/meta/home-stats"));
 
-    expect(await response.json()).toEqual({ patchVersion: "13.2" });
-    expect(fetchUpstream.mock.calls[0][0].searchParams.get("patchVersion")).toBe("13.2");
+    expect(await response.json()).toEqual({ patchVersion: "13.3" });
+    expect(fetchUpstream.mock.calls[0][0].searchParams.get("patchVersion")).toBe("13.3");
   });
 
   it("rejects a newer version before calling Nest or the database", async () => {
@@ -94,7 +95,7 @@ describe("GET /api/meta/home-stats with Nest enabled", () => {
     vi.stubGlobal("fetch", fetchUpstream);
 
     const response = await getHomeStats(
-      new NextRequest("http://localhost/api/meta/home-stats?patchVersion=13.3")
+      new NextRequest("http://localhost/api/meta/home-stats?patchVersion=13.4")
     );
 
     expect(response.status).toBe(400);

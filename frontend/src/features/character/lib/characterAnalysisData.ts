@@ -1,5 +1,5 @@
 /** Public aggregates have two schema versions. Missing measurements stay null. */
-export const CHARACTER_LAB_PATCH = "13.2";
+export const CHARACTER_LAB_PATCH = "13.3";
 export const KIOSK_MATERIALS = [
   "forceCore",
   "meteorite",

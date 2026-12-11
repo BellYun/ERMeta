@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, BarChart3, CalendarDays, Swords, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { PATCH_12_4_SOURCE } from "@/data/12.4-balance-context";
 import { PATCH_12_5_SOURCE } from "@/data/12.5-balance-context";
@@ -19,17 +20,14 @@ import { resolveWeaponName } from "@/features/character/lib/weaponMap";
 import { getPatchPageMetaStats } from "@/features/home/lib/homeMetaServer";
 import { isHomeMetaTargetReady } from "@/features/home/lib/homeMetaShared";
 import { ChangeTypeBadgeStatic } from "@/features/patches/components/ChangeTypeBadgeStatic";
-import { ForecastAnalysisView } from "@/features/patches/components/ForecastAnalysisView";
-import { getForecastCopy } from "@/features/patches/lib/forecastAnalysis";
 import {
   getPatchAnalysisData,
   getPatchAnalysisVersions,
   type PatchCharacterDelta,
   type PatchRoleMetric,
 } from "@/features/patches/lib/patchAnalysis";
-import { FORECAST_PATCH_VERSION } from "@/features/patches/lib/publicPatchVersion";
-import { Link } from "@/i18n/navigation";
-import { LANGUAGE_BY_ROUTE_LOCALE, type RouteLocale } from "@/i18n/routing";
+import { isPatchPageLocale, patchDataLanguage, type RouteLocale } from "@/i18n/routing";
+import { localizeRoutePath } from "@/shared/lib/seoLocales";
 import { loadL10nMap } from "@/shared/lib/serverL10n";
 import { BASE_URL } from "@/shared/lib/siteMetadata";
 import { cn } from "@/shared/lib/utils";
@@ -605,6 +603,7 @@ const PATCH_ANALYSIS_COPY = {
     roleSummary: (best: string, worst: string) =>
       `역할군 평균 RP 최고: ${best}. 최저: ${worst}. 승률 단독보다 평균 RP와 순방률을 함께 확인해야 합니다.`,
     navAria: "패치 분석 버전 선택",
+    patchNotes: "패치노트 보기",
     navLabel: (patch: string) => `${patch} 분석`,
     metrics: {
       patch: "분석 패치",
@@ -675,6 +674,7 @@ const PATCH_ANALYSIS_COPY = {
     roleSummary: (best: string, worst: string) =>
       `${best} has the highest role average RP, while ${worst} has the lowest. Average RP and placement rate usually explain the patch trend better than win rate alone.`,
     navAria: "Select patch analysis version",
+    patchNotes: "View patch notes",
     navLabel: (patch: string) => `${patch} analysis`,
     metrics: {
       patch: "Analysis patch",
@@ -748,6 +748,7 @@ const PATCH_ANALYSIS_COPY = {
     roleSummary: (best: string, worst: string) =>
       `役割別平均RPは${best}が最も高く、${worst}が最も低い状態です。勝率だけでなく平均RPと入賞率を合わせて見ると、パッチ傾向を判断しやすくなります。`,
     navAria: "パッチ分析バージョン選択",
+    patchNotes: "パッチノートを見る",
     navLabel: (patch: string) => `${patch} 分析`,
     metrics: {
       patch: "分析パッチ",
@@ -819,6 +820,7 @@ const PATCH_ANALYSIS_COPY = {
     roleSummary: (best: string, worst: string) =>
       `当前角色定位平均 RP 最高的是${best}，最低的是${worst}。结合平均 RP 和前三率，比只看胜率更容易判断版本趋势。`,
     navAria: "选择版本分析",
+    patchNotes: "查看版本说明",
     navLabel: (patch: string) => `${patch} 分析`,
     metrics: {
       patch: "分析版本",
@@ -887,6 +889,7 @@ const PATCH_ANALYSIS_COPY = {
     roleSummary: (best: string, worst: string) =>
       `目前角色定位平均 RP 最高的是${best}，最低的是${worst}。結合平均 RP 和前三率，比只看勝率更容易判斷版本趨勢。`,
     navAria: "選擇版本分析",
+    patchNotes: "查看版本說明",
     navLabel: (patch: string) => `${patch} 分析`,
     metrics: {
       patch: "分析版本",
@@ -954,20 +957,7 @@ function getRoleLabel(locale: RouteLocale, role: string) {
   return ROLE_LABELS[locale][role] ?? role;
 }
 
-export async function generateMetadata(
-  version = getPatchAnalysisVersions()[0],
-  locale: RouteLocale = "ko"
-): Promise<Metadata> {
-  if (version === FORECAST_PATCH_VERSION) {
-    const copy = await getForecastCopy(locale);
-    return {
-      title: copy.title,
-      description: copy.intro,
-      alternates: { canonical: `/patch-analysis/${version}` },
-      openGraph: { title: copy.title, description: copy.intro, type: "article" },
-      robots: { index: true, follow: true },
-    };
-  }
+export async function generateMetadata(version = getPatchAnalysisVersions()[0]): Promise<Metadata> {
   const data = await getPatchAnalysisData(version);
   const pathname = `/patch-analysis/${data.currentPatch}`;
 
@@ -1678,10 +1668,9 @@ export default async function PatchAnalysisPage({
   version = getPatchAnalysisVersions()[0],
   locale = "ko",
 }: PatchAnalysisPageProps = {}) {
-  if (version === FORECAST_PATCH_VERSION) return <ForecastAnalysisView locale={locale} />;
   const data = await getPatchAnalysisData(version);
   const copy = PATCH_ANALYSIS_COPY[locale];
-  const l10n = loadL10nMap(LANGUAGE_BY_ROUTE_LOCALE[locale]);
+  const l10n = loadL10nMap(patchDataLanguage(locale));
   const fallbackMap = buildFallbackMap();
   const analysisVersions = getPatchAnalysisVersions();
   const bestRole = data.roleMetrics[0];
@@ -1744,12 +1733,21 @@ export default async function PatchAnalysisPage({
             ) : null}
 
             <nav className="mt-5 flex flex-wrap gap-2" aria-label={copy.navAria}>
+              <Link
+                className="dashboard-tab"
+                href={localizeRoutePath(`/patches/${data.currentPatch}`, locale)}
+              >
+                {copy.patchNotes}
+              </Link>
               {analysisVersions.map((candidate) => {
                 const isActive = candidate === data.currentPatch;
                 return (
                   <Link
                     key={candidate}
-                    href={`/patch-analysis/${candidate}`}
+                    href={localizeRoutePath(
+                      `/patch-analysis/${candidate}`,
+                      isPatchPageLocale(locale, candidate) ? locale : "en"
+                    )}
                     aria-current={isActive ? "page" : undefined}
                     className="dashboard-tab"
                     data-active={isActive ? "true" : undefined}
@@ -1815,7 +1813,10 @@ export default async function PatchAnalysisPage({
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-[var(--color-accent-foreground)]">
             {isPreviewPatch ? (
               <Link
-                href={`/patch-forecast/${data.currentPatch}#forecast-results`}
+                href={localizeRoutePath(
+                  `/patch-forecast/${data.currentPatch}#forecast-results`,
+                  locale
+                )}
                 className="underline underline-offset-4"
               >
                 {previewCopy.tierForecast}

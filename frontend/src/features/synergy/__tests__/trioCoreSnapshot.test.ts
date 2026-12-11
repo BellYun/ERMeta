@@ -6,6 +6,7 @@ import { trioWeaponTupleToResult } from "@/features/synergy/lib/trioWeaponTuple"
 
 const MOCK_SHARDS: Record<string, unknown> = {
   [`/data/trio-cores/${trioCoresSnapshot.version}/0.json.gz`]: {
+    "24:21|85:13|92:7": [[7, [[7000201, 7200301, 7000501, 2, 0, -4, 7]]]],
     "17:5|42:24|84:18": [
       [
         7,
@@ -37,7 +38,7 @@ function serveSnapshotFiles() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("loadSnapshotCoreVariants", () => {
-  it("decodes merged 12.1–13.2 trait totals for allies in canonical order", async () => {
+  it("decodes merged 12.1–13.3 trait totals for allies in canonical order", async () => {
     const fetchShard = serveSnapshotFiles();
     const trio = trioWeaponTupleToResult([84, 18, 17, 5, 42, 24, 32, 3, 270, 138]);
     const rows = await loadSnapshotCoreVariants(trio, [
@@ -62,6 +63,25 @@ describe("loadSnapshotCoreVariants", () => {
     expect(combined?.averageRP).toBeCloseTo((1281.7777777777778 - 24) / 41 / 3);
     expect(combined?.averageRank).toBeCloseTo((171 + 4) / 41);
     expect(rows).toHaveLength(2);
+  });
+
+  it("adds the 13.3 game to the existing canonical trio and core combination", async () => {
+    serveSnapshotFiles();
+    const trio = trioWeaponTupleToResult([24, 21, 85, 13, 92, 7, 2, 0, -4, 7]);
+    const rows = await loadSnapshotCoreVariants(trio, [
+      { charCode: 92, weaponCode: 7 },
+      { charCode: 24, weaponCode: 21 },
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      mainCore1: 7000201,
+      mainCore2: 7200301,
+      mainCore3: 7000501,
+      totalGames: 2,
+      winRate: 0,
+      averageRank: 3.5,
+    });
+    expect(rows[0].averageRP).toBeCloseTo(-4 / 2 / 3);
   });
 
   it("serves a patch-only trio for all three ally pairs from one shard request", async () => {

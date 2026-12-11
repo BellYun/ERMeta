@@ -7,10 +7,10 @@ import { fileURLToPath } from "node:url";
 // From frontend/: node scripts/build-12-1-trio-buckets.mjs
 const frontend = fileURLToPath(new URL("../", import.meta.url));
 const bucketRoot = join(frontend, "public/data/trio-builder");
-const baseBucketDirectory = "public/data/trio-builder/351d73eec06a834f";
+const baseBucketDirectory = "public/data/trio-builder/5d0b2f6bc4e144a0";
 const manifestPath = join(frontend, "src/data/trio-builder-snapshot.json");
 const powerCohortPath = join(frontend, "src/data/trio-power-cohort.json");
-const patches = ["13.2"];
+const patches = ["13.3"];
 const minPowerGames = 10;
 const minNetRp = -150;
 const maxNetRp = 350;

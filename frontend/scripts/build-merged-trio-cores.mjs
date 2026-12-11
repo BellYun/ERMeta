@@ -6,10 +6,10 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 
 const frontend = fileURLToPath(new URL("../", import.meta.url));
-const legacyDirectory = join(frontend, "public/data/trio-cores/0b5afa8a27dd5146");
+const legacyDirectory = join(frontend, "public/data/trio-cores/c54d813c0cd5705d");
 const outputRoot = join(frontend, "public/data/trio-cores");
 const manifestPath = join(frontend, "src/data/trio-cores-snapshot.json");
-const patches = ["13.2"];
+const patches = ["13.3"];
 const shardCount = 512;
 
 // Match the canonical key and hash used by trioCoreSnapshot.ts.

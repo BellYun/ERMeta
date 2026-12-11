@@ -1,5 +1,4 @@
 import { defineRouting } from "next-intl/routing";
-import { FORECAST_PATCH_VERSION } from "@/features/patches/lib/publicPatchVersion";
 import type { SupportedLanguage } from "@/shared/lib/detectLanguage";
 
 export const ROUTE_LOCALES = ["ko", "en", "ja"] as const;
@@ -10,8 +9,7 @@ export const PATCH_PAGE_LOCALES = [...ROUTE_LOCALES, "zh-Hans", "zh-Hant"] as co
 
 export function isPatchPageLocale(locale: string, version: string): locale is RouteLocale {
   return (
-    isRouteLocale(locale) ||
-    (version === FORECAST_PATCH_VERSION && (locale === "zh-Hans" || locale === "zh-Hant"))
+    isRouteLocale(locale) || (version === "13.3" && (locale === "zh-Hans" || locale === "zh-Hant"))
   );
 }
 

@@ -10,6 +10,7 @@ import {
   MAX_PUBLIC_PATCH_VERSION,
 } from "@/features/patches/lib/publicPatchVersion";
 import {
+  bundledSeasonSnapshot,
   fetchSnapshotStatRows,
   seasonSnapshot,
   type SnapshotPointer,
@@ -17,12 +18,15 @@ import {
 import { readSnapshotStatRows } from "@/features/season-recap/lib/server/seasonSnapshot";
 
 async function fetchPatches(pointer: SnapshotPointer | null = null): Promise<string[]> {
-  const statsPatches = pointer?.statsPatches ?? seasonSnapshot.statsPatches;
+  const statsPatches = new Set(pointer?.statsPatches ?? seasonSnapshot.statsPatches);
+  if (bundledSeasonSnapshot.statsPatches.includes(HOME_META_TARGET_PATCH)) {
+    statsPatches.add(HOME_META_TARGET_PATCH);
+  }
   const patches = seasonSnapshot.patches
     .filter((patch) => patch.isActive)
     .map((patch) => patch.version)
     .filter(isVisibleStatsPatchVersion);
-  const rows = statsPatches.includes(HOME_META_TARGET_PATCH)
+  const rows = statsPatches.has(HOME_META_TARGET_PATCH)
     ? await fetchSnapshotStatRows(HOME_META_TARGET_PATCH, pointer, readSnapshotStatRows)
     : [];
   const collectedGames = rows.reduce(
@@ -31,7 +35,7 @@ async function fetchPatches(pointer: SnapshotPointer | null = null): Promise<str
   );
   return filterReadyStatsPatchVersions(
     Array.from(new Set([...getVisibleStatsPatchVersions(), ...patches]))
-      .filter((patch) => statsPatches.includes(patch))
+      .filter((patch) => statsPatches.has(patch))
       .sort(comparePatchVersionsDescending),
     collectedGames
   );

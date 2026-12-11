@@ -21,11 +21,20 @@ import supportsData from "../../../../public/data/lab/supports.json";
 import tanksData from "../../../../public/data/lab/tanks.json";
 import warriorsData from "../../../../public/data/lab/warriors.json";
 import { isPatchPageTestFixtureMode } from "./patchPageCache";
-import { FORECAST_PATCH_VERSION } from "./publicPatchVersion";
 
 const ANALYSIS_TIER = "DIAMOND_PLUS";
 const ANALYSIS_TIERS = ["DIAMOND_PLUS", "MITHRIL_PLUS"] as const;
-const PATCH_ANALYSIS_VERSIONS = ["12.7", "12.6", "12.5", "12.4", "12.3", "11.5", "11.4"] as const;
+const PATCH_ANALYSIS_VERSIONS = [
+  "13.3",
+  "13.2",
+  "12.7",
+  "12.6",
+  "12.5",
+  "12.4",
+  "12.3",
+  "11.5",
+  "11.4",
+] as const;
 const PATCH_ANALYSIS_CACHE_VERSION = "displayed-metrics-v1";
 const ROLES: CharacterRole[] = ["탱커", "전사", "암살자", "스킬딜러", "원거리 딜러", "지원가"];
 const PATCH_ROLE_OVERRIDES_BY_PATCH: Record<string, Record<string, CharacterRole>> = {
@@ -210,8 +219,9 @@ function escapeRegExp(value: string) {
 
 function getNoteWeaponCodes(note: CharacterPatchNote) {
   return sortWeaponCodes(
-    note.changes.flatMap((change) =>
-      Object.entries(WEAPON_KOR_BY_CODE)
+    note.changes.flatMap((change) => {
+      if (change.weaponMasteryCode !== undefined) return [change.weaponMasteryCode];
+      return Object.entries(WEAPON_KOR_BY_CODE)
         .filter(([weaponCode, weaponName]) => {
           const haystack = [change.target, change.description.join(" ")].join(" ");
           const aliases = WEAPON_ALIASES[Number(weaponCode)] ?? [];
@@ -225,8 +235,8 @@ function getNoteWeaponCodes(note: CharacterPatchNote) {
             pattern instanceof RegExp ? pattern.test(haystack) : haystack.includes(pattern)
           );
         })
-        .map(([weaponCode]) => Number(weaponCode))
-    )
+        .map(([weaponCode]) => Number(weaponCode));
+    })
   );
 }
 
@@ -511,11 +521,15 @@ function buildAsOfLabel() {
 
 export function getPatchAnalysisVersions(): string[] {
   const patches = new Set(getStatsPatchVersions());
-  return [FORECAST_PATCH_VERSION, ...PATCH_ANALYSIS_VERSIONS.filter((patch) => patches.has(patch))];
+  return PATCH_ANALYSIS_VERSIONS.filter(
+    (patch) => patches.has(patch) && seasonSnapshot.statsPatches.includes(patch)
+  );
 }
 
 async function fetchPatchAnalysisData(requestedPatch?: string): Promise<PatchAnalysisData> {
-  const patches = getStatsPatchVersions();
+  const patches = getStatsPatchVersions().filter((patch) =>
+    seasonSnapshot.statsPatches.includes(patch)
+  );
   const requestedIndex = requestedPatch ? patches.indexOf(requestedPatch) : 0;
   const currentIndex = requestedIndex >= 0 ? requestedIndex : 0;
   const currentPatch = patches[currentIndex] ?? "";
@@ -581,7 +595,11 @@ async function fetchPatchAnalysisData(requestedPatch?: string): Promise<PatchAna
         : a.deltaAverageRP - b.deltaAverageRP
     );
   const mixed = deltas
-    .filter((entry) => entry.changeTypes.includes("buff") && entry.changeTypes.includes("nerf"))
+    .filter(
+      ({ changeTypes }) =>
+        (changeTypes.length === 1 && changeTypes[0] === "rework") ||
+        (changeTypes.includes("buff") && changeTypes.includes("nerf"))
+    )
     .sort((a, b) =>
       ["12.7", "12.6", "12.5", "12.4"].includes(currentPatch)
         ? a.characterNum - b.characterNum
@@ -614,8 +632,6 @@ async function fetchPatchAnalysisData(requestedPatch?: string): Promise<PatchAna
 }
 
 export async function getPatchAnalysisData(version?: string): Promise<PatchAnalysisData> {
-  if (version === FORECAST_PATCH_VERSION)
-    throw new Error(`No post-patch observations for ${version}`);
   const patchVersion = version ?? PATCH_ANALYSIS_VERSIONS[0];
   if (isPatchPageTestFixtureMode()) return fetchPatchAnalysisData(patchVersion);
   // 같은 패치의 계산 결과를 모든 언어와 서버 인스턴스에서 재사용한다.

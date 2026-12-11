@@ -29,6 +29,11 @@ frontend/public/data/13.2/trio-cores.json
 frontend/public/data/13.2/character-season-bundle.json
 frontend/public/data/13.2/character-lab.json
 frontend/public/data/13.2/route-safety.json
+frontend/public/data/13.3/trio-synergy.json
+frontend/public/data/13.3/trio-cores.json
+frontend/public/data/13.3/character-season-bundle.json
+frontend/public/data/13.3/character-lab.json
+frontend/public/data/13.3/route-safety.json
 frontend/public/data/v12/
 tools/analytics/
 !.agents/skills/ermeta-composition-reasoning/SKILL.md

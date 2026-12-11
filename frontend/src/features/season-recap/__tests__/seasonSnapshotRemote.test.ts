@@ -166,11 +166,11 @@ describe("season snapshot pointer", () => {
         await import("@/features/season-recap/lib/seasonSnapshot");
       const { getPatches } = await import("@/features/patches/lib/getPatches");
       const { getCachedHomeMetaStats } = await import("@/features/home/lib/homeMetaServer");
-      const target = "12.7";
-      const compare = "12.6";
+      const target = "13.3";
+      const compare = "13.2";
       const row = { characterNum: 1, tier: "DIAMOND", totalGames, patchVersion: target };
       mockFetch
-        .mockResolvedValueOnce(pointer(version, ["13.3", target, compare]))
+        .mockResolvedValueOnce(pointer(version, ["13.4", target, compare]))
         .mockResolvedValueOnce(json([row]))
         .mockResolvedValueOnce(json([{ ...row, patchVersion: compare }]));
       const snapshot = await fetchRemoteSnapshotPointer();
@@ -183,11 +183,18 @@ describe("season snapshot pointer", () => {
       });
       expect(paths()).toEqual([
         base + "/manifest.json",
-        base + "/" + version + "/stats/12.7.json",
-        base + "/" + version + "/stats/12.6.json",
+        base + "/" + version + "/stats/13.3.json",
+        base + "/" + version + "/stats/13.2.json",
       ]);
     }
   );
+
+  it("keeps the published 13.3 bundle available when the remote pointer still ends at 13.2", async () => {
+    vi.stubGlobal("window", undefined);
+    const { getPatches } = await import("@/features/patches/lib/getPatches");
+    expect(await getPatches({ version, statsPatches: ["13.2"] })).toEqual(["13.3", "13.2"]);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
 
   it("reads bundled server rows from disk if a versioned remote file is unavailable", async () => {
     vi.stubGlobal("window", undefined);
@@ -196,7 +203,13 @@ describe("season snapshot pointer", () => {
       await import("@/features/season-recap/lib/server/seasonSnapshot");
     const { getCachedHomeMetaStats } = await import("@/features/home/lib/homeMetaServer");
     const { buildHomeMetaStats } = await import("@/features/home/lib/homeMetaSnapshot");
-    const bundled = buildHomeMetaStats(patch, null, await readSnapshotStatRows(patch), []);
+    const compare = manifest.statsPatches[1];
+    const bundled = buildHomeMetaStats(
+      patch,
+      compare,
+      await readSnapshotStatRows(patch),
+      await readSnapshotStatRows(compare)
+    );
     expect(bundled.rows.length).toBeGreaterThan(0);
     mockFetch.mockRejectedValueOnce(new TypeError("offline"));
     const result = await getCachedHomeMetaStats(patch, { version, statsPatches: [patch] });
