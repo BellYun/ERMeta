@@ -1,4 +1,5 @@
 import {
+  FORECAST_PATCH_VERSION,
   comparePatchVersionsDescending,
   isPublicPatchVersion,
 } from "@/features/patches/lib/publicPatchVersion";
@@ -53,7 +54,7 @@ const PATCH_TIER_FORECASTS: Record<
   string,
   Readonly<Record<number, readonly (StoredPatchTierForecast | PatchTierForecast)[]>>
 > = {
-  "13.3": forecast133,
+  [FORECAST_PATCH_VERSION]: forecast133,
   "12.7": PATCH_12_7_TIER_FORECASTS,
   "12.6": PATCH_12_6_TIER_FORECASTS,
   "12.5": PATCH_12_5_TIER_FORECASTS,
@@ -239,9 +240,12 @@ const PATCH_TIER_FORECAST_REASONS: Record<string, Readonly<Record<string, string
 };
 
 export function getPatchTierForecastVersions(): string[] {
-  return Object.keys(PATCH_TIER_FORECASTS)
-    .filter(isPublicPatchVersion)
-    .sort(comparePatchVersionsDescending);
+  return (
+    Object.keys(PATCH_TIER_FORECASTS)
+      // The standalone forecast is published under /patch-analysis.
+      .filter((patch) => patch !== FORECAST_PATCH_VERSION && isPublicPatchVersion(patch))
+      .sort(comparePatchVersionsDescending)
+  );
 }
 
 export function getCharacterTierForecasts(

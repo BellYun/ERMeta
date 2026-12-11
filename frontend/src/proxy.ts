@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRepresentativeWeaponCode } from "@/features/character/lib/weaponMap";
-import { isPublicPatchVersion } from "@/features/patches/lib/publicPatchVersion";
+import {
+  FORECAST_PATCH_VERSION,
+  isPublicPatchVersion,
+} from "@/features/patches/lib/publicPatchVersion";
 import { parseSynergyShareSelection } from "@/features/synergy/lib/synergyShare";
-import { DEFAULT_ROUTE_LOCALE, isPatchPageLocale, LANGUAGE_BY_ROUTE_LOCALE } from "@/i18n/routing";
+import { DEFAULT_ROUTE_LOCALE, LANGUAGE_BY_ROUTE_LOCALE } from "@/i18n/routing";
 import { LANGUAGE_COOKIE } from "@/shared/lib/detectLanguage";
 import { getRouteLocaleSegmentFromPathname } from "@/shared/lib/localizedPath";
 
@@ -57,7 +60,7 @@ export function proxy(request: NextRequest) {
     (language === "zh-Hans" || language === "zh-Hant") &&
     (section === "patches" || section === "patch-analysis") &&
     rest.length === 0 &&
-    isPatchPageLocale(language, version)
+    version === FORECAST_PATCH_VERSION
   )
     return NextResponse.next();
   const routeLocale = getRouteLocaleSegmentFromPathname(pathname);

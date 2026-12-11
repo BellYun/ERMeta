@@ -3,9 +3,8 @@ import Link from "next/link";
 import { PATCH_13_3_SOURCE } from "@/data/13.3";
 import { IndirectSystemsSection } from "@/features/patches/components/IndirectSystemsSection";
 import { type ForecastCopy, getForecastAnalysis } from "@/features/patches/lib/forecastAnalysis";
-import { patchDataLanguage, type RouteLocale } from "@/i18n/routing";
+import type { RouteLocale } from "@/i18n/routing";
 import { localizeRoutePath } from "@/shared/lib/seoLocales";
-import { getStaticTranslator } from "@/shared/lib/staticIntl";
 
 const heading =
   "text-xl font-bold tracking-tight text-[var(--color-foreground)] [overflow-wrap:anywhere]";
@@ -39,15 +38,8 @@ const FIXES_13_3 = [
   "검색창 겹받침 초성 검색 지원 및 코발트 프로토콜 연속 3킬 미션 제거",
 ] as const;
 
-export async function Patch133Overview({
-  copy,
-  locale,
-}: {
-  copy: ForecastCopy;
-  locale: RouteLocale;
-}) {
+export function Patch133Overview({ copy, locale }: { copy: ForecastCopy; locale: RouteLocale }) {
   const data = getForecastAnalysis(locale, copy);
-  const t = await getStaticTranslator("header", patchDataLanguage(locale));
 
   return (
     <div className="min-w-0 space-y-6">
@@ -56,7 +48,7 @@ export async function Patch133Overview({
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-foreground)]">
               <span className="dashboard-kicker">PATCH 13.3</span>
-              <time dateTime="2026-12-10">2026-12-10</time>
+              <span>{copy.schedule}</span>
               <a
                 href={PATCH_13_3_SOURCE}
                 target="_blank"
@@ -66,15 +58,13 @@ export async function Patch133Overview({
                 {copy.source} ↗
               </a>
             </div>
-            <p className="text-sm leading-6 text-[var(--color-muted-foreground)]">
-              {t("seasonDataCollectionNoticeDetail")}
-            </p>
+            <p className="text-sm leading-6 text-[var(--color-muted-foreground)]">{copy.intro}</p>
           </div>
           <Link
             href={localizeRoutePath("/patch-analysis/13.3", locale)}
             className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-white"
           >
-            {t("seasonDataCollectionNoticeItem2Badge")}
+            {copy.forecast}
             <ArrowRight size={14} aria-hidden />
           </Link>
         </div>

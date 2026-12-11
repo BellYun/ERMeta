@@ -20,12 +20,15 @@ import { resolveWeaponName } from "@/features/character/lib/weaponMap";
 import { getPatchPageMetaStats } from "@/features/home/lib/homeMetaServer";
 import { isHomeMetaTargetReady } from "@/features/home/lib/homeMetaShared";
 import { ChangeTypeBadgeStatic } from "@/features/patches/components/ChangeTypeBadgeStatic";
+import { ForecastAnalysisView } from "@/features/patches/components/ForecastAnalysisView";
+import { getForecastCopy } from "@/features/patches/lib/forecastAnalysis";
 import {
   getPatchAnalysisData,
   getPatchAnalysisVersions,
   type PatchCharacterDelta,
   type PatchRoleMetric,
 } from "@/features/patches/lib/patchAnalysis";
+import { FORECAST_PATCH_VERSION } from "@/features/patches/lib/publicPatchVersion";
 import { isPatchPageLocale, patchDataLanguage, type RouteLocale } from "@/i18n/routing";
 import { localizeRoutePath } from "@/shared/lib/seoLocales";
 import { loadL10nMap } from "@/shared/lib/serverL10n";
@@ -957,7 +960,20 @@ function getRoleLabel(locale: RouteLocale, role: string) {
   return ROLE_LABELS[locale][role] ?? role;
 }
 
-export async function generateMetadata(version = getPatchAnalysisVersions()[0]): Promise<Metadata> {
+export async function generateMetadata(
+  version = getPatchAnalysisVersions()[0],
+  locale: RouteLocale = "ko"
+): Promise<Metadata> {
+  if (version === FORECAST_PATCH_VERSION) {
+    const copy = await getForecastCopy(locale);
+    return {
+      title: copy.title,
+      description: copy.intro,
+      alternates: { canonical: `/patch-analysis/${version}` },
+      openGraph: { title: copy.title, description: copy.intro, type: "article" },
+      robots: { index: true, follow: true },
+    };
+  }
   const data = await getPatchAnalysisData(version);
   const pathname = `/patch-analysis/${data.currentPatch}`;
 
@@ -1668,6 +1684,7 @@ export default async function PatchAnalysisPage({
   version = getPatchAnalysisVersions()[0],
   locale = "ko",
 }: PatchAnalysisPageProps = {}) {
+  if (version === FORECAST_PATCH_VERSION) return <ForecastAnalysisView locale={locale} />;
   const data = await getPatchAnalysisData(version);
   const copy = PATCH_ANALYSIS_COPY[locale];
   const l10n = loadL10nMap(patchDataLanguage(locale));
