@@ -36,18 +36,20 @@ async function main() {
 
   // 2. Extract git diff
   let gitDiff = "";
+  const diffExecOpts = { encoding: "utf-8", maxBuffer: 50 * 1024 * 1024 };
+  const diffPathFilter = "-- . ':!frontend/public/data'";
   try {
     if (IS_DRY_RUN) {
       // In dry-run, take the diff of the latest commit
-      gitDiff = execSync("git diff HEAD~1 HEAD", { encoding: "utf-8" });
+      gitDiff = execSync(`git diff HEAD~1 HEAD ${diffPathFilter}`, diffExecOpts);
     } else {
       // PR context: diff against base branch
-      gitDiff = execSync(`git diff ${BASE_REF}...HEAD`, { encoding: "utf-8" });
+      gitDiff = execSync(`git diff ${BASE_REF}...HEAD ${diffPathFilter}`, diffExecOpts);
     }
   } catch (err) {
     console.warn(`⚠️ Failed to compute git diff against ${BASE_REF}:`, err.message);
     try {
-      gitDiff = execSync("git diff HEAD~1 HEAD", { encoding: "utf-8" });
+      gitDiff = execSync(`git diff HEAD~1 HEAD ${diffPathFilter}`, diffExecOpts);
     } catch {
       gitDiff = "";
     }
