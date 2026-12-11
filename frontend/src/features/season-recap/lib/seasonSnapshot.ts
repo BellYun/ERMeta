@@ -132,6 +132,16 @@ function cachedRows(
   return request;
 }
 
+function sumStatRowGames(rows: SnapshotStatRow[]): number {
+  let total = 0;
+  for (const row of rows) {
+    if (typeof row?.totalGames === "number" && Number.isFinite(row.totalGames)) {
+      total += row.totalGames;
+    }
+  }
+  return total;
+}
+
 export async function fetchSnapshotStatRows(
   patch: string,
   snapshot?: SnapshotPointer | null,
@@ -139,19 +149,27 @@ export async function fetchSnapshotStatRows(
 ): Promise<SnapshotStatRow[]> {
   const file = "stats/" + patch + ".json";
   const pointer = snapshot === undefined ? await fetchRemoteSnapshotPointer() : snapshot;
+  const hasLocalPatch = bundledSeasonSnapshot.statsPatches.includes(patch);
   if (pointer?.statsPatches.includes(patch)) {
     if (remoteRows?.version !== pointer.version) {
       remoteRows = { version: pointer.version, requests: new Map() };
     }
     try {
-      return await cachedRows(remoteRows.requests, patch, () =>
+      const remote = await cachedRows(remoteRows.requests, patch, () =>
         fetchRemoteJson(pointer.version + "/" + file)
       );
+      if (readLocalRows && hasLocalPatch) {
+        const local = await readLocalRows(patch);
+        if (sumStatRowGames(local) > sumStatRowGames(remote)) {
+          return local;
+        }
+      }
+      return remote;
     } catch {
       // Keep a transient failure out of the immutable remote version's row cache.
     }
   }
-  if (!bundledSeasonSnapshot.statsPatches.includes(patch)) return [];
+  if (!hasLocalPatch) return [];
   if (readLocalRows) return readLocalRows(patch);
   return cachedRows(localRows, patch, () => fetchStaticJson(seasonSnapshotPath(file)));
 }

@@ -70,7 +70,13 @@ function HomeDashboardSectionsBody({
       .then((stats) => {
         if (cancelled) return;
         expiresByPatch.current[stats.patchVersion] = Date.now() + seasonSnapshotCacheTtlMs;
-        setStatsByPatch((current) => ({ ...current, [stats.patchVersion]: stats }));
+        setStatsByPatch((current) => {
+          const existing = current[stats.patchVersion];
+          if (existing && (existing.collectedGames ?? 0) > (stats.collectedGames ?? 0)) {
+            return current;
+          }
+          return { ...current, [stats.patchVersion]: stats };
+        });
       })
       .catch((err) => {
         if (cancelled) return;
