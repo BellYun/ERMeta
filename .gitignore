@@ -13,6 +13,14 @@
 !frontend/docs/NEXT_RENDERING_STRATEGY_AUDIT_2026-07-20.md
 !pm/ad-monetization-performance-measurement.md
 !backend/PLAYER_STATS_BACKEND_DESIGN.md
+# Analytics Private Reports & Lab Data
+docs/characters/
+docs/CHARACTER_POWER_CURVE_INDEX.md
+docs/SEASON_12_1_ANALYTICS_REPORT.md
+frontend/public/data/12.1/
+frontend/public/data/12.2/
+frontend/public/data/v12/
+tools/analytics/
 !.agents/skills/ermeta-composition-reasoning/SKILL.md
 
 # Large local composition validation evidence and draft queues
