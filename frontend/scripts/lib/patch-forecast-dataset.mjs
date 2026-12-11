@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { bundledSeasonSnapshot } from "./bundled-season-snapshot.mjs";
 import { changeStrength, changesForWeapon, directFeatures } from "./patch-forecast-features.mjs";
 import { frontend, loadSource, readJson } from "./patch-forecast-source.mjs";
 
@@ -24,8 +25,9 @@ export const metrics = {
   averageRP: "deltaAverageRP",
   metaScore: "deltaMetaScore",
 };
-const manifest = loadSource("data/season-stats-snapshot.json");
-const snapshotDirectory = resolve(frontend, "public/data/season-stats", manifest.version);
+const snapshotsRoot = resolve(frontend, "public/data/season-stats");
+const manifest = bundledSeasonSnapshot(snapshotsRoot, loadSource("data/season-stats-snapshot.json"));
+const snapshotDirectory = resolve(snapshotsRoot, manifest.version);
 const weaponItemTypes = readJson(resolve(frontend, "const/weaponItemTypeMap.json"));
 const indirectHistory = readJson(resolve(frontend, "scripts/data/patch-indirect-history.json"));
 // Bows, firearms, thrown weapons, guitar, camera and arcana use the ranged trait effects.

@@ -14,13 +14,13 @@ export interface SnapshotStatRow {
   patchVersion: string;
 }
 
-export const seasonSnapshot = manifest;
+type Pointer = Pick<typeof manifest, "version" | "statsPatches">;
+const bundledPointer = process.env.NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT;
+export const bundledSeasonSnapshot: Pointer = bundledPointer ? JSON.parse(bundledPointer) : manifest;
 
 export function seasonSnapshotPath(file: string): string {
-  return "/data/season-stats/" + manifest.version + "/" + file;
+  return "/data/season-stats/" + bundledSeasonSnapshot.version + "/" + file;
 }
-
-type Pointer = Pick<typeof manifest, "version" | "statsPatches">;
 
 function resolveSnapshotBase(): string | undefined {
   const explicit = process.env.NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL?.trim().replace(/\/+$/, "");
@@ -42,6 +42,9 @@ function resolveSnapshotBase(): string | undefined {
 
 const base = resolveSnapshotBase();
 export const hasRemoteSeasonSnapshot = Boolean(base);
+export const seasonSnapshot = hasRemoteSeasonSnapshot
+  ? manifest
+  : { ...manifest, ...bundledSeasonSnapshot };
 const remoteBase = typeof window === "undefined" ? base : "/api/season-snapshot";
 export const seasonSnapshotCacheTtlMs = hasRemoteSeasonSnapshot ? 60_000 : Infinity;
 
@@ -128,6 +131,6 @@ export async function fetchSnapshotStatRows(patch: string): Promise<SnapshotStat
       // Keep a transient failure out of the immutable remote version's row cache.
     }
   }
-  if (!manifest.statsPatches.includes(patch)) return [];
+  if (!bundledSeasonSnapshot.statsPatches.includes(patch)) return [];
   return cachedRows(localRows, patch, () => fetchStaticJson(seasonSnapshotPath(file)));
 }

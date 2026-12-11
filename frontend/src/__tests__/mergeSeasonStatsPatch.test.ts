@@ -100,6 +100,14 @@ describe("mergeSeasonStatsPatch", () => {
     expect(existsSync(file(snapshot(first.version, "builds/skills/13.2-1.json.gz")))).toBe(true);
   });
 
+  it("preserves the manifest if rebuilding from the base would lose an earlier patch", () => {
+    const published = { ...manifest, version: "abcdef0123456789", statsPatches: ["13.2", "13.1", "12.7"] };
+    write(manifestPath, published);
+    write(input("13.2"), bundle("13.2"));
+    expect(() => mergeSeasonStatsPatch("13.2", frontend)).toThrow("Missing local stats for an earlier patch");
+    expect(json(manifestPath)).toEqual(published);
+  });
+
   it("leaves the published manifest and base in place when a bundle is invalid", () => {
     write(input("13.2"), { ...bundle("13.2"), skills: { 1: { orders: [] } } });
     expect(() => mergeSeasonStatsPatch("13.2", frontend)).toThrow("Invalid 13.2 skills bucket");

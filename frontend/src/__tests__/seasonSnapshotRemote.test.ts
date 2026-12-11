@@ -46,6 +46,29 @@ describe("season snapshot pointer", () => {
     expect(paths()).toEqual([local + file, local + "absent.json"]);
   });
 
+  it("uses the shipped archive for local rows and omits patches absent from it", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "off");
+    const bundled = { version: "0123456789abcdef", statsPatches: ["12.7"] };
+    vi.stubEnv("NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT", JSON.stringify(bundled));
+    const { seasonSnapshot, fetchSnapshotStatRows } = await import("@/lib/seasonSnapshot");
+    expect(seasonSnapshot).toMatchObject(bundled);
+    mockFetch.mockResolvedValueOnce(json([1]));
+    expect(await fetchSnapshotStatRows("12.7")).toEqual([1]);
+    expect(await fetchSnapshotStatRows("13.2")).toEqual([]);
+    expect(paths()).toEqual([`/data/season-stats/${bundled.version}/stats/12.7.json`]);
+  });
+
+  it("reads a remote-only patch for server rendering when the bundled archive is older", async () => {
+    vi.stubGlobal("window", undefined);
+    vi.stubEnv("NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT", JSON.stringify({
+      version: "0123456789abcdef", statsPatches: ["12.7"],
+    }));
+    mockFetch.mockResolvedValueOnce(pointer()).mockResolvedValueOnce(json([1]));
+    const { readSnapshotStatRows } = await import("@/lib/server/seasonSnapshot");
+    expect(await readSnapshotStatRows(patch)).toEqual([1]);
+    expect(paths()).toEqual([base + "/manifest.json", base + "/" + version + "/" + file]);
+  });
+
   it("derives the remote Storage URL from NEXT_PUBLIC_SUPABASE_URL when explicit URL is omitted", async () => {
     vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.example");

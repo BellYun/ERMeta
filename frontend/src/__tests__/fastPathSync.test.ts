@@ -6,6 +6,7 @@ import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { syncFastPath } from "../../scripts/fast-path-sync.mjs";
+import { BASE_VERSION } from "../../scripts/lib/bundled-season-snapshot.mjs";
 import { pruneSnapshots, retainedVersions } from "../../scripts/supabase-snapshot-store.mjs";
 
 const env = {
@@ -143,6 +144,22 @@ describe("Supabase fast path", () => {
         .version
     ).toBe(base);
     expect(existsSync(path.join(frontend, "public/data/season-stats", result.version))).toBe(false);
+  });
+
+  it("seeds an empty bucket from the shipped archive when the source manifest is newer", async () => {
+    write(path.join(frontend, "src/data/season-stats-snapshot.json"), {
+      version: "abcdef0123456789",
+      statsPatches: [patch, "12.7"],
+    });
+    const legacy = [row(1, 12, "12.7")];
+    write(path.join(frontend, "public/data/season-stats", BASE_VERSION, "stats/12.7.json"), legacy);
+    fakeBucket();
+    const { version } = await syncFastPath(options(), frontend, env);
+    expect(JSON.parse(objects.get(key)!.toString())).toMatchObject({
+      statsPatches: [patch, "12.7"],
+      fastPath: { baseVersion: BASE_VERSION },
+    });
+    expect(JSON.parse(objects.get(version + "/stats/12.7.json")!.toString())).toEqual(legacy);
   });
 
   it("checks the default cooldown before reading input and force bypasses both shortcuts", async () => {

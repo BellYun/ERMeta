@@ -1,13 +1,15 @@
 import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { bundledSeasonSnapshot } from "./scripts/lib/bundled-season-snapshot.mjs";
 import seasonStatsSnapshot from "./src/data/season-stats-snapshot.json";
 import { isPublicPatchVersion } from "./src/lib/publicPatchVersion";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
 const SEASON_SNAPSHOT_DIR = "./public/data/season-stats";
-const ACTIVE_SEASON_SNAPSHOT_DIR = `${SEASON_SNAPSHOT_DIR}/${seasonStatsSnapshot.version}`;
+const bundled = bundledSeasonSnapshot(SEASON_SNAPSHOT_DIR, seasonStatsSnapshot);
+const ACTIVE_SEASON_SNAPSHOT_DIR = `${SEASON_SNAPSHOT_DIR}/${bundled.version}`;
 const STAT_SNAPSHOT_FILES = [`${ACTIVE_SEASON_SNAPSHOT_DIR}/stats/*.json`];
 
 function parseCsvEnv(value: string | undefined): string[] {
@@ -37,6 +39,12 @@ function getFrozenPatchAnalysisRewrites() {
 }
 
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT: JSON.stringify({
+      version: bundled.version,
+      statsPatches: bundled.statsPatches,
+    }),
+  },
   allowedDevOrigins: ["127.0.0.1"],
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts"],
@@ -50,7 +58,7 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingExcludes: {
     // Keep inactive snapshots available as static assets without packaging them in functions.
-    "/**": [`${SEASON_SNAPSHOT_DIR}/!(${seasonStatsSnapshot.version})/**`],
+    "/**": [`${SEASON_SNAPSHOT_DIR}/!(${bundled.version})/**`],
   },
   async headers() {
     return [
