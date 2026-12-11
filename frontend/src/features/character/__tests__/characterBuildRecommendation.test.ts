@@ -77,7 +77,7 @@ describe("static build recommendation", () => {
       [traitRow(), traitRow({ 1: 20, 7: 999 }), traitRow({ 2: 7200301, 7: 999 })]
     );
 
-    const result = await loadSnapshotBuildRecommendation(selection);
+    const result = await loadSnapshotBuildRecommendation({ ...selection, patchVersion: "13.3" });
     expect(result.equipment).toMatchObject({
       mainCore: 7100201,
       weapon: 110501,
@@ -91,8 +91,8 @@ describe("static build recommendation", () => {
       averageRank: 3,
     });
     expect(result.traits).toEqual([7100201, 7110101, 7110401, 7010501, 7011101]);
-    expect(fetchSeasonSnapshot).toHaveBeenCalledWith("builds/equipment/12.1-10.json.gz", undefined);
-    expect(fetchSeasonSnapshot).toHaveBeenCalledWith("builds/traits/12.1-10.json.gz", undefined);
+    expect(fetchSeasonSnapshot).toHaveBeenCalledWith("builds/equipment/13.3-10.json.gz", undefined);
+    expect(fetchSeasonSnapshot).toHaveBeenCalledWith("builds/traits/13.3-10.json.gz", undefined);
   });
 
   it("aggregates recorded trait sets across cumulative tiers without fabricating a combination", async () => {

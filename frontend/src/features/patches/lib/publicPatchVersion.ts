@@ -1,3 +1,4 @@
+export const FORECAST_PATCH_VERSION = "13.3";
 export const MAX_PUBLIC_PATCH_VERSION = "13.3";
 
 export function comparePatchVersionsDescending(left: string, right: string): number {

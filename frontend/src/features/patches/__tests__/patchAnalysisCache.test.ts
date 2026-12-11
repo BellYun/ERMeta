@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HOME_META_TARGET_PATCH } from "@/features/home/lib/homeMetaShared";
 import { getPatchAnalysisData } from "@/features/patches/lib/patchAnalysis";
 
 const { cached, ranking, directDatabase } = vi.hoisted(() => ({
@@ -36,7 +35,7 @@ describe("patch analysis computation", () => {
       ],
       previousRankings: [],
     }));
-    const result = await getPatchAnalysisData(HOME_META_TARGET_PATCH);
+    const result = await getPatchAnalysisData("12.6");
     expect(result.totalMatches).toBe(100);
     expect(result.roleMetrics.some((role) => role.totalGames > 0)).toBe(true);
     expect(ranking).toHaveBeenCalledTimes(2);

@@ -25,6 +25,7 @@ import {
   PatchVersionSelect,
 } from "@/features/patches/components/PatchNotesBrowser";
 import { getForecastCopy } from "@/features/patches/lib/forecastAnalysis";
+import { FORECAST_PATCH_VERSION } from "@/features/patches/lib/publicPatchVersion";
 import { Link } from "@/i18n/navigation";
 import { patchDataLanguage, isRouteLocale, type RouteLocale } from "@/i18n/routing";
 import { loadL10nMap } from "@/shared/lib/serverL10n";
@@ -154,7 +155,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
   const [t, tPatch, forecastCopy] = await Promise.all([
     getStaticTranslator("patches", language),
     getStaticTranslator("characterPatch", language),
-    version === "13.3" ? getForecastCopy(locale) : null,
+    version === FORECAST_PATCH_VERSION ? getForecastCopy(locale) : null,
   ]);
   const summary = getPatchSummary(version);
   const notes = localizePatchNotes(getNotesByPatch(version), locale);

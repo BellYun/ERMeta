@@ -5,6 +5,7 @@ import PatchAnalysisPage, {
   generateMetadata as generateBaseMetadata,
 } from "@/features/patches/components/PatchAnalysisPage";
 import { getPatchAnalysisVersions } from "@/features/patches/lib/patchAnalysis";
+import { FORECAST_PATCH_VERSION } from "@/features/patches/lib/publicPatchVersion";
 import { isPatchPageLocale, PATCH_PAGE_LOCALES } from "@/i18n/routing";
 import { localizeMetadata } from "@/shared/lib/routeMetadata";
 
@@ -122,10 +123,11 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
   }
 
   const base = localizeMetadata(
-    await generateBaseMetadata(version),
+    await generateBaseMetadata(version, locale),
     `/patch-analysis/${version}`,
     locale
   );
+  if (version === FORECAST_PATCH_VERSION) return base;
   const copy = PATCH_ANALYSIS_METADATA[locale];
 
   return {

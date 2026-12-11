@@ -2,12 +2,17 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { generateStaticParams as analysisParams } from "@/app/(site)/[locale]/patch-analysis/[version]/page";
+import {
+  generateMetadata,
+  generateStaticParams as analysisParams,
+} from "@/app/(site)/[locale]/patch-analysis/[version]/page";
 import { generateStaticParams as notesParams } from "@/app/(site)/[locale]/patches/[version]/page";
 import { PATCH_13_3_FORECAST_REASONS } from "@/data/13.3-forecast-reasons";
 import { getNotesByPatch, getStatsPatchVersions } from "@/data/patch-notes";
 import { getCharacterTierForecasts } from "@/data/patch-tier-forecasts";
 import { getItemImagePath } from "@/features/character/lib/itemImage";
+import { HomePatchAnalysisPreview } from "@/features/home/components/HomePatchAnalysisPreview";
+import { ForecastAnalysisView } from "@/features/patches/components/ForecastAnalysisView";
 import PatchAnalysisPage from "@/features/patches/components/PatchAnalysisPage";
 import { getForecastAnalysis, getForecastCopy } from "@/features/patches/lib/forecastAnalysis";
 import {
@@ -18,6 +23,7 @@ import {
   isPublicPatchVersion,
   isPublicStatsPatchVersion,
 } from "@/features/patches/lib/publicPatchVersion";
+import { fetchRankingData } from "@/features/rankings/lib/ranking";
 import { PATCH_PAGE_LOCALES } from "@/i18n/routing";
 import { createDataset } from "../../../../scripts/lib/patch-forecast-dataset.mjs";
 
@@ -60,29 +66,29 @@ describe("13.3 정적 사전 분석", () => {
     }
   });
 
-  it("13.3의 다이아+ 표본을 13.2 실측 표본과 비교한다", async () => {
-    const analysis = await getPatchAnalysisData("13.3");
-    expect(analysis).toMatchObject({
-      currentPatch: "13.3",
-      previousPatch: "13.2",
-      totalMatches: 65_108,
-      previousTotalMatches: 792_185,
+  it("13.3 분석 페이지는 사전 예측을 표시하고 사후 실측 조회를 막는다", async () => {
+    const page = await PatchAnalysisPage({ version: "13.3", locale: "ja" });
+    expect(page.type).toBe(ForecastAnalysisView);
+    expect(page.props.locale).toBe("ja");
+    const copy = await getForecastCopy("ja");
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale: "ja", version: "13.3" }),
     });
-    expect(analysis.mixed).toContainEqual(
-      expect.objectContaining({ characterNum: 54, changeTypes: ["rework"] })
-    );
-    expect(analysis.buffed.length).toBeGreaterThan(0);
-    expect(analysis.nerfed.length).toBeGreaterThan(0);
-    expect(
-      analysis.buffed.filter((entry) => entry.characterNum === 6).map((entry) => entry.weaponCodes)
-    ).toEqual([[8]]);
+    expect(metadata).toMatchObject({ title: copy.title, description: copy.intro });
+    await expect(getPatchAnalysisData("13.3")).rejects.toThrow("No post-patch observations");
   });
 
-  it("13.3 분석 페이지에 두 패치의 실제 표본을 표시한다", async () => {
-    const html = renderToStaticMarkup(await PatchAnalysisPage({ version: "13.3", locale: "ko" }));
-    expect(html).toContain("13.2 → 13.3");
-    expect(html).toContain("65,108판");
-    expect(html).toContain("이전 792,185판");
+  it("홈에 사전 분석 제목과 13.3 예측 상세 링크를 표시한다", async () => {
+    const html = renderToStaticMarkup(await HomePatchAnalysisPreview({ locale: "ko" }));
+    expect(html).toContain("13.3 패치 사전 분석");
+    expect(html).toContain('href="/patch-analysis/13.3"');
+  });
+
+  it("13.3 다이아+ 순위에서 13.3과 13.2 실측 표본을 조회한다", async () => {
+    const data = await fetchRankingData("13.3", "DIAMOND_PLUS", true);
+    expect(data).toMatchObject({ patchVersion: "13.3", previousPatch: "13.2" });
+    expect(data.rankings.reduce((sum, row) => sum + row.totalGames, 0)).toBe(65_108);
+    expect(data.previousRankings.reduce((sum, row) => sum + row.totalGames, 0)).toBe(792_185);
   });
 
   it("13.2는 표본이 있는 직전 패치 12.7과 비교한다", async () => {
