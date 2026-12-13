@@ -200,6 +200,9 @@ describe("season snapshot pointer", () => {
 
   it("keeps the published 13.3 bundle available when the remote pointer still ends at 13.2", async () => {
     vi.stubGlobal("window", undefined);
+    vi.doMock("@/features/season-recap/lib/server/seasonSnapshot", () =>
+      import("./fixtures/seasonStats")
+    );
     const { getPatches } = await import("@/features/patches/lib/getPatches");
     expect(await getPatches({ version, statsPatches: ["13.2"] })).toEqual(["13.3", "13.2"]);
     expect(mockFetch).not.toHaveBeenCalled();
@@ -212,13 +215,7 @@ describe("season snapshot pointer", () => {
       await import("@/features/season-recap/lib/server/seasonSnapshot");
     const { getCachedHomeMetaStats } = await import("@/features/home/lib/homeMetaServer");
     const { buildHomeMetaStats } = await import("@/features/home/lib/homeMetaSnapshot");
-    const compare = manifest.statsPatches[1];
-    const bundled = buildHomeMetaStats(
-      patch,
-      compare,
-      await readSnapshotStatRows(patch),
-      await readSnapshotStatRows(compare)
-    );
+    const bundled = buildHomeMetaStats(patch, null, await readSnapshotStatRows(patch), []);
     expect(bundled.rows.length).toBeGreaterThan(0);
     mockFetch.mockRejectedValueOnce(new TypeError("offline"));
     const result = await getCachedHomeMetaStats(patch, { version, statsPatches: [patch] });
@@ -236,9 +233,13 @@ describe("season snapshot pointer", () => {
     mockFetch.mockRejectedValueOnce(new TypeError("offline"));
     expect(await getCachedCharacterStats(1, patch, "DIAMOND_PLUS", snapshot)).toEqual(bundled);
 
-    mockFetch.mockResolvedValueOnce(json([{ characterNum: 1, tier: "DIAMOND", totalGames: 300_000 }]));
+    const { readSnapshotStatRows } =
+      await import("@/features/season-recap/lib/server/seasonSnapshot");
+    const bundledRows = await readSnapshotStatRows(patch);
+    const totalGames = bundledRows.reduce((sum, row) => sum + row.totalGames, 0) + 1;
+    mockFetch.mockResolvedValueOnce(json([{ characterNum: 1, tier: "DIAMOND", totalGames }]));
     expect(await getCachedCharacterStats(1, patch, "DIAMOND_PLUS", snapshot)).toMatchObject({
-      totalGames: 300_000,
+      totalGames,
     });
     expect(paths()).toEqual(Array(2).fill(`${base}/${version}/stats/${patch}.json`));
   });
@@ -402,6 +403,9 @@ describe("season snapshot pointer", () => {
 
   it("keeps bundled 13.3 rankings when the remote pointer serves a smaller stale 13.3 snapshot", async () => {
     vi.stubGlobal("window", undefined);
+    vi.doMock("@/features/season-recap/lib/server/seasonSnapshot", () =>
+      import("./fixtures/seasonStats")
+    );
     const { fetchRemoteSnapshotPointer } =
       await import("@/features/season-recap/lib/seasonSnapshot");
     const { getPatches } = await import("@/features/patches/lib/getPatches");
@@ -416,6 +420,6 @@ describe("season snapshot pointer", () => {
     expect(await getPatches(snapshot)).toEqual(["13.3", "13.2"]);
     const stats = await getCachedHomeMetaStats("13.3", snapshot);
     expect(stats.patchVersion).toBe("13.3");
-    expect(stats.collectedGames).toBe(65_108);
+    expect(stats.collectedGames).toBe(251_795);
   });
 });

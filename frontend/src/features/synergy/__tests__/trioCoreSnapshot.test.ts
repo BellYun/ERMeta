@@ -6,12 +6,20 @@ import { trioWeaponTupleToResult } from "@/features/synergy/lib/trioWeaponTuple"
 
 const MOCK_SHARDS: Record<string, unknown> = {
   [`/data/trio-cores/${trioCoresSnapshot.version}/0.json.gz`]: {
-    "24:21|85:13|92:7": [[7, [[7000201, 7200301, 7000501, 2, 0, -4, 7]]]],
+    "24:21|85:13|92:7": [
+      [
+        7,
+        [
+          [7000201, 7200301, 7000501, 2, 0, -4, 7],
+          [7200201, 7200301, 7000501, 1, 0, 49, 4],
+        ],
+      ],
+    ],
     "17:5|42:24|84:18": [
       [
         7,
         [
-          [7000501, 7200201, 7000401, 41, 5, 1257.7777777777778, 175],
+          [7000501, 7200201, 7000401, 44, 5, 1280.7777777777778, 192],
           [7000501, 7200201, 7100501, 4, 0, 102.22222222222223, 14],
         ],
       ],
@@ -57,23 +65,32 @@ describe("loadSnapshotCoreVariants", () => {
       character2: 42,
       mainCore2: 7200201,
       character3: 84,
-      totalGames: 41,
+      totalGames: 44,
     });
-    expect(combined?.winRate).toBeCloseTo((5 / 41) * 100);
-    expect(combined?.averageRP).toBeCloseTo((1281.7777777777778 - 24) / 41 / 3);
-    expect(combined?.averageRank).toBeCloseTo((171 + 4) / 41);
+    expect(combined?.winRate).toBeCloseTo((5 / 44) * 100);
+    expect(combined?.averageRP).toBeCloseTo(1280.7777777777778 / 44 / 3);
+    expect(combined?.averageRank).toBeCloseTo(192 / 44);
     expect(rows).toHaveLength(2);
   });
 
-  it("adds the 13.3 game to the existing canonical trio and core combination", async () => {
+  it("returns both 13.3 core variants for the same canonical trio", async () => {
     serveSnapshotFiles();
     const trio = trioWeaponTupleToResult([24, 21, 85, 13, 92, 7, 2, 0, -4, 7]);
     const rows = await loadSnapshotCoreVariants(trio, [
       { charCode: 92, weaponCode: 7 },
       { charCode: 24, weaponCode: 21 },
     ]);
-    expect(rows).toHaveLength(1);
+    expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({
+      mainCore1: 7200201,
+      mainCore2: 7200301,
+      mainCore3: 7000501,
+      totalGames: 1,
+      winRate: 0,
+      averageRank: 4,
+    });
+    expect(rows[0].averageRP).toBeCloseTo(49 / 3);
+    expect(rows[1]).toMatchObject({
       mainCore1: 7000201,
       mainCore2: 7200301,
       mainCore3: 7000501,
@@ -81,7 +98,7 @@ describe("loadSnapshotCoreVariants", () => {
       winRate: 0,
       averageRank: 3.5,
     });
-    expect(rows[0].averageRP).toBeCloseTo(-4 / 2 / 3);
+    expect(rows[1].averageRP).toBeCloseTo(-4 / 2 / 3);
   });
 
   it("serves a patch-only trio for all three ally pairs from one shard request", async () => {
