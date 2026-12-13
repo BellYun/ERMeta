@@ -94,7 +94,7 @@ describe("getCharacterLabData", () => {
     mockFiles({});
     const { getInitialCharacterLabData } =
       await import("@/features/character/lib/characterAnalysisServer");
-    expect(getInitialCharacterLabData(10)).toEqual({ patch: "13.2", builds: [] });
+    expect(getInitialCharacterLabData(10)).toEqual({ patch: "13.3", builds: [] });
   });
 
   it("retains shared files and the 16 most recently used character results", async () => {
