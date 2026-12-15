@@ -202,3 +202,125 @@
     font-size: 10.5px;
   }
 }
+
+/* Rankings redesign v2 (2026-12-14, local) — design.md v2 전술 브리핑:
+ * dark briefing header, 32px title, amber selection, small radii.
+ * v1 / original in .design-backup/…/rankings/ */
+.rankingsHeader {
+  --studio-radius: 12px;
+  --radius-button: 8px;
+  --radius-input: 8px;
+
+  gap: 0;
+  /* spacing system v1 (2026-12-15): card padding 16 (mobile 12) */
+  padding: var(--card-pad, 16px);
+  border-radius: var(--studio-radius);
+}
+.heroTop {
+  align-items: flex-end;
+  gap: var(--sp-4, 16px);
+}
+.heroIdentity {
+  gap: var(--sp-2, 8px) var(--sp-3, 12px);
+}
+.heroIdentity h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.patchBadge {
+  height: 22px;
+  padding: 0 var(--sp-2, 8px);
+  line-height: 22px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--studio-accent-soft);
+  color: var(--color-accent-foreground);
+  font-family: var(--font-outlier), "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+.matchSummary,
+.metaSummary {
+  font-size: 12px;
+  color: var(--studio-muted);
+}
+.heroSearch {
+  flex-basis: 280px;
+}
+.headerControls {
+  gap: var(--sp-2, 8px) var(--sp-3, 12px);
+  margin-top: var(--sp-3, 12px);
+  padding-top: var(--sp-3, 12px);
+  border-top: 1px solid var(--studio-rule-soft);
+}
+.headerRadioGroup {
+  gap: var(--sp-1, 4px);
+  padding: var(--sp-1, 4px);
+  border-radius: 8px;
+  background: var(--studio-raised);
+}
+.headerOption {
+  height: 32px;
+  min-height: 32px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0 var(--sp-3, 12px);
+  background: transparent;
+  color: var(--studio-muted);
+  font-size: 13px;
+}
+.headerOption:hover {
+  background: transparent;
+  color: var(--studio-ink);
+}
+.headerOption[aria-checked="true"] {
+  border-color: transparent;
+  background: var(--studio-accent-soft);
+  box-shadow: none;
+  color: var(--color-accent-foreground);
+  font-weight: 700;
+}
+.patchSelect {
+  height: var(--ctl-h, 40px);
+  min-height: var(--ctl-h, 40px);
+  padding: 0 var(--sp-3, 12px);
+  border: 0;
+  border-radius: 8px;
+  background: var(--studio-raised);
+}
+.patchSelect select {
+  color: var(--studio-ink);
+  font-family: var(--font-outlier), "JetBrains Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+.patchSelect select option {
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+}
+.headerOption:focus-visible,
+.patchSelect:focus-within {
+  outline-color: var(--studio-accent-hover);
+}
+@media (max-width: 640px) {
+  .rankingsHeader {
+    padding: var(--card-pad, 12px);
+  }
+  /* column layout: 280px basis became 280px of empty height */
+  .heroSearch {
+    flex-basis: auto;
+    width: 100%;
+  }
+  .heroIdentity h1 {
+    font-size: 26px;
+  }
+}
+
+.controlGroup {
+  gap: var(--sp-2, 8px);
+}
+.matchSummary,
+.metaSummary {
+  margin: 0;
+}

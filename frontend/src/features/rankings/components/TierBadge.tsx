@@ -51,8 +51,12 @@ export function TierBadge({ tier, className, format = "full" }: TierBadgeProps) 
         ? tier
         : TIER_DISPLAY_NAMES[tier] || tier;
 
+  const tierLevel = (TIER_DISPLAY_NAMES[tier] || "").replace("티어", "") || undefined;
+
   return (
     <span
+      data-tier-badge=""
+      data-tier={tierLevel}
       className={cn(
         "inline-flex h-6 min-w-[34px] px-1.5 items-center justify-center rounded-[4px] border text-[11px] font-black tabular-nums leading-none select-none tracking-tight whitespace-nowrap",
         tierStyles[tier] || tierStyles.D,
