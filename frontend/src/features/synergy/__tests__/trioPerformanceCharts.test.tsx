@@ -18,6 +18,15 @@ import {
   trioWeaponTupleToResult,
 } from "@/features/synergy/lib/trioWeaponTuple";
 
+// Keep chart labels stable as the published cohort changes between patches.
+vi.mock("@/data/trio-power-cohort.json", () => {
+  const cohortSize = 2_000;
+  const dayKillsDesc = [8, 5, 3, 2.25].map((max) =>
+    Array.from({ length: cohortSize }, (_, i) => (max * (cohortSize - i)) / cohortSize)
+  );
+  return { default: { minGames: 10, cohortSize, dayKillsDesc } };
+});
+
 function withLocale(charts: ReactNode) {
   return (
     <NextIntlClientProvider locale="ko" messages={ko} timeZone="Asia/Seoul">
@@ -105,14 +114,14 @@ describe("trio performance charts", () => {
       "상위 1%",
       "상위 50%",
       "하위 100%",
-      "10판+ 조합 80,357개 기준 · 12.1–13.3 세부 수집 57판",
+      "10판+ 조합 2,000개 기준 · 12.1–13.3 세부 수집 57판",
       "평균 총 팀 킬 6.7킬",
-      "4일차+ 상위 57%",
-      "3일차 상위 92%",
-      "1일차: 상위 75% (#59,942 / 80,357 · 평균 3.0킬)",
-      "2일차: 상위 81% (#65,109 / 80,357 · 평균 1.8킬)",
-      "3일차: 상위 92% (#73,652 / 80,357 · 평균 0.9킬)",
-      "4일차+: 상위 57% (#46,134 / 80,357 · 평균 0.9킬)",
+      "4일차+ 상위 60%",
+      "3일차 상위 70%",
+      "1일차: 상위 62% (#1,241 / 2,000 · 평균 3.0킬)",
+      "2일차: 상위 64% (#1,277 / 2,000 · 평균 1.8킬)",
+      "3일차: 상위 70% (#1,401 / 2,000 · 평균 0.9킬)",
+      "4일차+: 상위 60% (#1,193 / 2,000 · 평균 0.9킬)",
     ]) {
       expect(html).toContain(label);
     }
@@ -131,8 +140,8 @@ describe("trio performance charts", () => {
   });
 
   it.each([
-    { dayKills: [1, 1, 3, 2], peak: "3일차 상위 1%", rank: 203 },
-    { dayKills: [2.5, 2.0, 1.8, 1.8], peak: "4일차+ 상위 4%", rank: 3351 },
+    { dayKills: [1, 1, 3, 2], peak: "3일차 상위 1%", rank: 1 },
+    { dayKills: [2.5, 2.0, 1.8, 1.8], peak: "4일차+ 상위 20%", rank: 401 },
   ])("labels the peak for $dayKills", ({ dayKills, peak, rank }) => {
     const html = render(<TrioPowerCurveChart dayKills={dayKills} />);
     expect(html).toContain(peak);
@@ -143,7 +152,7 @@ describe("trio performance charts", () => {
   it("plots the first rank above the last rank", () => {
     const html = render(<TrioPowerCurveChart dayKills={[20, 0, 0, 20]} />);
     expect(html).toMatch(/data-rank="1" data-peak="true"><circle [^>]*cy="28"/);
-    expect(html).toMatch(/data-rank="80357"><circle [^>]*cy="116"/);
+    expect(html).toMatch(/data-rank="2000"><circle [^>]*cy="116"/);
   });
 
   it("shows a single peak and omits the trough when all ranks tie", () => {
@@ -157,7 +166,7 @@ describe("trio performance charts", () => {
   it("ranks days with zero kills", () => {
     const html = render(<TrioPowerCurveChart dayKills={[0, 0, 0, 0]} />);
     expect(html).toContain("평균 총 팀 킬 0.0킬");
-    expect(html).toContain("4일차+: 상위 100% (#80,070 / 80,357 · 평균 0.0킬)");
+    expect(html).toContain("4일차+: 상위 100% (#2,000 / 2,000 · 평균 0.0킬)");
     expect(html).not.toMatch(/NaN|Infinity/);
   });
 
@@ -229,7 +238,7 @@ describe("trio chart tooltips", () => {
 
     expect(tooltip()).toBeNull();
     moveMouse(first, "mouseover");
-    expect(tooltip()?.textContent).toBe("1일차: 상위 1% (#1 / 80,357 · 평균 20.0킬)");
+    expect(tooltip()?.textContent).toBe("1일차: 상위 1% (#1 / 2,000 · 평균 20.0킬)");
     expect(container.querySelector('line[stroke-dasharray="3 3"]')?.getAttribute("x1")).toBe("6%");
     expect(container.querySelector("circle[data-active]")?.getAttribute("r")).toBe("6.5");
 
@@ -238,7 +247,7 @@ describe("trio chart tooltips", () => {
     expect(container.querySelector('line[stroke-dasharray="3 3"], circle[data-active]')).toBeNull();
 
     moveMouse(last, "mouseover");
-    expect(tooltip()?.textContent).toBe("4일차+: 상위 1% (#1 / 80,357 · 평균 20.0킬)");
+    expect(tooltip()?.textContent).toBe("4일차+: 상위 1% (#1 / 2,000 · 평균 20.0킬)");
   });
 
   it("connects the focused day to its tooltip and clears the tooltip on blur", () => {

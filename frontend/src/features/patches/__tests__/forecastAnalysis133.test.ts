@@ -91,7 +91,7 @@ describe("13.3 정적 사전 분석", () => {
   it("13.3 다이아+ 순위에서 13.3과 13.2 실측 표본을 조회한다", async () => {
     const data = await fetchRankingData("13.3", "DIAMOND_PLUS", true);
     expect(data).toMatchObject({ patchVersion: "13.3", previousPatch: "13.2" });
-    expect(data.rankings.reduce((sum, row) => sum + row.totalGames, 0)).toBe(251_795);
+    expect(data.rankings.reduce((sum, row) => sum + row.totalGames, 0)).toBe(356_467);
     expect(data.previousRankings.reduce((sum, row) => sum + row.totalGames, 0)).toBe(792_185);
   });
 

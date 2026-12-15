@@ -420,7 +420,7 @@ describe("season snapshot pointer", () => {
     expect(await getPatches(snapshot)).toEqual(["13.3", "13.2"]);
     const stats = await getCachedHomeMetaStats("13.3", snapshot);
     expect(stats.patchVersion).toBe("13.3");
-    expect(stats.collectedGames).toBe(251_795);
+    expect(stats.collectedGames).toBe(356_467);
   });
 
   it.each([false, true])(
