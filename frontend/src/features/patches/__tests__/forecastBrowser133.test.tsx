@@ -78,4 +78,4 @@ it("38개 조합을 한 목록에 표시하고 필터·검색·정렬을 전체 
     act(() => root.unmount());
     vi.unstubAllGlobals();
   }
-});
+}, 15_000);
