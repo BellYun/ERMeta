@@ -16,7 +16,13 @@ import {
   getCharacterMiniWebpUrl,
   resolveCharacterName,
 } from "@/features/character/lib/characterMap";
-import { ChangeTypeBadgeStatic } from "@/features/patches/components/ChangeTypeBadgeStatic";
+import {
+  groupChangeType,
+  SplitBar,
+  splitPatchTarget,
+  TONE_MARK,
+  TonePill,
+} from "@/features/patches/components/PatchNoteParts";
 import { Patch126Intro, Patch126Extras } from "@/features/patches/components/Patch126Overview";
 import { Patch127Intro, Patch127Extras } from "@/features/patches/components/Patch127Overview";
 import { Patch133Overview, Patch133Extras } from "@/features/patches/components/Patch133Overview";
@@ -25,11 +31,13 @@ import {
   PatchVersionSelect,
 } from "@/features/patches/components/PatchNotesBrowser";
 import { getForecastCopy } from "@/features/patches/lib/forecastAnalysis";
+import { getPatchReleaseDate } from "@/features/patches/lib/patchReleaseDates";
 import { FORECAST_PATCH_VERSION } from "@/features/patches/lib/publicPatchVersion";
 import { Link } from "@/i18n/navigation";
 import { patchDataLanguage, isRouteLocale, type RouteLocale } from "@/i18n/routing";
 import { loadL10nMap } from "@/shared/lib/serverL10n";
 import { getStaticTranslator } from "@/shared/lib/staticIntl";
+import styles from "./PatchNotes.module.css";
 
 export const dynamicParams = false;
 
@@ -86,23 +94,20 @@ function PatchValueSummary({
   const before = value.slice(0, arrowIndex).trim();
   const after = value.slice(arrowIndex + 1).trim();
   const changedParts = splitChangedValueParts(before, after);
-  const highlightClass =
-    changeType === "buff"
-      ? "bg-[color-mix(in_srgb,var(--color-stat-up)_12%,transparent)] text-[var(--color-stat-up)]"
-      : changeType === "nerf"
-        ? "bg-[color-mix(in_srgb,var(--color-stat-down)_12%,transparent)] text-[var(--color-stat-down)]"
-        : "bg-[var(--color-accent-muted)] text-[var(--color-accent-foreground)]";
 
   return (
     <>
-      <span className="text-[var(--color-muted-foreground)]">{before}</span>
-      <span className="mx-1.5 text-[var(--color-muted-foreground)]">→</span>
+      <span className={styles.valueBefore}>{before}</span>
+      <span className={styles.valueArrow} aria-hidden="true">
+        →
+      </span>
       {changedParts.map((part, index) =>
         part.changed ? (
           <span
             key={`${part.text}-${index}`}
             data-patch-value-change
-            className={`rounded-sm px-0.5 font-bold ${highlightClass}`}
+            data-tone={changeType}
+            className={styles.valueChanged}
           >
             {part.text}
           </span>
@@ -152,9 +157,8 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
   if (!versions.includes(version)) notFound();
 
   const language = patchDataLanguage(locale);
-  const [t, tPatch, forecastCopy] = await Promise.all([
+  const [t, forecastCopy] = await Promise.all([
     getStaticTranslator("patches", language),
-    getStaticTranslator("characterPatch", language),
     version === FORECAST_PATCH_VERSION ? getForecastCopy(locale) : null,
   ]);
   const summary = getPatchSummary(version);
@@ -170,14 +174,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
   const displayNotes = notes
     .map((note) => {
       const changeTypes = Array.from(new Set(note.changes.map((change) => change.changeType)));
-      const hasBuff = changeTypes.includes("buff");
-      const hasNerf = changeTypes.includes("nerf");
-      const groupType =
-        changeTypes.includes("rework") || (hasBuff && hasNerf)
-          ? "rework"
-          : hasBuff
-            ? "buff"
-            : "nerf";
+      const groupType = groupChangeType(note.changes);
 
       return {
         ...note,
@@ -198,6 +195,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
         search: forecastCopy.characterSearch,
         empty: forecastCopy.empty,
         reset: forecastCopy.reset,
+        index: t("indexLabel"),
       }
     : locale === "ko"
       ? {
@@ -205,9 +203,10 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
           buff: "상향",
           nerf: "하향",
           rework: "조정",
-          search: "실험체 이름 검색",
+          search: "실험체 검색 · 초성 가능",
           empty: "해당하는 변경 내역이 없습니다.",
           reset: "검색 초기화",
+          index: t("indexLabel"),
         }
       : locale === "ja"
         ? {
@@ -218,6 +217,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
             search: "キャラクターを検索",
             empty: "該当する変更はありません。",
             reset: "検索をリセット",
+            index: t("indexLabel"),
           }
         : {
             all: "All",
@@ -227,34 +227,94 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
             search: "Search characters",
             empty: "No matching changes.",
             reset: "Clear search",
+            index: t("indexLabel"),
           };
+  const linkLocale = isRouteLocale(locale) ? undefined : "en";
+  const releaseDate = getPatchReleaseDate(version);
+  const groupCounts = displayNotes.reduce(
+    (acc, note) => ({ ...acc, [note.groupType]: acc[note.groupType] + 1 }),
+    { buff: 0, nerf: 0, rework: 0 } as Record<"buff" | "nerf" | "rework", number>
+  );
+
   return (
-    <div className="page-shell flex min-w-0 flex-col gap-6">
+    <div className={`page-shell flex min-w-0 flex-col gap-6 ${styles.page}`}>
       <SiteContentAd />
-      <header className="min-w-0">
-        <Link
-          locale={isRouteLocale(locale) ? undefined : "en"}
-          href="/patches"
-          className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
-        >
-          <ArrowLeft size={14} />
+      <header className="flex min-w-0 flex-col gap-3">
+        <Link locale={linkLocale} href="/patches" className={styles.breadcrumb}>
+          <ArrowLeft size={14} aria-hidden="true" />
           {t("breadcrumb")}
         </Link>
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--color-foreground)]">
-            {t("detailHeading", { patch: version })}
-          </h1>
-          <p className="text-xs text-[var(--color-muted-foreground)]">
-            {t("characterCount", { count: summary.characterCount })} ·{" "}
-            {t("totalChanges", { count: summary.totalChanges })}
-          </p>
+        <div className={styles.detailHead}>
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className={styles.metaRow}>
+              {currentVersionIndex === 0 ? (
+                <span className={styles.latestTag}>{t("latestBadge")}</span>
+              ) : null}
+              {releaseDate ? <span className={styles.num}>{releaseDate}</span> : null}
+            </div>
+            <h1 className={styles.detailTitle}>{t("detailHeading", { patch: version })}</h1>
+          </div>
+          <div className={styles.headActions}>
+            {olderVersion ? (
+              <Link
+                locale={linkLocale}
+                href={`/patches/${olderVersion}`}
+                className={styles.ghostButton}
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span className={styles.num}>{olderVersion}</span>
+              </Link>
+            ) : null}
+            <PatchVersionSelect
+              versions={versions}
+              current={version}
+              label={locale === "ko" ? "패치 선택" : t("breadcrumb")}
+            />
+            {newerVersion ? (
+              <Link
+                locale={linkLocale}
+                href={`/patches/${newerVersion}`}
+                className={styles.ghostButton}
+              >
+                <span className={styles.num}>{newerVersion}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            ) : null}
+          </div>
         </div>
       </header>
-      <PatchVersionSelect
-        versions={versions}
-        current={version}
-        label={locale === "ko" ? "패치 선택" : t("breadcrumb")}
-      />
+
+      <section className={styles.summary} aria-label={t("summaryLabel")}>
+        <div>
+          <span className={styles.summaryLabel}>{t("summaryCharacters")}</span>
+          <span className={`${styles.summaryValue} ${styles.num}`}>
+            {summary.characterCount}
+            <span className={styles.summaryUnit}>
+              {t("totalChanges", { count: summary.totalChanges })}
+            </span>
+          </span>
+          <SplitBar buffs={summary.buffs} nerfs={summary.nerfs} reworks={summary.reworks} />
+        </div>
+        {(["buff", "nerf", "rework"] as const).map((type) => (
+          <div key={type}>
+            <span className={styles.summaryLabel}>{labels[type]}</span>
+            <span
+              className={`${styles.summaryValue} ${styles.num} ${styles.toneText}`}
+              data-tone={type}
+            >
+              {groupCounts[type]}
+            </span>
+            <span className={styles.summarySub}>
+              {type === "rework"
+                ? t("summaryReworkHint")
+                : t("summaryChangeCount", {
+                    count: type === "buff" ? summary.buffs : summary.nerfs,
+                  })}
+            </span>
+          </div>
+        ))}
+      </section>
+
       {forecastCopy && <Patch133Overview copy={forecastCopy} locale={locale} />}
       {version === "12.6" && locale === "ko" ? <Patch126Intro /> : null}
       {version === "12.7" && locale === "ko" ? <Patch127Intro /> : null}
@@ -264,108 +324,108 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
         entries={displayNotes.map((note) => ({
           code: note.characterCode,
           name: note.name,
+          portrait: note.portrait,
           types: note.changeTypes,
+          groupType: note.groupType,
+          changeCount: note.changes.length,
           content: (
             <article
               id={`character-${note.characterCode}`}
               key={note.characterCode}
-              className="min-w-0 scroll-mt-24 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
+              className={`${styles.card} ${styles.noteCard}`}
             >
-              <header className="flex min-w-0 items-center gap-3 border-b border-[var(--color-border)] pb-4">
+              <header className={styles.noteHead}>
                 <Link
-                  locale={isRouteLocale(locale) ? undefined : "en"}
+                  locale={linkLocale}
                   href={`/character/${note.characterCode}`}
-                  className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] lg:h-14 lg:w-14"
+                  className={styles.portrait}
+                  style={{ width: 44, height: 44, borderRadius: 11 }}
+                  tabIndex={-1}
+                  aria-hidden="true"
                 >
-                  <Image
-                    src={note.portrait}
-                    alt={note.name}
-                    fill
-                    sizes="56px"
-                    className="object-cover"
-                  />
+                  <Image src={note.portrait} alt="" fill sizes="44px" className="object-cover" />
                 </Link>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <Link
-                    locale={isRouteLocale(locale) ? undefined : "en"}
+                    locale={linkLocale}
                     href={`/character/${note.characterCode}`}
-                    className="block truncate text-base font-bold text-[var(--color-foreground)] outline-none hover:text-[var(--color-accent-foreground)] focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] lg:text-lg"
+                    className={`block truncate ${styles.noteName}`}
                   >
                     {note.name}
                   </Link>
-                  <div className="mt-1.5 flex flex-wrap gap-1 lg:mt-2">
-                    {note.changeTypes.map((type) => (
-                      <ChangeTypeBadgeStatic
-                        key={type}
-                        type={type}
-                        count={note.changes.filter((change) => change.changeType === type).length}
-                        label={tPatch(`types.${type}`)}
-                      />
-                    ))}
+                  <div className={styles.noteSub}>
+                    <TonePill type={note.groupType} label={labels[note.groupType]} />
+                    <span>{t("totalChanges", { count: note.changes.length })}</span>
                   </div>
                 </div>
+                <Link
+                  locale={linkLocale}
+                  href={`/character/${note.characterCode}`}
+                  className={styles.statsLink}
+                >
+                  {t("statsLink")} →
+                </Link>
               </header>
 
-              {forecastCopy && (
-                <blockquote className="my-3 border-s-2 border-[var(--color-accent)] ps-3 text-sm leading-6">
-                  <span className="block font-semibold">{forecastCopy.original}</span>
+              {forecastCopy && PATCH_13_3_INTENT[note.characterCode] ? (
+                <p className={styles.intent}>
+                  <strong>{forecastCopy.original}</strong>
                   <span lang="ko">{PATCH_13_3_INTENT[note.characterCode]}</span>
-                </blockquote>
-              )}
+                </p>
+              ) : null}
               {showDetailedPatchNotes ? (
-                <ul className="min-w-0 divide-y divide-[var(--color-border)]">
+                <ul className={styles.changes}>
                   {note.changes.map((change, changeIndex) => {
                     const detailText = change.description.join(" ");
+                    const target = splitPatchTarget(change.target);
                     return (
-                      <li
-                        key={`${note.characterCode}-${changeIndex}`}
-                        className="grid min-w-0 gap-2 py-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-3"
-                      >
-                        <div className="pt-0.5">
-                          <ChangeTypeBadgeStatic
-                            type={change.changeType}
-                            label={tPatch(`types.${change.changeType}`)}
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <h3 className="min-w-0 [overflow-wrap:anywhere] text-sm font-semibold leading-6 text-[var(--color-foreground)] sm:text-[0.95rem]">
-                            {change.target}
-                          </h3>
-                          {change.valueSummary ? (
-                            <p className="mt-1 min-w-0 [overflow-wrap:anywhere] font-mono text-xs leading-5 text-[var(--color-foreground)] sm:text-[13px]">
-                              <PatchValueSummary
-                                value={change.valueSummary}
-                                changeType={change.changeType}
-                              />
-                            </p>
-                          ) : null}
-                          {detailText ? (
-                            <p className="mt-1 text-xs leading-5 text-[var(--color-muted-foreground)] sm:text-sm">
-                              {detailText}
-                            </p>
-                          ) : null}
-                        </div>
+                      <li key={`${note.characterCode}-${changeIndex}`} className={styles.change}>
+                        <span className={styles.keyBadge} data-plain={target.key ? undefined : ""}>
+                          {target.key ?? "·"}
+                        </span>
+                        <h3 className={styles.changeTarget}>
+                          {target.skill ? (
+                            <>
+                              <b>{target.skill}</b>
+                              <span className={styles.changeSep} aria-hidden="true">
+                                ·
+                              </span>
+                              <span className={styles.changeStat}>{target.stat}</span>
+                            </>
+                          ) : (
+                            <b>{target.stat}</b>
+                          )}
+                        </h3>
+                        {change.valueSummary ? (
+                          <p className={`m-0 ${styles.changeValue}`}>
+                            <PatchValueSummary
+                              value={change.valueSummary}
+                              changeType={change.changeType}
+                            />
+                          </p>
+                        ) : null}
+                        <span
+                          className={`${styles.changeMark} ${styles.toneText}`}
+                          data-tone={change.changeType}
+                          aria-label={labels[change.changeType]}
+                          title={labels[change.changeType]}
+                        >
+                          {TONE_MARK[change.changeType]}
+                        </span>
+                        {detailText ? <p className={styles.changeDetail}>{detailText}</p> : null}
                       </li>
                     );
                   })}
                 </ul>
               ) : (
-                <div className="mt-4 min-w-0 border-y border-[var(--color-border)] py-3 lg:mt-0">
+                <div className={styles.intent}>
                   <div className="flex flex-wrap items-center gap-2">
                     {note.changeTypes.map((type) => (
-                      <ChangeTypeBadgeStatic
-                        key={type}
-                        type={type}
-                        label={tPatch(`types.${type}`)}
-                      />
+                      <TonePill key={type} type={type} label={labels[type]} />
                     ))}
-                    <span className="text-sm font-medium text-[var(--color-foreground)]">
-                      {t("totalChanges", { count: note.changes.length })}
-                    </span>
+                    <span>{t("totalChanges", { count: note.changes.length })}</span>
                   </div>
-                  <p className="mt-2 text-xs leading-5 text-[var(--color-muted-foreground)] sm:text-sm">
-                    {t("detailSourceNotice")}
-                  </p>
+                  <p className="mt-2">{t("detailSourceNotice")}</p>
                 </div>
               )}
             </article>
@@ -430,7 +490,7 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
               {version} 공식 원문
             </a>
           </div>
-          <div className="mt-5 grid gap-3 md:grid-cols-2">
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
             {(version === "12.5" ? PATCH_12_5_BALANCE_CONTEXT : PATCH_12_4_BALANCE_CONTEXT).map(
               (section) => (
                 <details
@@ -461,25 +521,14 @@ export default async function PatchDetailPage({ params, locale = "ko" }: PagePro
           </div>
         </section>
       ) : null}
-      <nav
-        aria-label={t("breadcrumb")}
-        className="flex justify-between gap-4 border-t border-[var(--color-border)] pt-3 text-sm text-[var(--color-muted-foreground)]"
-      >
-        <Link
-          locale={isRouteLocale(locale) ? undefined : "en"}
-          className="inline-flex min-h-11 items-center gap-2"
-          href={newerVersion ? `/patches/${newerVersion}` : "/patches"}
-        >
-          <ArrowLeft size={16} />
-          {newerVersion ?? t("breadcrumb")}
+      <nav aria-label={t("breadcrumb")} className={styles.pager}>
+        <Link locale={linkLocale} href={olderVersion ? `/patches/${olderVersion}` : "/patches"}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          {olderVersion ? t("detailHeading", { patch: olderVersion }) : t("breadcrumb")}
         </Link>
-        <Link
-          locale={isRouteLocale(locale) ? undefined : "en"}
-          className="inline-flex min-h-11 items-center gap-2"
-          href={olderVersion ? `/patches/${olderVersion}` : "/patches"}
-        >
-          {olderVersion ?? t("breadcrumb")}
-          <ArrowRight size={16} />
+        <Link locale={linkLocale} href={newerVersion ? `/patches/${newerVersion}` : "/patches"}>
+          {newerVersion ? t("detailHeading", { patch: newerVersion }) : t("breadcrumb")}
+          <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </nav>
     </div>
