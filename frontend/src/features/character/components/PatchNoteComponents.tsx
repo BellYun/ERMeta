@@ -15,7 +15,7 @@ export function ChangeTypeBadge({ type }: { type: ChangeType }) {
       role="img"
       aria-label={t(`types.${config.labelKey}`)}
       className={cn(
-        "inline-flex items-center gap-1 rounded border px-1.5 sm:px-2 py-0.5 text-xs font-semibold shrink-0",
+        "inline-flex items-center gap-1 rounded border px-2 sm:px-2 py-0.5 text-xs font-semibold shrink-0",
         config.bgClass,
         config.colorClass
       )}
@@ -62,7 +62,7 @@ export function PatchTooltip({
           {note.changes.map((change, i) => {
             const config = CHANGE_TYPE_CONFIG[change.changeType];
             return (
-              <div key={i} className="flex items-start gap-1.5">
+              <div key={i} className="flex items-start gap-1">
                 <span className={cn("shrink-0 font-bold", config.colorClass)}>
                   [{t(`types.${config.labelKey}`)}]
                 </span>

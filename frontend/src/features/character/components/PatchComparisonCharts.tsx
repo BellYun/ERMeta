@@ -44,7 +44,7 @@ export default function PatchComparisonCharts({
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
       {/* 평균 RP 트렌드 */}
       <div className="min-w-0">
-        <p className="mb-1.5 sm:mb-2 text-xs text-[var(--color-muted-foreground)]">
+        <p className="mb-2 sm:mb-2 text-xs text-[var(--color-muted-foreground)]">
           {averageRpLabel}
         </p>
         <div className="h-[160px] sm:h-[220px] w-full">
@@ -98,7 +98,7 @@ export default function PatchComparisonCharts({
 
       {/* 승률 트렌드 */}
       <div className="min-w-0">
-        <p className="mb-1.5 sm:mb-2 text-xs text-[var(--color-muted-foreground)]">
+        <p className="mb-2 sm:mb-2 text-xs text-[var(--color-muted-foreground)]">
           {winRateLabel} (%)
         </p>
         <div className="h-[160px] sm:h-[220px] w-full">

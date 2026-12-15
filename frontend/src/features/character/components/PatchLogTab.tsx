@@ -85,7 +85,7 @@ export function PatchLogTab({ selectedCode, currentPatch }: PatchLogTabProps) {
     <div className="min-w-0 space-y-3">
       <div
         data-patch-history-intro
-        className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 py-2.5 text-xs text-[var(--color-muted-foreground)] sm:px-4"
+        className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 py-3 text-xs text-[var(--color-muted-foreground)] sm:px-4"
       >
         {coverage}
       </div>
@@ -100,9 +100,9 @@ export function PatchLogTab({ selectedCode, currentPatch }: PatchLogTabProps) {
               data-patch-history-card
               className="min-w-0 overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-surface)]"
             >
-              <div className="flex min-w-0 flex-wrap items-center gap-2 bg-[var(--color-surface-2)] px-3 py-2.5 text-xs sm:px-4">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 bg-[var(--color-surface-2)] px-3 py-3 text-xs sm:px-4">
                 <span className="font-bold text-[var(--color-foreground)]">{note.patch}</span>
-                <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-1">
                   {changeTypes.map((type) => (
                     <ChangeTypeBadge key={type} type={type} />
                   ))}
@@ -123,7 +123,7 @@ export function PatchLogTab({ selectedCode, currentPatch }: PatchLogTabProps) {
                         <ChangeTypeBadge type={change.changeType} />
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden sm:gap-1">
-                        <div className="flex min-w-0 flex-wrap items-start justify-between gap-1.5 sm:gap-2">
+                        <div className="flex min-w-0 flex-wrap items-start justify-between gap-1 sm:gap-2">
                           <span className="min-w-0 break-words text-xs font-semibold text-[var(--color-foreground)]">
                             {change.target}
                           </span>
@@ -142,7 +142,7 @@ export function PatchLogTab({ selectedCode, currentPatch }: PatchLogTabProps) {
                           {change.description.map((desc, di) => (
                             <li
                               key={di}
-                              className="break-words text-xs text-[var(--color-muted-foreground)] before:mr-1 before:content-['•'] sm:before:mr-1.5"
+                              className="break-words text-xs text-[var(--color-muted-foreground)] before:mr-1 before:content-['•'] sm:before:mr-2"
                             >
                               {desc}
                             </li>
