@@ -1,53 +1,103 @@
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench + Index-First
- * theme: Obsidian · tone: utilitarian · anchor hue: clean neon lemon · design-system: design.md
- * pre-emit critique: P5 H5 E4 S5 R5 V4 · verification: static review; no screenshots */
-:global(body):has(.hub) {
-  --studio-radius: 6px;
-}
-
+/* Main page redesign (2026-12-14 시안 적용)
+ * Neutral ground + one amber accent · tiers as a single-hue ramp · borders on outer cards only
+ * Type scale: 44 / 22 / 17 / 15 / 12 · numbers in JetBrains Mono (tabular)
+ * Tokens are scoped to .hub so other pages keep the current look. */
 .hub.hub {
-  --studio-cobalt: var(--color-accent-foreground);
+  /* Spacing system (design §6/§7, 2026-12-15): only 4·8·12·16·24·32·48.
+   * Home is the one page with a wider section gap (48; 32 on mobile). */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --card-pad: 16px;
+  --card-gap: 12px;
+  --section-gap: 48px;
+  --row-h: 48px;
+  --row-h-head: 32px;
+  --ctl-h-sm: 32px;
+  --ctl-h: 40px;
+  /* Light */
+  --studio-canvas: #f5f6f7;
+  --studio-surface: #ffffff;
+  --studio-raised: #f0f1f3;
+  --studio-ink: #111418;
+  --studio-secondary: #3d434b;
+  --studio-muted: #646b75;
+  --studio-rule: #e6e8eb;
+  --studio-rule-soft: #eef0f2;
+  --studio-rule-strong: #c9cdd2;
+  --studio-accent: #8a5a00;
+  --studio-accent-hover: #6b4600;
+  --studio-accent-soft: #fdf3d7;
+  --studio-shadow: none;
+  --studio-radius: 16px;
+  --home-accent-fill: #f5b70a;
+  --home-accent-fill-hover: #e0a600;
+  --home-accent-on-fill: #111418;
+  --home-card-shadow: 0 1px 2px rgb(17 20 24 / 4%), 0 12px 32px rgb(17 20 24 / 5%);
+  --color-stat-up: #0e7a3e;
+  --color-stat-down: #b42d22;
+  --studio-cobalt: var(--studio-ink);
   --studio-positive: var(--color-stat-up);
   --studio-negative: var(--color-stat-down);
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.8125rem;
-  --text-md: 0.875rem;
-  --text-lg: 1rem;
   --radius-card: var(--studio-radius);
-  --home-preview-height: 15rem;
+  --radius-input: 10px;
+  --radius-button: 12px;
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--section-gap);
   width: 100%;
-  max-width: 76rem;
+  max-width: 75rem;
   min-width: 0;
   margin-inline: auto;
-  padding: var(--space-md);
+  padding: var(--sp-12) var(--sp-6);
   background: var(--studio-canvas);
   color: var(--studio-ink);
-  font-size: var(--text-sm);
-  line-height: 1.6;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   box-shadow: none;
   clip-path: none;
 }
+:global([data-theme="dark"]) .hub.hub {
+  --studio-canvas: #0c0e11;
+  --studio-surface: #15181d;
+  --studio-raised: #1d2128;
+  --studio-ink: #f1f3f5;
+  --studio-secondary: #c5cad1;
+  --studio-muted: #959ca6;
+  --studio-rule: #262b33;
+  --studio-rule-soft: #20242b;
+  --studio-rule-strong: #3a414b;
+  --studio-accent: #f5b70a;
+  --studio-accent-hover: #ffc933;
+  --studio-accent-soft: rgb(245 183 10 / 12%);
+  --home-card-shadow: none;
+  --color-stat-up: #3dd68c;
+  --color-stat-down: #ff7a6e;
+}
+:global(body):has(.hub) {
+  background: var(--studio-canvas);
+}
 
+/* Headings & focus */
 .hub.hub h1,
 .hub.hub h2 {
   min-width: 0;
   margin: 0;
   color: var(--studio-ink);
-  overflow-wrap: anywhere;
   font-style: normal;
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.4;
-}
-.hub.hub h1 {
-  font-size: clamp(1.25rem, 2vw, 1.375rem);
+  overflow-wrap: anywhere;
 }
 .hub.hub h2 {
-  font-size: var(--text-lg);
+  font-size: 1.375rem;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
 }
 .hub :is(a, button, input, select, summary) {
   transition:
@@ -56,19 +106,8 @@
     border-color var(--dur-micro) var(--ease-out);
 }
 .hub :is(a, button, input, select, summary):focus-visible {
-  outline: 2px solid var(--studio-cobalt);
+  outline: 2px solid var(--home-accent-fill);
   outline-offset: 3px;
-}
-.hub a:active {
-  opacity: 0.85;
-}
-.hub [data-rp] {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  font-variant-numeric: tabular-nums;
 }
 .hub [data-rp="positive"] {
   color: var(--studio-positive);
@@ -80,53 +119,354 @@
   color: var(--studio-muted);
 }
 
-.hub :global(.home-entry) {
-  min-width: 0;
-  gap: var(--space-sm);
-  margin: 0;
-}
-.hub :global(.patch-home__kicker) {
-  margin: 0 0 calc(-1 * var(--space-xs));
-  color: var(--color-accent-foreground);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-}
-.hub :global(.home-entry__ad) {
-  min-width: 0;
-  border: 1px solid var(--studio-rule);
-  border-radius: var(--studio-radius);
-  background: var(--studio-surface);
-}
-.hub :global(.home-entry__ad) > :global(.home-data-ad) {
-  margin-block: 0;
-}
-.hub :global(.home-forecast-preview),
-.hub :global(.home-entry__rankings),
-.hub :global(.home-entry__paths) > :global(.home-entry__team),
-.hub [data-testid="home-personalization-ready"],
-.hub [data-testid="home-personalization-empty"] {
-  min-width: 0;
-  padding: var(--space-md);
-  border: 1px solid var(--studio-rule);
-  border-radius: var(--studio-radius);
-  background: var(--studio-surface);
-  color: var(--studio-ink);
+/* Tier badges: one ramp instead of five hues */
+.hub [data-tier-badge] {
+  min-width: 28px;
+  height: 22px;
+  border-color: transparent;
+  border-radius: 6px;
+  background: var(--studio-raised);
   box-shadow: none;
+  color: var(--studio-secondary);
+  font-family: var(--font-outlier);
+  font-weight: 700;
 }
-.hub :global(.patch-home__section-heading) {
-  padding: 0 0 var(--space-sm);
-  margin-bottom: var(--space-sm);
-  border: 0;
-  border-bottom: 1px solid var(--studio-rule);
+.hub [data-tier-badge][data-tier="1"] {
+  background: var(--home-accent-fill);
+  color: var(--home-accent-on-fill);
 }
-.hub :global(.patch-home__section-heading) p,
-.hub :global(.home-entry__description) {
-  margin-top: var(--space-xs);
+.hub [data-tier-badge][data-tier="2"] {
+  background: var(--studio-ink);
+  color: var(--studio-surface);
+}
+.hub [data-tier-badge][data-tier="3"] {
+  border-color: var(--studio-ink);
+  background: transparent;
+  color: var(--studio-ink);
+}
+.hub [data-tier-badge][data-tier="5"] {
+  background: transparent;
   color: var(--studio-muted);
-  font-size: var(--text-sm);
-  line-height: 1.65;
 }
 
+/* Hero */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--sp-8);
+  margin: 0;
+}
+.heroCopy {
+  display: flex;
+  flex: 999 1 28rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.patchChip {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 32px;
+  padding: 0 var(--sp-3) 0 var(--sp-1);
+  border: 1px solid var(--studio-rule);
+  border-radius: 999px;
+  background: var(--studio-surface);
+  color: var(--studio-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.patchChip:hover {
+  border-color: var(--studio-rule-strong);
+  color: var(--studio-ink);
+}
+.patchChipVersion {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--studio-ink);
+  color: var(--studio-surface);
+  font-family: var(--font-outlier);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.hub.hub .heroTitle {
+  font-size: clamp(2rem, 4.2vw, 2.75rem);
+  line-height: 1.18;
+  letter-spacing: -0.04em;
+  white-space: pre-line;
+}
+.heroBody {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--studio-secondary);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding-top: var(--sp-1);
+}
+.primaryCta,
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--ctl-h);
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-button);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.primaryCta {
+  background: var(--home-accent-fill);
+  color: var(--home-accent-on-fill);
+}
+.primaryCta:hover {
+  background: var(--home-accent-fill-hover);
+  color: var(--home-accent-on-fill);
+}
+.secondaryCta {
+  border: 1px solid var(--studio-rule-strong);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  font-weight: 600;
+}
+.secondaryCta:hover {
+  border-color: var(--studio-ink);
+}
+.heroMeta {
+  margin: 0;
+  color: var(--studio-muted);
+  font-family: var(--font-outlier);
+  font-size: 0.75rem;
+}
+
+/* Trio finder card (hero right) */
+.hub .finder {
+  display: flex;
+  flex: 1 1 26rem;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: var(--card-pad);
+  border: 1px solid var(--studio-rule);
+  border-radius: 20px;
+  background: var(--studio-surface);
+  box-shadow: var(--home-card-shadow);
+}
+.finderHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.hub.hub .finderHeader h2 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
+.finderHeader p {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.finderPicks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.finderLabel {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.finderGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.finderPick {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  min-height: var(--row-h);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--studio-rule);
+  border-radius: 12px;
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+}
+.finderPick:hover {
+  border-color: var(--studio-ink);
+}
+.finderPortrait {
+  flex-shrink: 0;
+  width: 36px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--studio-raised);
+  object-fit: cover;
+}
+.finderPickText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.finderPickText strong,
+.finderPickText span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.finderPickText strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.finderPickText span {
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+}
+.finderCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--ctl-h);
+  border-radius: var(--radius-button);
+  background: var(--studio-raised);
+  color: var(--studio-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.finderCta:hover {
+  background: var(--studio-rule);
+}
+
+/* Sections */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.sectionHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-4);
+}
+.sectionHeading > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  min-width: 0;
+}
+.sectionHeading p {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 0.875rem;
+}
+.sectionHeading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--studio-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sectionHeading > a:hover {
+  color: var(--studio-ink);
+}
+
+/* Neutralize legacy global card styles for these home sections */
+.hub :global(.home-forecast-preview),
+.hub :global(.home-entry__rankings) {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.hub :global(.home-entry__rankings)::after {
+  content: none;
+}
+.hub :global(.home-forecast-preview__cta) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--studio-secondary);
+}
+.hub :global(.home-forecast-preview__cta):hover {
+  background: none;
+  color: var(--studio-ink);
+}
+
+/* Ad: one calm, contained slot */
+.adSlot :global(.home-entry__ad) {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--studio-radius);
+  background: var(--studio-raised);
+  box-shadow: none;
+}
+.adSlot :global(.home-data-ad) {
+  margin-block: 0;
+}
+
+/* Rankings teaser */
+.rankingsCard {
+  overflow: hidden;
+  border: 1px solid var(--studio-rule);
+  border-radius: var(--studio-radius);
+  background: var(--studio-surface);
+}
+.rankingsPreview {
+  height: 34rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent);
+  mask-image: linear-gradient(to bottom, #000 85%, transparent);
+}
+.rankingsPreview :global(.tier-ranking-surface) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.rankingsPreview :global(.tier-ranking-value) {
+  background: none;
+  box-shadow: none;
+  font-family: var(--font-outlier);
+}
+.rankingsMore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-top: 1px solid var(--studio-rule-soft);
+  color: var(--studio-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.rankingsMore:hover {
+  background: var(--studio-raised);
+  color: var(--studio-ink);
+}
+
+/* Patch forecast comparison (fallback when no 13.3 analysis) */
 .hub :global(.home-forecast-row) {
   padding: var(--space-sm) 0;
   background: none;
@@ -135,144 +475,348 @@
   border: 1px solid var(--studio-rule);
   border-radius: var(--radius-input);
 }
-.hub :global(.home-forecast-identity) strong {
-  font-size: var(--text-sm);
-}
-.hub :global(.home-forecast-identity):hover strong,
-.hub :global(.home-forecast-identity) > svg {
-  color: var(--studio-cobalt);
-}
-.hub :global(.home-forecast-tiers) dt {
-  margin-bottom: var(--space-xs);
-}
 .hub :global(.home-forecast-performance) {
   padding-top: var(--space-sm);
   background: none;
 }
-.hub :global(.home-forecast-performance) strong,
-.hub :global(.home-forecast-performance__delta) {
-  font-size: var(--text-xs);
-}
-.hub :global(.home-forecast-performance) > dl {
-  gap: var(--space-xs) var(--space-md);
+
+/* Personalized performance (shown right under the hero, only when a pool is set) */
+.hub [data-testid="home-personalization-ready"] {
+  min-width: 0;
 }
 
-.hub :global(.home-entry__rankings)::after,
-.hub :global(.home-entry__combo-preview)::after {
-  content: none;
-}
-.hub :global(.home-entry__rankings-caption) {
-  margin-bottom: var(--space-sm);
-  padding-bottom: var(--space-sm);
-  border-bottom: 1px solid var(--studio-rule);
-  color: var(--studio-secondary);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.hub :global(.home-entry__rankings-intro),
-.hub :global(.home-entry__composition-result) {
-  height: var(--home-preview-height);
-}
-.hub :global(.home-entry__rankings-intro) :global(.tier-ranking-surface) {
-  border-color: var(--studio-rule);
-  border-radius: var(--radius-input);
-  box-shadow: none;
-}
-.hub :global(.home-entry__rankings-intro) :global(.tier-ranking-value) {
-  background: none;
-  box-shadow: none;
-}
-.hub :global(.home-entry__paths) {
-  gap: var(--space-sm);
-}
-.hub :global(.home-entry__eyebrow) {
-  margin-bottom: var(--space-2xs);
-  color: var(--color-accent-foreground);
-  font-size: var(--text-xs);
-}
-.hub :global(.home-entry__combo-preview) {
-  margin-top: var(--space-sm);
-}
-.hub :global(.home-entry__composition-result) {
-  margin-top: 0;
-}
-.hub :global(.home-entry__actual-composition) {
-  gap: var(--space-sm);
-}
-.hub :global(.home-entry__actual-composition) > :global(.dashboard-panel) {
-  padding: var(--space-sm);
-  border: 1px solid var(--studio-rule);
-  border-radius: var(--radius-input);
-  background: var(--studio-surface);
-  box-shadow: none;
-}
-.hub :global(.home-entry__actual-composition) > :global(.dashboard-panel)::before {
-  content: none;
-}
-
-.hub :global(.home-forecast-preview__cta),
-.hub :global(.home-entry__rankings) > a,
-.hub :global(.home-entry__combo-preview) > :global(.home-entry__primary) {
-  position: static;
-  display: flex;
-  width: 100%;
-  max-width: none;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  margin: var(--space-sm) 0 0;
-  padding: var(--space-xs) var(--space-sm);
-  transform: none;
-  border: 1px solid var(--studio-rule);
-  border-radius: var(--radius-button);
-  background: var(--studio-raised);
-  color: var(--studio-cobalt);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.hub :global(.home-forecast-preview__cta):hover,
-.hub :global(.home-entry__rankings) > a:hover {
-  border-color: var(--studio-cobalt);
-}
-.hub :global(.home-entry__combo-preview) > :global(.home-entry__primary):hover {
-  border-color: var(--studio-accent-hover);
-}
-
-.hub [data-testid="home-personalization-empty"] strong,
-.hub :global(#home-personalization-title) {
-  font-size: var(--text-lg);
-  line-height: 1.5;
-}
-.hub [data-testid="home-personalization-empty"] p,
-.hub [data-testid="home-personalization-empty"] a,
-.hub [data-testid="home-personalization-ready"] a {
-  font-size: var(--text-sm);
-}
-.hub [data-testid="home-personalized-card"] strong {
-  font-size: var(--text-sm);
-}
-
-@media (min-width: 48rem) {
-  .hub.hub {
-    padding-block: var(--space-lg);
-  }
-}
 @media (max-width: 47.999rem) {
   .hub.hub {
-    padding-inline: var(--space-sm);
+    --section-gap: 32px;
+    --card-pad: 12px;
+    padding: var(--sp-6) var(--sp-4) var(--sp-12);
   }
-  .hub :global(.patch-home__section-heading) {
-    flex-direction: column;
-    align-items: flex-start;
+  .hub .finder {
+    padding: var(--card-pad);
   }
-  .hub :global(.home-entry__actual-composition) {
-    grid-template-columns: minmax(0, 1fr);
+  .rankingsPreview {
+    height: 26rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .hub :is(a, button, input, select, summary) {
     transition: none;
   }
+}
+
+/* 떡상 실험체 (2026-12-15): 승률이 오른 실험체 한 줄. amber = 상승 표시, 초록은 패치 버프 태그에만 */
+.risingRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.risingItem {
+  min-width: 0;
+}
+.risingCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--studio-rule);
+  border-radius: 12px;
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+}
+.risingCard:hover {
+  border-color: var(--studio-rule-strong);
+}
+.risingArt {
+  position: relative;
+  height: 7.5rem;
+  background: var(--studio-raised);
+}
+.risingArt::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.5rem;
+  background: linear-gradient(to top, var(--studio-surface), transparent);
+  content: "";
+}
+.risingBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 1rem 1rem;
+}
+.risingIdentity {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.risingName {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.risingWeapon {
+  overflow: hidden;
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.risingMetric {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.risingLabel {
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+}
+.risingValue {
+  font-family: var(--font-outlier);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.risingDelta {
+  padding: 2px var(--sp-2);
+  border-radius: 4px;
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent);
+  font-family: var(--font-outlier);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.risingFrom {
+  margin: -0.25rem 0 0;
+  color: var(--studio-muted);
+  font-family: var(--font-outlier);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+.risingEvidence {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--studio-rule-soft);
+}
+.risingTag {
+  align-self: flex-start;
+  padding: 2px var(--sp-2);
+  border-radius: 4px;
+  background: var(--studio-raised);
+  color: var(--studio-secondary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+.risingEvidence[data-kind="direct"] .risingTag {
+  background: color-mix(in srgb, var(--color-stat-up) 12%, transparent);
+  color: var(--color-stat-up);
+}
+.risingReason {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--studio-secondary);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.risingEvidence[data-kind="none"] .risingReason {
+  color: var(--studio-muted);
+}
+@media (max-width: 640px) {
+  .risingRow {
+    display: flex;
+    margin-inline: calc(var(--sp-4) * -1);
+    padding-inline: var(--sp-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .risingItem {
+    flex: 0 0 62%;
+    scroll-snap-align: start;
+  }
+}
+.hub :global(.tier-ranking-rise) {
+  display: inline-block;
+  margin-right: var(--sp-1);
+  padding: 0 var(--sp-1);
+  border-radius: 4px;
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+/* 떡상 근거 한 줄 (무기명 아래): 태그 + 대상, 전체 문구는 title 툴팁 */
+.hub :global(.tier-ranking-rise-reason) {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  margin-top: 0;
+  font-size: 0.625rem;
+  line-height: 1.4;
+}
+.hub :global(.tier-ranking-rise-reason__tag) {
+  flex-shrink: 0;
+  padding: 0 0.25rem;
+  border-radius: 3px;
+  background: var(--studio-raised, rgb(127 127 127 / 12%));
+  color: var(--studio-secondary, inherit);
+  font-weight: 700;
+}
+.hub :global(.tier-ranking-rise-reason[data-kind="direct"] .tier-ranking-rise-reason__tag) {
+  background: color-mix(in srgb, var(--color-stat-up) 12%, transparent);
+  color: var(--color-stat-up);
+}
+.hub :global(.tier-ranking-rise-reason__text) {
+  overflow: hidden;
+  color: var(--studio-muted, inherit);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 직접 버프 카드에 함께 받은 간접 수혜를 둘째 줄로 (2026-12-15) */
+.risingAlso {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+/* ── Spacing v1: embedded ranking table follows the /rankings rules (2026-12-15) ── */
+.hub :global(.tier-ranking-table) th {
+  height: var(--row-h-head);
+}
+.hub :global(.tier-ranking-table) th > button {
+  min-height: var(--row-h-head);
+}
+.hub :global(.tier-ranking-table) tbody tr {
+  border-bottom: 0;
+}
+.hub :global(.tier-ranking-table) tbody td {
+  height: var(--row-h);
+  padding-block: var(--sp-2);
+  box-shadow: inset 0 -1px 0 var(--studio-rule-soft);
+}
+.hub :global(.tier-ranking-table) td > * {
+  vertical-align: middle;
+}
+.hub :global(.tier-ranking-table) td:nth-child(3) :global(.relative.h-\[34px\]) {
+  width: 32px;
+  height: 32px;
+}
+.hub :global(.tier-ranking-table) td:nth-child(3) :global(.gap-2\.5) {
+  gap: var(--sp-3);
+}
+.hub :global(.tier-ranking-table) td:nth-child(3) :global(.gap-1\.5) {
+  gap: var(--sp-1);
+}
+.hub :global(.tier-ranking-table) td:nth-child(3) :global(.text-\[13px\]) {
+  line-height: 18px;
+}
+.hub :global(.tier-ranking-table) td:nth-child(3) :global(.text-\[11px\]) {
+  line-height: 14px;
+}
+.hub :global(.tier-ranking-value) {
+  gap: 0;
+}
+.hub :global(.tier-ranking-value) > span:first-child {
+  line-height: 18px;
+}
+.hub :global(.tier-ranking-value) > span:last-child {
+  line-height: 14px;
+}
+.hub :global(.tier-ranking-sub) {
+  height: 14px;
+}
+.hub :global(.tier-ranking-sub .tier-ranking-rise-reason) {
+  flex: 1 1 auto;
+  line-height: 14px;
+}
+.hub :global(.tier-ranking-rise-reason__more) {
+  flex-shrink: 0;
+  color: var(--studio-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 패치 변경 표시: 박스 없이 ▲버프 / ▼너프 / ◆조정 글자만 */
+.hub :global(.tier-ranking-change.tier-ranking-change) {
+  width: auto;
+  height: 18px;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.hub :global(.tier-ranking-change.tier-ranking-change:hover) {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.hub :global(.tier-ranking-change .tier-ranking-change__icon) {
+  display: none;
+}
+.hub :global(.tier-ranking-change .tier-ranking-change__sym) {
+  display: inline;
+  font-size: 9px;
+}
+.hub :global(.tier-ranking-change[data-patch-change="buff"]) {
+  color: var(--color-stat-up);
+}
+.hub :global(.tier-ranking-change[data-patch-change="nerf"]) {
+  color: var(--color-stat-down);
+}
+.hub :global(.tier-ranking-change[data-patch-change="mixed"]) {
+  color: var(--studio-muted);
+}
+
+/* 메인 미리보기에서는 랭킹 브리핑 카드 숨김: 스타일이 /rankings 전용 CSS에만 있어
+ * 초상화가 원본 크기로 깨져 보였고, 메인 위쪽(히어로·떡상)과 내용이 겹친다. */
+.hub :global(.rk-briefing) {
+  display: none;
+}
+
+/* 떡상 카드 평균 RP 줄 (2026-12-15): 승률 아래 한 단계 작게 */
+.risingRp {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-top: calc(var(--sp-1) * -1);
+}
+.risingRpValue {
+  font-family: var(--font-outlier);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.risingRpDelta {
+  color: var(--studio-muted);
+  font-family: var(--font-outlier);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.risingRpDelta[data-tone="up"] {
+  color: var(--color-stat-up);
+}
+.risingRpDelta[data-tone="down"] {
+  color: var(--color-stat-down);
 }

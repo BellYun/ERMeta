@@ -1,4 +1,87 @@
 {
+  "playerSearch": {
+    "commandSearch": "Search pages or characters",
+    "title": "Player search",
+    "description": "Look up season rank, most-played characters, and recent matches by nickname.",
+    "profileTitle": "{nickname}’s match history",
+    "nickname": "Player nickname",
+    "search": "Search",
+    "recent": "Recent searches",
+    "emptyRecent": "Nicknames you search for will appear here.",
+    "clear": "Clear all",
+    "remove": "Remove {name} from recent searches",
+    "seasonRank": "Season rank",
+    "season": "Season ID {id}",
+    "ranked": "Ranked",
+    "normal": "Normal",
+    "mode": "Mode {id}",
+    "rp": "{value} RP",
+    "rank": "Rank #{value}",
+    "percentile": "Top {value}",
+    "games": "Games played",
+    "gamesCount": "{count, plural, one {# game} other {# games}}",
+    "winRate": "Win rate",
+    "top3": "Top 3 rate",
+    "avgRank": "Avg. placement",
+    "avgKA": "Avg. kills {kills} · Avg. assists {assists}",
+    "synced": "Last synced {time}",
+    "stale": "Stale data",
+    "refresh": "Refresh records",
+    "refreshing": "Refreshing…",
+    "wait": "Refresh in {seconds}s",
+    "most": "Most-played characters",
+    "recentSummary": "Recent {count} games",
+    "recentMost": "Recent characters",
+    "avgDamage": "Avg DMG {value}",
+    "matches": "Recent matches",
+    "analysis": "Character analysis",
+    "synergy": "Find team comps",
+    "placement": "#{rank}",
+    "ka": "{kills} K · {assists} A",
+    "loading": "Loading…",
+    "more": "Load more matches",
+    "level": "Level",
+    "damage": "Player damage",
+    "duration": "Survival time",
+    "minutesSeconds": "{minutes}m {seconds}s",
+    "mmr": "MMR change",
+    "route": "Starting route ID",
+    "equipment": "Equipment",
+    "emptyCharacters": "No character records yet.",
+    "emptyMatches": "No recent matches.",
+    "lobbyScoreboard": "Lobby scoreboard",
+    "lobbyUnavailable": "Lobby records are unavailable for this match.",
+    "lobbyPlacement": "Place",
+    "lobbyPlayer": "Player",
+    "lobbyKA": "K / A",
+    "lobbyTKDA": "TK / K / D / A",
+    "lobbyDamage": "Player damage",
+    "monsterDamage": "Monster damage",
+    "credits": "Credits",
+    "itemBuild": "Item build",
+    "lobbyTargetPlayer": "Viewed player",
+    "lobbyTeam": "Team {number}",
+    "lobbyTargetTeam": "Player’s team",
+    "lobbyUnknownPlayer": "Nickname unavailable",
+    "emptyDetail": "Details are unavailable for this match.",
+    "noStats": "No ranked records for this season.",
+    "notFound": "No player or season record found. Try another nickname.",
+    "rateLimited": "Too many requests. Try again in {seconds}s.",
+    "retryReady": "You can try again now.",
+    "unavailable": "Couldn’t load the records. Please try again.",
+    "partial": "Only part of the record was refreshed.",
+    "retry": "Try again",
+    "tiers": {
+      "IRON": "Iron",
+      "BRONZE": "Bronze",
+      "SILVER": "Silver",
+      "GOLD": "Gold",
+      "PLATINUM": "Platinum",
+      "DIAMOND": "Diamond",
+      "METEORITE": "Meteorite",
+      "MITHRIL": "Mithril"
+    }
+  },
   "header": {
     "logoTitle": "ER&GG",
     "logoSubtitle": "Eternal Return Meta",
@@ -33,6 +116,7 @@
     "profileLabel": "ERGG"
   },
   "navigation": {
+    "playerSearch": "Player search",
     "ariaMain": "Main navigation",
     "metaAnalysis": "Meta Analysis",
     "synergyRecommendation": "Team recommendations",
@@ -89,7 +173,19 @@
       "buff": "Buff",
       "nerf": "Nerf",
       "rework": "Rework"
-    }
+    },
+    "indexLabel": "Characters",
+    "summaryLabel": "Patch summary",
+    "summaryCharacters": "Characters changed",
+    "summaryChangeCount": "{count} changes",
+    "summaryReworkHint": "Mixed buffs and nerfs",
+    "statsLink": "View stats",
+    "rosterBuff": "Buffed",
+    "rosterNerf": "Nerfed",
+    "rosterRework": "Adjusted",
+    "viewPatch": "Read {patch} notes",
+    "seasonLabel": "Season {season}",
+    "patchCount": "{count} patches"
   },
   "patchAnalysis": {
     "evaluations": {
@@ -315,7 +411,11 @@
     },
     "showAll": "Show all ({count} characters)",
     "collapse": "Collapse",
-    "rpSuffix": "RP"
+    "rpSuffix": "RP",
+    "briefing": {
+      "title": "Strong picks right now",
+      "hint": "Top 3 by meta score · for the selected tier and role"
+    }
   },
   "honeyPicks": {
     "apiError": "API error",
@@ -451,7 +551,9 @@
         "label": "Detailed analysis",
         "sublabel": "Trait comparison"
       }
-    }
+    },
+    "pageTitle": "Pick recommendations",
+    "pageLead": "Enter your teammates' picks and see what to play this patch."
   },
   "synergyInteractive": {
     "poolTitle": "My Character Pool",
@@ -463,7 +565,16 @@
     "resultsTitle": "Team Results",
     "resultsHint": "Detailed comparison for the selected allies",
     "resultsSection": "Team Results",
-    "shareLanding": "A team comp was shared with you. Review its current sample metrics."
+    "shareLanding": "A team comp was shared with you. Review its current sample metrics.",
+    "stepPoolTitle": "Characters I can play",
+    "stepOptional": "Optional",
+    "stepPoolSet": "Set my pool",
+    "stepPoolEdit": "Edit my pool",
+    "stepPoolEmpty": "Add them and we'll recommend from your pool.",
+    "stepPoolCount": "{count} in my pool",
+    "stepAlliesTitle": "Teammates' picks",
+    "stepAlliesHint": "Up to 2",
+    "stepResultsTitle": "Recommended picks for me"
   },
   "synergyResults": {
     "focusGroupLabel": "My pool",
@@ -634,7 +745,10 @@
     "reset": "Reset",
     "searchPlaceholder": "Search characters or weapons",
     "noResults": "No search results",
-    "allWeapons": "All Weapons"
+    "allWeapons": "All Weapons",
+    "scopeLabel": "Recommendation scope",
+    "scopePool": "My pool",
+    "scopeAll": "All"
   },
   "weaponAllySelector": {
     "expandList": "Show character list",
@@ -1160,7 +1274,24 @@
       "collecting": "Collecting data",
       "collectingBody": "We’re checking this character–weapon pick’s sample for the current patch.",
       "allWeapons": "All weapons",
-      "openAnalysis": "View analysis for {name} · {weapon}"
+      "openAnalysis": "View analysis for {name} · {weapon}",
+      "kicker": "My pool",
+      "headlineUp": "This patch, <em>{count} of your {total} picks went up</em>",
+      "headlineNoUp": "This patch, none of your {total} picks went up",
+      "trend": {
+        "up": "Up {count}",
+        "down": "Down {count}",
+        "flat": "Steady {count}",
+        "pending": "Collecting {count}"
+      },
+      "topPick": "Your top pick this patch",
+      "games": "{count} games",
+      "tierMove": "Tier {from} → {to}",
+      "tierNow": "Tier {tier}",
+      "columnCharacter": "Character",
+      "columnTier": "Tier",
+      "columnRpChange": "Avg RP change",
+      "barNote": "Bars show the average RP change vs {patch}. Right is up, left is down."
     },
     "forecastDetailsLink": "Compare forecasts and results",
     "forecastPendingDetailsLink": "View all patch forecasts",
@@ -1325,7 +1456,25 @@
     "welcomeMetaTitle": "How is my character doing this patch?",
     "welcomeMetaBody": "Compare patch changes and forecast tiers with observed performance.",
     "welcomeLive": "Patch {patch} · Actual Diamond+ data",
-    "welcomeMetaCta": "Analyze a character"
+    "welcomeMetaCta": "Analyze a character",
+    "rising": {
+      "title": "Rising picks",
+      "basis": "Win rate up from {previous} → {patch} · Diamond+ · {games}+ games",
+      "more": "All rankings",
+      "winRate": "Win rate",
+      "from": "from {rate}% in {previous}",
+      "evidence": {
+        "direct": "Direct buff",
+        "indirect": "Indirect buff",
+        "none": "No patch change"
+      },
+      "indirectBody": "{items} buffed",
+      "noneBody": "Rose without a patch note change",
+      "badge": "Rising",
+      "indirectMore": "+{count} indirect",
+      "indirectList": "Indirect buffs: {items}",
+      "averageRp": "Avg RP"
+    }
   },
   "singlePartnerResults": {
     "title": "Your pick alongside {ally}",
@@ -1734,6 +1883,34 @@
       "스킬딜러": "Skill DPS",
       "원거리 딜러": "Ranged DPS",
       "지원가": "Support"
-    }
+    },
+    "forecastBadge": "Forecast",
+    "basis": "Based on 13.2 Diamond+ data",
+    "headline": "Patch 13.3: who rises and who falls",
+    "lead": "We forecast tiers for {count} directly changed character × weapon combos. Observed stats replace the forecast once 13.3 games accumulate.",
+    "keep": "Expected to hold",
+    "boardTitle": "13.3 forecast tier list",
+    "boardHint": "▲▼ = movement vs 13.2 · directly changed combos only",
+    "topUp": "Biggest risers",
+    "topDown": "Biggest fallers",
+    "indirectHint": "Tap to see the changed values",
+    "listTitle": "Forecast by combo",
+    "actualTier": "13.3 now",
+    "actualShort": "Now",
+    "verdict": {
+      "hit": "Hit",
+      "range": "In range",
+      "miss": "Miss"
+    },
+    "verifyTitle": "How accurate was the forecast?",
+    "verifyBasis": "Based on {games} 13.3 Diamond+ games",
+    "verifyNote": "Actual tiers use the same meta score and tier cutoffs as the rankings page. Hit = same as the forecast midpoint; in range = between the forecast low and high.",
+    "verifyEarly": "The sample is still small and may change.",
+    "verifyMissing": "{count} combos without 13.3 games are excluded.",
+    "fromTier": "from {tier}",
+    "tierRangeLabel": "(tier {range})",
+    "actualDelta": "vs 13.2",
+    "vsExpected": "vs forecast",
+    "compareWithPrevious": "Compare with 13.2"
   }
 }

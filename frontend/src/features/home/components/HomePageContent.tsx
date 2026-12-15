@@ -10,6 +10,7 @@ import type { SnapshotPointer } from "@/features/season-recap/lib/seasonSnapshot
 import type { ActiveRouteLocale } from "@/i18n/routing";
 import { localizeRoutePath } from "@/shared/lib/seoLocales";
 import { HomeDashboardSections } from "./HomeDashboardSections";
+import "@/features/rankings/components/rankings-redesign.css";
 
 interface HomePageContentProps {
   locale: ActiveRouteLocale;
@@ -42,7 +43,7 @@ export async function HomePageContent({
   const showHomeStats = hasRankingData && !isPreparing;
 
   return (
-    <div className="page-shell flex flex-col gap-2 sm:gap-2.5 max-w-[1400px] mx-auto w-full px-2 py-2 sm:px-4 sm:py-3 min-w-0">
+    <div className="page-shell rankings-redesign flex flex-col gap-2 sm:gap-2.5 max-w-[1400px] mx-auto w-full px-2 py-2 sm:px-4 sm:py-3 min-w-0">
       {showHomeStats ? (
         <HomeDashboardSections
           key={snapshotPointer?.version ?? defaultPatch}

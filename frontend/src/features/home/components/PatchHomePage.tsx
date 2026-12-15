@@ -16,9 +16,10 @@ import { TierRankingTable } from "@/features/rankings/components/TierRankingTabl
 import type { ActiveRouteLocale } from "@/i18n/routing";
 import { localizeRoutePath } from "@/shared/lib/seoLocales";
 import { HomeAdPlacementSlot } from "./HomeAdPlacementSlot";
-import { HomeCompositionPreview } from "./HomeCompositionPreview";
 import { HomePatchAnalysisPreview } from "./HomePatchAnalysisPreview";
 import { HomePersonalizedPerformance } from "./HomePersonalizedPerformance";
+import { HomeRisingPicks } from "./HomeRisingPicks";
+import { HomeTrioFinder } from "./HomeTrioFinder";
 import { PatchForecastComparison } from "./PatchForecastComparison";
 import styles from "./PatchHomePage.module.css";
 
@@ -44,59 +45,94 @@ export async function PatchHomePage({
           createEmptyHomeMetaStats(forecastPatch)
         )
       : homeMetaStats;
+  const patchAnalysisHref = latestAnalysisPatch
+    ? localizeRoutePath(`/patch-analysis/${latestAnalysisPatch}`, locale)
+    : localizeRoutePath("/patches", locale);
+  const synergyHref = localizeRoutePath("/synergy-detail", locale);
+  const finderPicks = [...view.rankingData.rankings]
+    .sort((a, b) => b.pickRate - a.pickRate)
+    .slice(0, 8)
+    .map(({ characterNum, bestWeapon }) => ({ characterNum, bestWeapon }));
+
   return (
     <div className={`page-shell home-shell patch-home patch-home--editorial ${styles.hub}`}>
+      <section className={styles.hero} aria-labelledby="home-entry-title">
+        <div className={styles.heroCopy}>
+          <Link className={styles.patchChip} href={patchAnalysisHref}>
+            <span className={styles.patchChipVersion}>{currentPatch}</span>
+            {t("read")}
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+          <h1 id="home-entry-title" className={styles.heroTitle}>
+            {t("entryTitle")}
+          </h1>
+          <p className={styles.heroBody}>{t("entryDescription")}</p>
+          <div className={styles.heroActions}>
+            <Link className={styles.primaryCta} href={synergyHref}>
+              {t("entryCta")} <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link className={styles.secondaryCta} href={rankingsHref}>
+              {t("rankingsShortcutCta")}
+            </Link>
+          </div>
+          <p className={styles.heroMeta}>{t("welcomeLive", { patch: homeMetaStats.patchVersion })}</p>
+        </div>
+
+        <HomeTrioFinder synergyHref={synergyHref} picks={finderPicks} />
+      </section>
+
       <HomePersonalizedPerformance
         locale={locale}
         currentPatch={homeMetaStats.patchVersion}
         homeMetaStats={homeMetaStats}
       />
-      <section className="home-entry" aria-labelledby="home-entry-title">
-        <header>
-          <p className="patch-home__kicker">ER&amp;GG · {t("patch", { patch: currentPatch })}</p>
-          <h1 id="home-entry-title">{t("welcomeTitle")}</h1>
-          {canRenderAdSlot(ADSENSE_SLOTS.homeRanking) ? <HomeAdPlacementSlot /> : null}
-          {latestAnalysisPatch === FORECAST_PATCH_VERSION ? (
-            <HomePatchAnalysisPreview locale={locale} />
-          ) : forecastPatch ? (
-            <PatchForecastComparison
-              locale={locale}
-              currentPatch={forecastPatch}
-              homeMetaStats={forecastStats}
-              preview
-            />
-          ) : null}
-          <div className="home-entry__rankings">
-            <p className="home-entry__rankings-caption">
-              {t("rankingsShortcutHint")} · {t("patch", { patch: homeMetaStats.patchVersion })}
+
+      <HomeRisingPicks locale={locale} rankingData={view.rankingData} />
+
+      {latestAnalysisPatch === FORECAST_PATCH_VERSION ? (
+        <HomePatchAnalysisPreview locale={locale} />
+      ) : forecastPatch ? (
+        <section className={styles.section}>
+          <PatchForecastComparison
+            locale={locale}
+            currentPatch={forecastPatch}
+            homeMetaStats={forecastStats}
+            preview
+          />
+        </section>
+      ) : null}
+
+      {canRenderAdSlot(ADSENSE_SLOTS.homeRanking) ? (
+        <div className={styles.adSlot}>
+          <HomeAdPlacementSlot />
+        </div>
+      ) : null}
+
+      <section
+        className={`home-entry__rankings ${styles.section}`}
+        aria-labelledby="home-rankings-title"
+      >
+        <header className={styles.sectionHeading}>
+          <div>
+            <h2 id="home-rankings-title">{t("currentStrong")}</h2>
+            <p>
+              {t("patch", { patch: homeMetaStats.patchVersion })} · {t("metricLegend")}
             </p>
-            <div className="home-entry__rankings-intro" inert aria-hidden="true">
-              <TierRankingTable initialData={view.rankingData} />
-            </div>
-            <Link href={rankingsHref}>
-              {t("rankingsShortcutCta")} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
           </div>
+          <Link href={rankingsHref}>
+            {t("allRankings")} <ArrowRight size={14} aria-hidden="true" />
+          </Link>
         </header>
-        <div className="home-entry__paths">
-          <article className="home-entry__team">
-            <p className="home-entry__eyebrow">{t("welcomeTeamLabel")}</p>
-            <h2>{t("welcomeTeamTitle")}</h2>
-            <p className="home-entry__description">{t("welcomeTeamBody")}</p>
-            <div className="home-entry__combo-preview" aria-label={t("welcomeExample")}>
-              <div className="home-entry__composition-result">
-                <HomeCompositionPreview />
-              </div>
-              <Link
-                className="home-entry__primary"
-                href={localizeRoutePath("/synergy-detail", locale)}
-              >
-                {t("welcomeTeamCta")} <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-          </article>
+        <div className={styles.rankingsCard}>
+          <div className={styles.rankingsPreview} inert aria-hidden="true">
+            <TierRankingTable initialData={view.rankingData} />
+          </div>
+          <Link className={styles.rankingsMore} href={rankingsHref}>
+            {t("rankingsShortcutCta")}
+          </Link>
         </div>
       </section>
+
     </div>
   );
 }

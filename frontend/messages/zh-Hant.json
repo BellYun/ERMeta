@@ -1,4 +1,87 @@
 {
+  "playerSearch": {
+    "commandSearch": "搜尋頁面或角色",
+    "title": "玩家戰績查詢",
+    "description": "輸入暱稱，查看賽季牌位、常用角色和近期對局。",
+    "profileTitle": "{nickname} 的戰績",
+    "nickname": "玩家暱稱",
+    "search": "查詢",
+    "recent": "最近搜尋",
+    "emptyRecent": "搜尋過的暱稱會顯示在這裡。",
+    "clear": "全部清除",
+    "remove": "移除 {name} 的搜尋紀錄",
+    "seasonRank": "賽季牌位",
+    "season": "賽季 ID {id}",
+    "ranked": "積分",
+    "normal": "一般",
+    "mode": "模式 {id}",
+    "rp": "{value} RP",
+    "rank": "排名第 {value}",
+    "percentile": "前 {value}",
+    "games": "總場數",
+    "gamesCount": "{count} 場",
+    "winRate": "勝率",
+    "top3": "前三率",
+    "avgRank": "平均名次",
+    "avgKA": "平均擊殺 {kills} · 平均助攻 {assists}",
+    "synced": "上次同步 {time}",
+    "stale": "資料可能已過期",
+    "refresh": "更新戰績",
+    "refreshing": "更新中…",
+    "wait": "{seconds} 秒後可更新",
+    "most": "常用角色",
+    "recentSummary": "近 {count} 場概覽",
+    "recentMost": "近期使用角色",
+    "avgDamage": "場均傷害 {value}",
+    "matches": "近期對局",
+    "analysis": "角色分析",
+    "synergy": "尋找陣容",
+    "placement": "第{rank}",
+    "ka": "{kills} 擊殺 · {assists} 助攻",
+    "loading": "載入中…",
+    "more": "載入更多",
+    "level": "等級",
+    "damage": "對玩家傷害",
+    "duration": "生存時間",
+    "minutesSeconds": "{minutes}分{seconds}秒",
+    "mmr": "MMR 變化",
+    "route": "初始路線 ID",
+    "equipment": "裝備",
+    "emptyCharacters": "暫無角色紀錄。",
+    "emptyMatches": "暫無近期對局。",
+    "lobbyScoreboard": "全場計分板",
+    "lobbyUnavailable": "暫時無法取得這場對局的參賽紀錄。",
+    "lobbyPlacement": "名次",
+    "lobbyPlayer": "玩家",
+    "lobbyKA": "擊殺 / 助攻",
+    "lobbyTKDA": "TK / K / D / A",
+    "lobbyDamage": "對玩家傷害",
+    "monsterDamage": "對野生動物傷害",
+    "credits": "信用點",
+    "itemBuild": "裝備出裝",
+    "lobbyTargetPlayer": "目前玩家",
+    "lobbyTeam": "第{number}隊",
+    "lobbyTargetTeam": "我方隊伍",
+    "lobbyUnknownPlayer": "暱稱未公開",
+    "emptyDetail": "這場對局暫無詳細紀錄。",
+    "noStats": "本賽季暫無積分戰績。",
+    "notFound": "找不到該玩家或賽季戰績，請嘗試其他暱稱。",
+    "rateLimited": "請求過多，請在 {seconds} 秒後重試。",
+    "retryReady": "現在可以重試。",
+    "unavailable": "無法載入戰績，請重試。",
+    "partial": "僅部分戰績已更新。",
+    "retry": "重試",
+    "tiers": {
+      "IRON": "黑鐵",
+      "BRONZE": "青銅",
+      "SILVER": "白銀",
+      "GOLD": "黃金",
+      "PLATINUM": "白金",
+      "DIAMOND": "鑽石",
+      "METEORITE": "隕石",
+      "MITHRIL": "秘銀"
+    }
+  },
   "patchHome": {
     "intelligence": {
       "scope": "鑽石以上",
@@ -46,11 +129,46 @@
       "collecting": "統計中",
       "collectingBody": "正在確認該實驗體與武器在本版本的樣本。",
       "allWeapons": "全部武器",
-      "openAnalysis": "查看 {name} · {weapon} 分析"
+      "openAnalysis": "查看 {name} · {weapon} 分析",
+      "kicker": "我的實驗體",
+      "headlineUp": "本次改版，我的 {total} 個實驗體中<em>有 {count} 個上升</em>",
+      "headlineNoUp": "本次改版，我的 {total} 個實驗體中沒有上升的",
+      "trend": {
+        "up": "上升 {count}",
+        "down": "下降 {count}",
+        "flat": "持平 {count}",
+        "pending": "統計中 {count}"
+      },
+      "topPick": "本次改版我的首選",
+      "games": "{count} 場",
+      "tierMove": "梯隊 {from} → {to}",
+      "tierNow": "梯隊 {tier}",
+      "columnCharacter": "實驗體",
+      "columnTier": "梯隊",
+      "columnRpChange": "平均 RP 變化",
+      "barNote": "長條表示相較 {patch} 的平均 RP 變化。右側為上升，左側為下降。"
     },
     "forecastDetailsLink": "比較預測與結果",
     "rankingsShortcutHint": "想知道目前哪些實驗體更強？",
-    "rankingsShortcutCta": "查看實驗體強度榜"
+    "rankingsShortcutCta": "查看實驗體強度榜",
+    "rising": {
+      "title": "上升實驗體",
+      "basis": "{previous} → {patch} 勝率上升的實驗體 · 鑽石+ · {games}場以上",
+      "more": "全部排名",
+      "winRate": "勝率",
+      "from": "{previous} {rate}%起",
+      "evidence": {
+        "direct": "直接加強",
+        "indirect": "間接受益",
+        "none": "非補丁上升"
+      },
+      "indirectBody": "{items} 加強",
+      "noneBody": "補丁說明無變更但上升",
+      "badge": "上升",
+      "indirectMore": "+間接 {count}",
+      "indirectList": "間接受益: {items}",
+      "averageRp": "平均RP"
+    }
   },
   "header": {
     "languageSelectAria": "選擇語言",
@@ -86,6 +204,7 @@
     "profileLabel": "ERGG"
   },
   "navigation": {
+    "playerSearch": "戰績查詢",
     "ariaMain": "主導覽",
     "metaAnalysis": "Meta分析",
     "synergyRecommendation": "陣容推薦",
@@ -139,7 +258,19 @@
       "buff": "強化",
       "nerf": "削弱",
       "rework": "調整"
-    }
+    },
+    "indexLabel": "實驗體列表",
+    "summaryLabel": "補丁概要",
+    "summaryCharacters": "變更的實驗體",
+    "summaryChangeCount": "變更 {count} 項",
+    "summaryReworkHint": "增強與削弱並存",
+    "statsLink": "查看統計",
+    "rosterBuff": "增強的實驗體",
+    "rosterNerf": "削弱的實驗體",
+    "rosterRework": "調整的實驗體",
+    "viewPatch": "查看 {patch} 補丁說明",
+    "seasonLabel": "賽季 {season}",
+    "patchCount": "{count} 個補丁"
   },
   "layout": {
     "skipToMain": "跳至主要內容",
@@ -344,7 +475,9 @@
         "label": "深度分析",
         "sublabel": "特性比較"
       }
-    }
+    },
+    "pageTitle": "陣容推薦",
+    "pageLead": "輸入隊友的選擇，查看本版本適合你的實驗體。"
   },
   "synergyInteractive": {
     "poolTitle": "我的角色池",
@@ -356,7 +489,16 @@
     "poolSection": "角色池",
     "alliesSection": "隊友",
     "resultsSection": "陣容結果",
-    "shareLanding": "這是分享的陣容。可以查看目前樣本指標。"
+    "shareLanding": "這是分享的陣容。可以查看目前樣本指標。",
+    "stepPoolTitle": "我能玩的實驗體",
+    "stepOptional": "選填",
+    "stepPoolSet": "設定我的池",
+    "stepPoolEdit": "編輯我的池",
+    "stepPoolEmpty": "登錄後將在你能玩的實驗體中推薦。",
+    "stepPoolCount": "我的池 {count} 個",
+    "stepAlliesTitle": "隊友選擇的實驗體",
+    "stepAlliesHint": "最多 2 名",
+    "stepResultsTitle": "為我推薦的選擇"
   },
   "sectionErrorBoundary": {
     "loadFailed": "無法載入 {section} 資料",
@@ -401,7 +543,11 @@
     },
     "showAll": "顯示全部 ({count} 名角色)",
     "collapse": "收起",
-    "rpSuffix": "RP"
+    "rpSuffix": "RP",
+    "briefing": {
+      "title": "當前強勢實驗體",
+      "hint": "依 Meta 分數前 3 · 基於所選牌位與職業"
+    }
   },
   "honeyPicks": {
     "apiError": "API 錯誤",
@@ -479,7 +625,10 @@
     "reset": "重設",
     "searchPlaceholder": "搜尋角色或武器",
     "noResults": "沒有搜尋結果",
-    "allWeapons": "全部武器"
+    "allWeapons": "全部武器",
+    "scopeLabel": "推薦範圍",
+    "scopePool": "我的池",
+    "scopeAll": "全部"
   },
   "weaponAllySelector": {
     "expandList": "展開實驗體列表",
@@ -1523,6 +1672,34 @@
       "스킬딜러": "技能輸出",
       "원거리 딜러": "遠程輸出",
       "지원가": "輔助"
-    }
+    },
+    "forecastBadge": "事前預測",
+    "basis": "基於 13.2 鑽石+ 數據",
+    "headline": "13.3 版本：誰會上升，誰會下降",
+    "lead": "我們預測了 {count} 個直接改動的實驗體×武器組合的梯隊。13.3 實測樣本累積後將改為實測數據。",
+    "keep": "預計維持",
+    "boardTitle": "13.3 預測梯隊表",
+    "boardHint": "▲▼ 為相對 13.2 的變化 · 僅直接改動組合",
+    "topUp": "上升最多的組合",
+    "topDown": "下降最多的組合",
+    "indirectHint": "點擊查看改動數值",
+    "listTitle": "各組合預測",
+    "actualTier": "13.3 目前",
+    "actualShort": "目前",
+    "verdict": {
+      "hit": "命中",
+      "range": "範圍內",
+      "miss": "未命中"
+    },
+    "verifyTitle": "預測驗證",
+    "verifyBasis": "基於 13.3 鑽石+ {games} 場",
+    "verifyNote": "目前梯隊與排行榜頁面使用相同標準（Meta 分數與梯隊區間）。命中指與預測中值相同，範圍內指位於預測下限與上限之間。",
+    "verifyEarly": "樣本仍較少，可能會變化。",
+    "verifyMissing": "已排除 {count} 個沒有 13.3 數據的組合。",
+    "fromTier": "從{tier}",
+    "tierRangeLabel": "({range}梯隊)",
+    "actualDelta": "較 13.2",
+    "vsExpected": "較預測",
+    "compareWithPrevious": "與 13.2 比較"
   }
 }
