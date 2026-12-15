@@ -3,13 +3,13 @@ import { expect, test } from "@playwright/test";
 const STORAGE_KEY = "ergg-focus-char-weapons";
 
 test.describe("Flow: 내 실험체 풀 → 홈 패치 성적 개인화", () => {
-  test("미등록 사용자는 홈 첫 콘텐츠에서 등록 안내를 본다", async ({ page }) => {
+  test("미등록 사용자에게는 홈에 내 실험체 섹션을 보여주지 않는다", async ({ page }) => {
     await page.addInitScript((key) => window.localStorage.removeItem(key), STORAGE_KEY);
     await page.goto("/ko");
 
-    const prompt = page.getByTestId("home-personalization-empty");
-    await expect(prompt).toBeVisible();
-    await expect(prompt.getByRole("link", { name: "내 실험체 등록하기" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByTestId("home-personalization-ready")).toHaveCount(0);
+    await expect(page.getByTestId("home-personalization-empty")).toHaveCount(0);
   });
 
   test("저장된 풀을 홈과 조합 추천에서 동일하게 사용한다", async ({ page }) => {
