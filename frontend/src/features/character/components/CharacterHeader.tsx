@@ -109,18 +109,16 @@ export function CharacterHeader({
               alt={characterName}
               fill
               className="object-cover"
-              sizes="48px"
+              sizes="64px"
               priority
               unoptimized
             />
-            {charTier && (
-              <span className={styles.heroTier}>
-                <TierBadge tier={charTier} />
-              </span>
-            )}
           </div>
           <div className="min-w-0">
-            <h2>{characterName}</h2>
+            <div className={styles.heroNameRow}>
+              <h2>{characterName}</h2>
+              {charTier && <TierBadge tier={charTier} format="full" />}
+            </div>
             <p className={styles.cheatFootnote}>
               {currentPatch && t("patch", { patch: currentPatch })}
               {displayStat &&
@@ -204,7 +202,9 @@ export function CharacterHeader({
                     label
                   )}
                 </dt>
-                <dd data-tone={!loading ? tone : undefined}>{loading ? "—" : value}</dd>
+                <dd data-tone={!loading ? tone : undefined} className={styles.kpiValue}>
+                  {loading ? "—" : value}
+                </dd>
               </div>
             );
           })}

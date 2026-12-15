@@ -183,3 +183,67 @@
     transform: none;
   }
 }
+
+/* Character page redesign (2026-12-14, local): flat sticky bar, amber selection (design.md).
+ * Original: .design-backup/2026-12-14-main-redesign/character/ */
+.presets {
+  padding: 12px 12px;
+  border: 1px solid var(--studio-rule);
+  border-radius: var(--studio-radius, 14px);
+  background: color-mix(in srgb, var(--studio-surface) 94%, transparent);
+  box-shadow: none;
+}
+.presets > * + * {
+  margin-top: 8px;
+}
+.weaponOption,
+.weaponBadge {
+  min-height: 40px;
+  gap: 4px;
+  border-color: var(--studio-rule);
+  border-radius: 10px;
+  padding: 0 12px;
+  background: var(--studio-surface);
+  color: var(--studio-secondary);
+  font-size: 13px;
+}
+.weaponOption[aria-checked="true"] {
+  border-color: var(--cr-accent-line, #e0a600);
+  background: var(--studio-accent-soft);
+  color: var(--color-accent-foreground);
+}
+.weaponOption[aria-checked="true"] .weaponShare {
+  color: inherit;
+}
+.weaponShare {
+  font-family: var(--cr-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+.preset {
+  min-height: 40px;
+  border-radius: 10px;
+  background: transparent;
+}
+.preset[aria-checked="true"] {
+  border-color: var(--cr-accent-line, #e0a600);
+  background: var(--studio-accent-soft);
+  color: var(--studio-ink);
+}
+.check {
+  color: var(--color-accent-foreground);
+}
+.metrics {
+  font-family: var(--cr-mono, ui-monospace, monospace);
+}
+@media (hover: hover) {
+  .weaponOption:hover:enabled:not([aria-checked="true"]),
+  .preset:hover:enabled:not([aria-checked="true"]) {
+    background: var(--studio-rule-soft, var(--studio-raised));
+    color: var(--studio-ink);
+  }
+}
+.weaponOption:focus-visible,
+.preset:focus-visible {
+  outline: 2px solid var(--cr-accent-line, #e0a600);
+  outline-offset: 2px;
+}

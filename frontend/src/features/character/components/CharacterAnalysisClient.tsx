@@ -240,12 +240,12 @@ export function PartnerTypePopover({
               {membersLabel} · {partner.members.length}
               {profileUnit}
             </span>
-            <span className="mt-1.5 grid grid-cols-2 gap-1.5">
+            <span className="mt-2 grid grid-cols-2 gap-1">
               {partner.members.map((member) => (
                 <Link
                   key={member.profileKey}
                   href={getCharacterWeaponHref(member)}
-                  className="flex min-w-0 items-center gap-2 rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] p-1.5 text-[var(--color-foreground)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                  className="flex min-w-0 items-center gap-2 rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] p-2 text-[var(--color-foreground)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                 >
                   <CharacterWeaponPortrait member={member} />
                   <span className="min-w-0">

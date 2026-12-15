@@ -637,7 +637,7 @@
 .kpiTooltipTrigger {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   max-width: 100%;
   padding: 0;
   border: 0;
@@ -663,7 +663,7 @@
   right: clamp(0px, var(--kpi-tooltip-inset, 0%), calc(100% - var(--kpi-tooltip-width)));
   box-sizing: border-box;
   width: var(--kpi-tooltip-width);
-  padding: 0.375rem 0.5rem;
+  padding: 8px 0.5rem;
   border: var(--rule-hair) solid var(--studio-rule);
   border-radius: 7px;
   background: var(--studio-raised);
@@ -741,7 +741,7 @@
 }
 .patchSelect select {
   min-height: 0;
-  height: 38px;
+  height: 40px;
   max-width: 100%;
   padding: 0;
   border: 0;
@@ -861,7 +861,7 @@
   display: grid;
   place-items: center;
   width: 36px;
-  height: 36px;
+  height: 32px;
   border: 2px solid var(--studio-rule);
   border-radius: 50%;
   background: var(--studio-canvas);
@@ -1014,8 +1014,8 @@
 .skillPresetChip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 4px;
+  padding: 4px 12px;
   background: var(--studio-canvas);
   border: 1px solid var(--studio-rule);
   border-radius: var(--radius-sm, 6px);
@@ -1772,7 +1772,7 @@
   margin-top: 8px;
 }
 .advantageBadges > span {
-  padding: 2px 6px;
+  padding: 2px 8px;
   border: var(--rule-hair) solid var(--studio-rule);
   border-radius: var(--radius-input);
   background: var(--studio-raised);
@@ -1807,8 +1807,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 8px 12px;
   border: var(--rule-hair) solid var(--studio-rule);
   border-radius: 6px;
   background: color-mix(in srgb, var(--color-surface-2) 50%, transparent);
@@ -1825,7 +1825,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   color: var(--studio-ink);
   font-size: 12px;
   font-weight: 700;
@@ -1875,7 +1875,7 @@
   border-radius: inherit;
 }
 .advantageRadarPanel {
-  padding: 10px;
+  padding: 12px;
   border: var(--rule-hair) solid var(--studio-rule);
   border-radius: 6px;
   background: color-mix(in srgb, var(--color-surface-2) 30%, transparent);
@@ -2151,4 +2151,497 @@
     justify-content: space-between;
     padding-top: 0;
   }
+}
+
+/* ───────────────────────────────────────────────────────────────
+ * Character page redesign (2026-12-14, local)
+ * Same language as the main page: neutral ink hierarchy, amber is the
+ * brand point color (selection, focus, 1티어, power curve), mono numbers,
+ * borders on outer cards only. See design.md.
+ * Original file: .design-backup/2026-12-14-main-redesign/character/
+ * ─────────────────────────────────────────────────────────────── */
+.page.page.page {
+  --studio-canvas: #f5f6f7;
+  --studio-surface: #ffffff;
+  --studio-raised: #f0f1f3;
+  --studio-ink: #111418;
+  --studio-secondary: #3d434b;
+  --studio-muted: #646b75;
+  --studio-rule: #e6e8eb;
+  --studio-rule-soft: #eef0f2;
+  --studio-rule-strong: #c9cdd2;
+  --studio-accent: #f5b70a;
+  --studio-accent-hover: #c99400;
+  --studio-accent-soft: #fdf3d7;
+  --studio-control: #c9cdd2;
+  --studio-radius: 16px;
+  --color-accent-foreground: #8a5f00;
+  --cr-accent-line: #e0a600;
+  --color-stat-up: #0e7a3e;
+  --color-stat-down: #b42d22;
+  --cheat-cobalt: #3d434b;
+  --cheat-on-gold: #111418;
+  --cr-mono: var(--font-outlier), "JetBrains Mono", ui-monospace, monospace;
+
+  gap: 1rem;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--studio-canvas);
+  letter-spacing: -0.01em;
+}
+:global([data-theme="dark"]) .page.page.page {
+  --studio-canvas: #0c0e11;
+  --studio-surface: #15181d;
+  --studio-raised: #1d2128;
+  --studio-ink: #f1f3f5;
+  --studio-secondary: #c5cad1;
+  --studio-muted: #959ca6;
+  --studio-rule: #262b33;
+  --studio-rule-soft: #20242b;
+  --studio-rule-strong: #3a414b;
+  --studio-accent: #f5b70a;
+  --studio-accent-hover: #ffc933;
+  --studio-accent-soft: rgb(245 183 10 / 12%);
+  --studio-control: #3a414b;
+  --color-accent-foreground: #f5c84a;
+  --cr-accent-line: #f5b70a;
+  --color-stat-up: #3dd68c;
+  --color-stat-down: #ff7a6e;
+  --cheat-cobalt: #c5cad1;
+  --cheat-on-gold: #111418;
+}
+@media (min-width: 48rem) {
+  .page.page.page {
+    padding: 2rem 1.5rem 48px;
+  }
+}
+
+/* Win rate never gets red/green here: ER win rates are ~10–20%, the
+ * 49/52 tone thresholds paint everything red. Keep tone only for RP. */
+.page .workspace dd[data-tone],
+.page .workspace strong[data-tone]:not(.rpBadge) {
+  color: var(--studio-ink);
+}
+
+/* Tier badges: single-hue ramp (same as main page) */
+.page [data-tier-badge] {
+  min-width: 28px;
+  height: 22px;
+  border-color: transparent;
+  border-radius: 6px;
+  background: var(--studio-raised);
+  box-shadow: none;
+  color: var(--studio-secondary);
+  font-family: var(--cr-mono);
+  font-weight: 700;
+}
+.page [data-tier-badge][data-tier="1"] {
+  background: var(--studio-accent);
+  color: #111418;
+}
+.page [data-tier-badge][data-tier="2"] {
+  background: var(--studio-ink);
+  color: var(--studio-surface);
+}
+.page [data-tier-badge][data-tier="3"] {
+  border: 1.5px solid var(--studio-ink);
+  background: transparent;
+  color: var(--studio-ink);
+}
+.page [data-tier-badge][data-tier="5"] {
+  border: 1px solid var(--studio-rule-strong);
+  background: transparent;
+  color: var(--studio-muted);
+}
+
+/* ── Page intro ─────────────────────────── */
+.page .intro {
+  padding-inline: 2px;
+}
+.page .intro h1 {
+  color: var(--studio-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── Header: identity first, KPIs as a quiet strip ── */
+.page .hero,
+.page .cheatSheet,
+.page .matchupCard,
+.page .powerCard,
+.page .typeSection,
+.page .roleComboCard,
+.page .referenceSection .section,
+.page .referenceSection .radarCard {
+  border: 1px solid var(--studio-rule);
+  border-radius: var(--studio-radius);
+  background: var(--studio-surface);
+  box-shadow: none;
+}
+.page .characterHeader {
+  padding: 16px 16px 1rem;
+}
+.page .heroTop {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+.page .heroIdentity {
+  gap: 12px;
+}
+.page .heroPortrait {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--studio-raised);
+  box-shadow: inset 0 0 0 1px var(--studio-rule);
+}
+.page .heroPortrait > img {
+  border-radius: 16px;
+}
+.heroNameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.page .heroIdentity h2 {
+  color: var(--studio-ink);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.page .heroIdentity .cheatFootnote {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--studio-muted);
+}
+.page .kpiStrip {
+  max-width: 560px;
+}
+.page .kpiStrip > div {
+  padding-inline: 16px;
+  border-left: 1px solid var(--studio-rule);
+}
+.page .kpiStrip dt {
+  font-size: 12px;
+  color: var(--studio-muted);
+}
+.page .kpiStrip dd,
+.page .kpiValue {
+  margin-top: 4px;
+  color: var(--studio-ink);
+  font-family: var(--cr-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Controls: one segmented tier switch + quiet patch select */
+.page .headerControls {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--studio-rule-soft);
+  gap: 8px 12px;
+}
+.page .headerRadioGroup {
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--studio-raised);
+}
+.page .headerOption {
+  min-height: 32px;
+  gap: 4px;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--studio-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.page .headerOption:hover {
+  background: transparent;
+  color: var(--studio-ink);
+}
+.page .headerOption[aria-checked="true"] {
+  border: 0;
+  background: var(--studio-surface);
+  box-shadow:
+    0 1px 2px rgb(17 20 24 / 8%),
+    0 0 0 1px var(--studio-rule);
+  color: var(--color-accent-foreground);
+  font-weight: 700;
+}
+.page .headerOption svg,
+.page .headerOption img {
+  width: 16px;
+  height: 16px;
+}
+.page .patchSelect {
+  min-height: 40px;
+  border: 1px solid var(--studio-rule);
+  border-radius: 12px;
+  padding: 0 12px 0 12px;
+  color: var(--studio-muted);
+  font-size: 12px;
+}
+.page .patchSelect select {
+  height: 40px;
+  color: var(--studio-ink);
+  font-family: var(--cr-mono);
+  font-weight: 700;
+}
+.page .headerOption:focus-visible,
+.page .patchSelect:focus-within {
+  outline: 2px solid var(--cr-accent-line);
+  outline-offset: 2px;
+}
+.page .characterHeader > .cheatFootnote {
+  margin-top: 12px;
+}
+
+/* ── Footnotes: one size, one color ── */
+.page .cheatFootnote,
+.page .compositionScope,
+.page .studioHeading p,
+.page .hint {
+  color: var(--studio-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ── Section headings: clear step above card titles ── */
+.page .studioHeading,
+.page .cheatSectionHeading {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--studio-rule-soft);
+}
+.page .studioHeading h2,
+.page .cheatSectionHeading h2,
+.page .section h2 {
+  color: var(--studio-ink);
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.page .studioHeading h2 svg,
+.page .cheatSectionHeading h2 svg {
+  color: var(--studio-muted);
+}
+.page .cheatSheet h3,
+.page .typeArchetype h3,
+.page .advantageTitle {
+  color: var(--studio-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.page .cheatSheetHeading,
+.page .matchupHeading {
+  margin: 24px 24px 0;
+}
+.page .cheatTraits,
+.page .cheatPath {
+  padding: 16px;
+}
+
+/* ── Trait set: neutral, selection marked by ink ring ── */
+.page .traitCore {
+  border-right: 1px solid var(--studio-rule-soft);
+}
+.page .traitGroup,
+.page .traitGroup[data-branch="secondary"] {
+  border-top: 0;
+  border-radius: 12px;
+  background: var(--studio-raised);
+}
+.page .traitGroup h4 {
+  color: var(--studio-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.page .traitRing {
+  border: 1.5px solid var(--studio-rule);
+  background: var(--studio-surface);
+}
+.page .traitRing[data-active],
+.page .traitGroup[data-branch="secondary"] .traitRing[data-active] {
+  border-color: var(--cr-accent-line);
+  background: var(--studio-surface);
+}
+.page .traitCore .traitRing[data-active] {
+  box-shadow: 0 0 0 4px var(--studio-accent-soft);
+}
+.page .traitStats strong {
+  font-family: var(--cr-mono);
+}
+.page .tacticalIcon {
+  border: 1px solid var(--studio-rule);
+  background: var(--studio-raised);
+  color: var(--studio-ink);
+}
+
+/* Badges */
+.page .goldBadge {
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--studio-accent-soft);
+  color: var(--color-accent-foreground);
+  font-family: var(--cr-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.page .alternativeBadge {
+  border-radius: 8px;
+}
+.page .skillPresetChip {
+  border-radius: 8px;
+  background: transparent;
+}
+.page .skillPresetChip[data-active="true"] {
+  border-color: var(--cr-accent-line);
+  background: var(--studio-accent-soft);
+  color: var(--color-accent-foreground);
+}
+.page .shareText strong,
+.page .masteryBadge strong {
+  color: var(--studio-ink);
+}
+.page .goldDot {
+  background: var(--studio-accent);
+}
+.page .alternativeDot {
+  background: var(--studio-rule-strong);
+}
+.page .presetGroup {
+  border-color: var(--studio-rule-soft);
+  border-radius: 10px;
+  background: transparent;
+}
+
+/* ── Skill matrix: quiet grid, learned steps as ink pills ── */
+.page .skillMatrix {
+  border-spacing: 3px;
+}
+.page .skillMatrix th {
+  color: var(--studio-muted);
+  font-family: var(--cr-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+.page .skillMatrix td {
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--studio-raised);
+  color: transparent;
+}
+.page .skillMatrix td[data-learned] {
+  border: 0;
+  background: var(--studio-ink);
+  color: var(--studio-surface);
+  font-family: var(--cr-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.page .matrixSkillLabel {
+  font-family: var(--cr-mono);
+  font-weight: 700;
+}
+.page .matrixSkillLabel img {
+  border-radius: 5px;
+  outline: 0;
+}
+
+/* Equipment */
+.page .equipmentSection {
+  border-top: 1px solid var(--studio-rule-soft);
+}
+.page .summaryBuildMetrics dd,
+.page .equipmentSection .summaryBuildMetrics dd {
+  color: var(--studio-ink);
+  font-family: var(--cr-mono);
+}
+
+/* ── Power curve: the one place amber stays ── */
+.page .powerCard {
+  padding: 16px;
+}
+.page .powerMetaBadge,
+.page .powerPill {
+  border: 0;
+  border-radius: 8px;
+  background: var(--studio-raised);
+  color: var(--studio-secondary);
+}
+.page .powerPill[data-tone="high"] {
+  border: 0;
+  background: var(--studio-accent-soft);
+  color: var(--color-accent-foreground);
+}
+.page .powerRankTag rect {
+  fill: var(--studio-raised);
+  stroke: none;
+}
+
+/* ── Type / combos: no card-in-card ── */
+.page .typeSection,
+.page .roleComboCard {
+  padding: 16px;
+}
+.page .typeIdentity,
+.page .groupAdvantage {
+  border: 0;
+  border-radius: 12px;
+  background: var(--studio-raised);
+}
+.page .advantageRadarPanel {
+  border: 0;
+  background: var(--studio-surface);
+  border-radius: 10px;
+}
+.page .advantageRadarValue {
+  fill: var(--studio-ink);
+}
+.page .advantageMetric[data-highlighted] {
+  border-color: var(--studio-rule-strong);
+}
+.page .advantageHighlight {
+  background: var(--studio-ink);
+  color: var(--studio-surface);
+}
+.page .peerChip {
+  border-color: transparent;
+  background: var(--studio-surface);
+}
+.page .peerChip:hover,
+.page .roleCapsule:hover {
+  border-color: var(--studio-rule-strong);
+  background: var(--studio-surface);
+}
+.page .roleCapsule {
+  border-radius: 8px;
+}
+.page .signatureList > li:first-child .signatureRank {
+  color: var(--color-accent-foreground);
+}
+.page .signatureRank {
+  font-family: var(--cr-mono);
+}
+.page .rpBadge,
+.page .rpBadge[data-tone="positive"],
+.page .rpBadge[data-tone="negative"] {
+  border: 0;
+  background: transparent;
+  padding-inline: 0;
+  font-family: var(--cr-mono);
+  font-size: 13px;
+}
+.page .studioMore {
+  border-radius: 10px;
 }
