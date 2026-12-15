@@ -3,10 +3,13 @@
 import Image from "next/image";
 import { useState } from "react";
 import { type CharacterRole, getCharacterMiniWebpUrl } from "@/features/character/lib/characterMap";
-import { ChangeTypeBadgeStatic } from "@/features/patches/components/ChangeTypeBadgeStatic";
 import type { ForecastCopy, ForecastRow } from "@/features/patches/lib/forecastAnalysis";
+import type { ObservedTier } from "@/features/patches/lib/server/observedForecastTiers";
+import { TONE_MARK } from "@/features/patches/components/PatchNoteParts";
 import { TIER_DISPLAY_NAMES, TierBadge } from "@/features/rankings/components/TierBadge";
 import type { RouteLocale } from "@/i18n/routing";
+import fa from "./ForecastAnalysis.module.css";
+import pn from "./PatchNotes.module.css";
 
 const filters = ["all", "up", "down"] as const;
 type Filter = (typeof filters)[number];
@@ -48,216 +51,233 @@ const metrics = [
   ["rp", "averageRP", "deltaAverageRP"],
 ] as const;
 
-function deltaTone(value: number) {
-  if (value > 0.005) return "text-emerald-400";
-  if (value < -0.005) return "text-rose-400";
-  return "text-[var(--color-muted-foreground)]";
+function deltaClass(value: number) {
+  if (value > 0.005) return fa.deltaUp;
+  if (value < -0.005) return fa.deltaDown;
+  return fa.deltaFlat;
 }
 
-function movementAccent(movement: number) {
-  if (movement > 0) return "border-s-2 border-s-emerald-400/80";
-  if (movement < 0) return "border-s-2 border-s-rose-400/80";
-  return "";
+function moveKey(movement: number) {
+  return movement > 0 ? "up" : movement < 0 ? "down" : undefined;
+}
+
+/** 티어 범위: 높은 티어 → 낮은 티어 순 숫자 표기 (예: 2~4) */
+function tierRange(row: ForecastRow) {
+  const short = (tier: string) => (TIER_DISPLAY_NAMES[tier] ?? tier).replace(/\D/g, "") || tier;
+  const high = short(row.tierHigh);
+  const low = short(row.tierLow);
+  return high === low ? high : `${high}~${low}`;
+}
+
+const TIER_ORDER = "DCBAS";
+
+function verdictOf(row: ForecastRow, actual: ObservedTier) {
+  if (actual.tier === row.tierMid) return "hit" as const;
+  const value = TIER_ORDER.indexOf(actual.tier);
+  const low = TIER_ORDER.indexOf(row.tierLow);
+  const high = TIER_ORDER.indexOf(row.tierHigh);
+  return value >= Math.min(low, high) && value <= Math.max(low, high)
+    ? ("range" as const)
+    : ("miss" as const);
 }
 
 function ForecastCard({
   row,
   copy,
   locale,
+  actual,
 }: {
   row: ForecastRow;
   copy: ForecastCopy;
   locale: RouteLocale;
+  actual?: ObservedTier;
 }) {
+  const verdict = actual ? verdictOf(row, actual) : null;
   const signed = new Intl.NumberFormat(locale, {
     maximumFractionDigits: 2,
     signDisplay: "exceptZero",
   });
+  const move = moveKey(row.movement);
   return (
-    <article className={`dashboard-panel min-w-0 p-4 ${movementAccent(row.movement)}`}>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,12.5rem)_minmax(0,21.5rem)_minmax(0,1fr)]">
-        <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <Image
-              src={getCharacterMiniWebpUrl(row.characterNum)}
-              alt=""
-              width={40}
-              height={40}
-              className="shrink-0 rounded-md bg-[var(--color-surface-2)]"
-            />
-            <div className="min-w-0">
-              <h2 className="truncate text-base font-bold leading-tight">
-                {row.name}{" "}
-                <span className="text-xs font-medium text-[var(--color-muted-foreground)]">
-                  {row.weapon}
-                </span>
-              </h2>
-              <p className="mt-0.5 text-[11px] tabular-nums text-[var(--color-muted-foreground)]">
-                13.2 {row.prev.totalGames.toLocaleString(locale)} {copy.games}
-              </p>
-            </div>
-          </div>
-          <div
-            className="ml-auto flex flex-col items-end gap-1 lg:ml-0 lg:items-start"
-            aria-label={copy.tier}
-          >
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)]">
-              {copy.tier}
-            </span>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <TierBadge tier={row.prev.tier} format="full" />
-              <span className="text-xs text-[var(--color-muted-foreground)]">→</span>
-              <TierBadge tier={row.tierMid} format="full" />
-              <span className="ml-0.5 text-[11px] text-[var(--color-muted-foreground)]">
-                ({TIER_DISPLAY_NAMES[row.tierLow] ?? row.tierLow}~
-                {TIER_DISPLAY_NAMES[row.tierHigh] ?? row.tierHigh})
-              </span>
-            </div>
-          </div>
+    <article id={`forecast-${row.key}`} className={`${pn.card} ${fa.fcard}`} data-move={move}>
+      <header className={fa.fcardHead}>
+        <span className={pn.portrait} style={{ width: 44, height: 44, borderRadius: 11 }}>
+          <Image
+            src={getCharacterMiniWebpUrl(row.characterNum)}
+            alt=""
+            fill
+            sizes="44px"
+            className="object-cover"
+          />
+        </span>
+        <div className="min-w-0">
+          <h2 className={fa.fcardName}>
+            {row.name} <span>{row.weapon}</span>
+          </h2>
+          <p className={`m-0 ${fa.fcardSample} ${pn.num}`}>
+            13.2 {copy.games} {row.prev.totalGames.toLocaleString(locale)}
+            {actual ? ` · 13.3 ${actual.games.toLocaleString(locale)}` : ""}
+          </p>
         </div>
+        <div className={fa.tierMove} aria-label={copy.tier}>
+          <span className={fa.tierStep}>
+            13.2
+            <TierBadge tier={row.prev.tier} format="full" />
+          </span>
+          <span className={fa.tierArrow} data-move={move} aria-hidden="true">
+            {move === "up" ? "▲" : move === "down" ? "▼" : "→"}
+          </span>
+          <span className={fa.tierStep}>
+            {copy.tier}
+            <TierBadge tier={row.tierMid} format="full" />
+          </span>
+          <span className={`${fa.tierRange} ${pn.num}`} title={`${copy.high}~${copy.low}`}>
+            {copy.tierRangeLabel.replace("{range}", tierRange(row))}
+          </span>
+          {actual && verdict ? (
+            <>
+              <span className={fa.tierDivider} aria-hidden="true" />
+              <span className={fa.tierStep}>
+                {copy.actualTier}
+                <TierBadge tier={actual.tier} format="full" />
+              </span>
+              <span className={fa.verdictPill} data-verdict={verdict}>
+                {verdict === "hit" ? "✓ " : ""}
+                {copy.verdict[verdict]}
+              </span>
+            </>
+          ) : null}
+        </div>
+      </header>
 
-        <section className="rounded-lg border border-[var(--color-border)]/70 bg-[var(--color-surface-2)]/35 px-3 py-2.5 text-xs">
-          <div className="mb-2 grid grid-cols-[minmax(4.75rem,1fr)_auto_auto] items-center gap-x-2 border-b border-[var(--color-border)]/50 pb-1.5 text-[10px] font-semibold">
-            <span className="text-[var(--color-muted-foreground)]">13.2 {copy.previous}</span>
-            <span className="text-right text-[var(--color-accent)]">
-              → 13.3 {copy.expectedMetrics}
-            </span>
-            <span className="min-w-[4.25rem] text-right text-[var(--color-muted-foreground)]">
-              {copy.expectedDelta}
-            </span>
-          </div>
-          <dl className="grid gap-1.5 tabular-nums">
-            {metrics.map(([label, metric, delta]) => {
-              const suffix = metric === "averageRP" ? "" : "%";
-              const deltaSuffix = metric === "averageRP" ? "" : "%p";
-              const d = row.delta[delta];
-              if (metric === "pickRate") {
-                return (
-                  <div
-                    key={metric}
-                    className="grid grid-cols-[minmax(4.75rem,1fr)_auto_auto] items-center gap-x-2 whitespace-nowrap"
-                  >
-                    <dt className="truncate text-[11px] font-medium text-[var(--color-muted-foreground)]">
-                      {copy[label]}
-                    </dt>
-                    <dd className="text-right text-[var(--color-muted-foreground)]">
-                      {row.prev[metric].toFixed(2)}%
-                    </dd>
-                    <dd className="min-w-[4.25rem] text-right text-[11px] text-[var(--color-muted-foreground)]">
-                      —
-                    </dd>
-                  </div>
-                );
-              }
-              return (
-                <div
-                  key={metric}
-                  className="grid grid-cols-[minmax(4.75rem,1fr)_auto_auto] items-center gap-x-2 whitespace-nowrap"
-                >
-                  <dt className="truncate text-[11px] font-medium text-[var(--color-muted-foreground)]">
-                    {copy[label]}
-                  </dt>
-                  <dd className="flex items-center justify-end gap-1.5">
-                    <span className="text-[var(--color-muted-foreground)]">
-                      {row.prev[metric].toFixed(2)}
-                      {suffix}
-                    </span>
-                    <span className="text-[10px] text-[var(--color-muted-foreground)]">→</span>
-                    <span className="font-semibold text-[var(--color-foreground)]">
-                      {row.expected[metric].toFixed(2)}
-                      {suffix}
-                    </span>
-                  </dd>
-                  <dd
-                    className={`min-w-[4.25rem] rounded bg-[var(--color-surface)]/80 px-1.5 py-0.5 text-right text-[11px] font-semibold ${deltaTone(d)}`}
-                  >
-                    {signed.format(d)}
-                    {deltaSuffix}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </section>
-
-        <section className="min-w-0 text-xs">
+      <div className={fa.fcardBody}>
+        <section className={fa.fcardWhy}>
+          <p className={fa.eyebrow}>{copy.forecast}</p>
+          <p className={fa.why}>{row.summary}</p>
           {row.intent && (
-            <div>
-              <p className="mb-1 text-[10px] font-semibold text-[var(--color-muted-foreground)]">
-                {copy.original}
-              </p>
-              <blockquote
-                lang="ko"
-                className="border-s-2 border-[var(--color-accent)] ps-2.5 text-xs leading-5 text-[var(--color-muted-foreground)]"
-              >
-                {row.intent}
-              </blockquote>
-            </div>
+            <blockquote lang="ko" className={fa.intentQuote}>
+              <strong>{copy.original}</strong> {row.intent}
+            </blockquote>
           )}
-          <ul className="mt-2.5 space-y-1">
+          <ul className={fa.fchanges}>
             {row.changes.map((change) => (
-              <li key={change.target} className="flex items-start gap-1.5 text-xs leading-5">
-                <ChangeTypeBadgeStatic type={change.changeType} label={copy[change.changeType]} />
-                <span lang="ko" className="min-w-0">
-                  <span className="text-[var(--color-muted-foreground)]">{change.target}</span>{" "}
-                  <strong className="font-semibold tabular-nums">{change.valueSummary}</strong>
+              <li key={change.target}>
+                <span
+                  className={`${pn.toneText} text-[11px] leading-5`}
+                  data-tone={change.changeType}
+                  aria-label={copy[change.changeType]}
+                  title={copy[change.changeType]}
+                >
+                  {TONE_MARK[change.changeType]}
                 </span>
+                <span lang="ko" className="min-w-0">
+                  {change.target}
+                </span>
+                {change.valueSummary ? (
+                  <span className={fa.fchangeValue}>{change.valueSummary}</span>
+                ) : null}
               </li>
             ))}
           </ul>
         </section>
-      </div>
 
-      <section className="mt-3 grid gap-3 border-t border-[var(--color-border)] pt-3 text-[11px] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className="rounded-lg border border-[var(--color-border)]/50 bg-[var(--color-surface-2)]/30 px-3 py-2.5">
-          <p className="mb-1 text-[10px] font-semibold text-[var(--color-accent)]">
-            {copy.forecast}
-          </p>
-          <p className="text-xs leading-5 text-[var(--color-foreground)]">{row.summary}</p>
-        </div>
-
-        <div className="rounded-lg border border-[var(--color-border)]/50 bg-[var(--color-surface-2)]/30 px-3 py-2.5">
-          <h3 className="mb-1.5 text-[10px] font-semibold text-[var(--color-muted-foreground)]">
-            {copy.factors}
-          </h3>
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            {(
-              [
-                [copy.tier, row.factorGroups.meta, ""],
-                [copy.win, row.factorGroups.win, "%p"],
-                [copy.rp, row.factorGroups.rp, ""],
-              ] as const
-            ).map(([groupLabel, list, unit]) => (
-              <div key={groupLabel} className="min-w-0">
-                <p className="mb-0.5 text-[10px] font-semibold text-[var(--color-muted-foreground)]">
-                  {groupLabel}
-                </p>
-                <ul className="space-y-0.5">
-                  {list.map((factor, idx) => (
-                    <li
-                      key={`${factor.label}-${idx}`}
-                      className="flex items-center justify-between gap-1.5"
-                    >
-                      <span
-                        className="truncate text-[var(--color-muted-foreground)]"
-                        title={factor.label}
-                      >
-                        {factor.label}
+        <section className={fa.fcardMetrics}>
+          {actual ? (
+            <>
+              <div className={`${fa.metricRow} ${fa.metricHead}`} data-compact="">
+                <span />
+                <span>13.2</span>
+                <span>13.3</span>
+              </div>
+              {metrics.map(([label, metric]) => {
+                const suffix = metric === "averageRP" ? "" : "%";
+                const unit = metric === "averageRP" ? "" : "%p";
+                const d = actual[metric] - row.prev[metric];
+                return (
+                  <div key={metric} className={fa.metricRow} data-compact="">
+                    <span className={fa.metricLabel}>{copy[label]}</span>
+                    <span className={fa.metricBefore}>
+                      {row.prev[metric].toFixed(2)}
+                      {suffix}
+                    </span>
+                    <span className={fa.metricCurrent}>
+                      <span className={fa.metricAfter}>
+                        {actual[metric].toFixed(2)}
+                        {suffix}
                       </span>
                       <span
-                        className={`shrink-0 tabular-nums font-semibold ${deltaTone(factor.contribution)}`}
+                        className={`${fa.vsExpected} ${deltaClass(d)}`}
+                        title={copy.actualDelta}
                       >
-                        {signed.format(factor.contribution)}
+                        {signed.format(d)}
                         {unit}
                       </span>
-                    </li>
-                  ))}
-                </ul>
+                    </span>
+                  </div>
+                );
+              })}
+            </>
+          ) : (
+            <>
+              <div className={`${fa.metricRow} ${fa.metricHead}`}>
+                <span />
+                <span>13.2 {copy.previous}</span>
+                <span>13.3 {copy.expectedMetrics}</span>
+                <span>{copy.expectedDelta}</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              {metrics.map(([label, metric, delta]) => {
+                const suffix = metric === "averageRP" ? "" : "%";
+                const isPick = metric === "pickRate";
+                const d = isPick ? null : row.delta[delta];
+                return (
+                  <div key={metric} className={fa.metricRow}>
+                    <span className={fa.metricLabel}>{copy[label]}</span>
+                    <span className={fa.metricBefore}>
+                      {row.prev[metric].toFixed(2)}
+                      {suffix}
+                    </span>
+                    <span className={fa.metricAfter}>
+                      {isPick ? "—" : `${row.expected[metric].toFixed(2)}${suffix}`}
+                    </span>
+                    <span className={d === null ? fa.deltaFlat : deltaClass(d)}>
+                      {d === null
+                        ? "—"
+                        : `${signed.format(d)}${metric === "averageRP" ? "" : "%p"}`}
+                    </span>
+                  </div>
+                );
+              })}
+            </>
+          )}
+          <details className={fa.factors}>
+            <summary>{copy.factors}</summary>
+            <div className={fa.factorGrid}>
+              {(
+                [
+                  [copy.tier, row.factorGroups.meta, ""],
+                  [copy.win, row.factorGroups.win, "%p"],
+                  [copy.rp, row.factorGroups.rp, ""],
+                ] as const
+              ).map(([groupLabel, list, unit]) => (
+                <div key={groupLabel} className="min-w-0">
+                  <p className={fa.eyebrow}>{groupLabel}</p>
+                  <ul>
+                    {list.map((factor, idx) => (
+                      <li key={`${factor.label}-${idx}`}>
+                        <span title={factor.label}>{factor.label}</span>
+                        <span className={`${pn.num} ${deltaClass(factor.contribution)}`}>
+                          {signed.format(factor.contribution)}
+                          {unit}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </details>
+        </section>
+      </div>
     </article>
   );
 }
@@ -266,11 +286,13 @@ export function ForecastBrowser({
   rows,
   copy,
   locale,
+  actuals = null,
 }: {
   rows: ForecastRow[];
   copy: ForecastCopy;
   indirectNames?: string[];
   locale: RouteLocale;
+  actuals?: Record<string, ObservedTier> | null;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
@@ -289,68 +311,28 @@ export function ForecastBrowser({
       (a, b) =>
         sortValue(b, sort) - sortValue(a, sort) || b.expected.metaScore - a.expected.metaScore
     );
-  const control =
-    "min-h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs";
   return (
     <section className="grid min-w-0 gap-3" aria-label={copy.results}>
-      <div className="dashboard-panel sticky top-2 z-10 grid gap-2 px-3.5 py-2.5 shadow-sm backdrop-blur-md">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label={copy.results} className="flex flex-wrap gap-1.5">
-              {filters.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  className="dashboard-tab min-h-9 px-3 py-1 text-xs"
-                  data-active={key === filter || undefined}
-                  aria-pressed={key === filter}
-                  onClick={() => setFilter(key)}
-                >
-                  {copy[key]}
-                </button>
-              ))}
-            </div>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={copy.search}
-              aria-label={copy.search}
-              className={`${control} w-40 sm:w-48`}
-            />
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as Sort)}
-              aria-label={copy.sort}
-              className={control}
+      <div className={fa.toolbar}>
+        <div role="group" aria-label={copy.results} className={fa.inlineSegment}>
+          {filters.map((key) => (
+            <button
+              key={key}
+              type="button"
+              data-tone={key === "all" ? undefined : key}
+              aria-pressed={key === filter}
+              onClick={() => setFilter(key)}
             >
-              {sorts.map((key) => (
-                <option key={key} value={key}>
-                  {copy[key]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <span
-            role="status"
-            className="text-xs font-semibold text-[var(--color-muted-foreground)]"
-          >
-            {copy.results} · {visible.length}
-          </span>
+              {copy[key]}
+            </button>
+          ))}
         </div>
-
-        <div
-          role="group"
-          aria-label={copy.roles.all}
-          className="flex flex-wrap gap-1.5 border-t border-[var(--color-border)]/50 pt-2"
-        >
+        <span className={fa.toolbarDivider} aria-hidden="true" />
+        <div role="group" aria-label={copy.roles.all} className={fa.roleChips}>
           {roleFilters.map((role) => (
             <button
               key={role}
               type="button"
-              className="dashboard-tab min-h-8 px-2.5 py-1 text-xs"
-              data-active={role === roleFilter || undefined}
               aria-pressed={role === roleFilter}
               onClick={() => setRoleFilter(role)}
             >
@@ -358,14 +340,59 @@ export function ForecastBrowser({
             </button>
           ))}
         </div>
+        <div className={fa.toolbarRight}>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={copy.search}
+            aria-label={copy.search}
+            className={fa.toolbarInput}
+          />
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            aria-label={copy.sort}
+            className={fa.toolbarSelect}
+          >
+            {sorts.map((key) => (
+              <option key={key} value={key}>
+                {copy[key]}
+              </option>
+            ))}
+          </select>
+          <span role="status" className={fa.resultCount}>
+            {copy.results} · {visible.length}
+          </span>
+        </div>
       </div>
 
-      <div className="grid gap-3">
+      <div className={fa.cardList}>
         {visible.map((row) => (
-          <ForecastCard key={row.key} row={row} copy={copy} locale={locale} />
+          <ForecastCard
+            key={row.key}
+            row={row}
+            copy={copy}
+            locale={locale}
+            actual={actuals?.[`${row.characterNum}:${row.bestWeapon}`]}
+          />
         ))}
+        {visible.length === 0 ? (
+          <div className={pn.empty}>
+            <p>{copy.empty}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setFilter("all");
+                setRoleFilter("all");
+              }}
+            >
+              {copy.reset}
+            </button>
+          </div>
+        ) : null}
       </div>
-      {!visible.length && <p className="dashboard-panel p-4 text-sm">{copy.empty}</p>}
     </section>
   );
 }

@@ -1041,7 +1041,7 @@ function MetricCard({
 
   return (
     <div
-      className="metric-card flex min-h-[104px] flex-col justify-between gap-2.5 px-3.5 py-3.5 sm:px-4"
+      className="metric-card flex min-h-[104px] flex-col justify-between gap-2 px-3 py-3 sm:px-4"
       data-accent={isAccent ? "true" : undefined}
     >
       <div className={cn("flex h-9 w-9 items-center justify-center rounded-md border", toneClass)}>
@@ -1255,7 +1255,7 @@ function DiamondMetricPanel({
   const hasComparableMetrics = !isPreviewPatch && metric.current != null && metric.previous != null;
 
   return (
-    <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2.5">
+    <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-bold text-[var(--color-foreground)]">
           {copy.card.diamondPlus}
@@ -1266,7 +1266,7 @@ function DiamondMetricPanel({
             : copy.card.pending(displayName)}
         </span>
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-1.5">
+      <div className="mt-2 grid grid-cols-2 gap-1">
         <DiamondMetricStat
           label={copy.card.averageRP}
           value={metric.current ? formatSigned(metric.current.averageRP, 1) : "-"}
@@ -1307,11 +1307,11 @@ function DiamondMetricStat({
   suffix?: string;
 }) {
   return (
-    <div className="min-w-0 rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2 py-1.5">
+    <div className="min-w-0 rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2 py-2">
       <p className="truncate text-[10px] font-semibold text-[var(--color-muted-foreground)]">
         {label}
       </p>
-      <div className="mt-1 flex items-baseline justify-between gap-1.5">
+      <div className="mt-1 flex items-baseline justify-between gap-1">
         <span className="min-w-0 text-[0.95rem] font-bold tabular-nums text-[var(--color-foreground)]">
           {value}
         </span>
@@ -1446,22 +1446,22 @@ function RoleTable({
             <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm tabular-nums">
               <thead>
                 <tr className="bg-[var(--color-surface-2)]">
-                  <th className="border-b border-[var(--color-border)] px-4 py-2.5 text-left text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
+                  <th className="border-b border-[var(--color-border)] px-4 py-3 text-left text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
                     {copy.role.columns[0]}
                   </th>
-                  <th className="border-b border-[var(--color-border)] px-3 py-2.5 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
+                  <th className="border-b border-[var(--color-border)] px-3 py-3 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
                     {copy.role.columns[1]}
                   </th>
-                  <th className="border-b border-[var(--color-border)] px-3 py-2.5 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
+                  <th className="border-b border-[var(--color-border)] px-3 py-3 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
                     {copy.role.columns[2]}
                   </th>
-                  <th className="border-b border-[var(--color-border)] px-3 py-2.5 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
+                  <th className="border-b border-[var(--color-border)] px-3 py-3 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
                     {copy.role.columns[3]}
                   </th>
-                  <th className="border-b border-[var(--color-border)] px-3 py-2.5 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
+                  <th className="border-b border-[var(--color-border)] px-3 py-3 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
                     {copy.role.columns[4]}
                   </th>
-                  <th className="border-b border-[var(--color-border)] px-4 py-2.5 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
+                  <th className="border-b border-[var(--color-border)] px-4 py-3 text-right text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
                     {copy.role.columns[5]}
                   </th>
                 </tr>
@@ -1469,26 +1469,26 @@ function RoleTable({
               <tbody>
                 {roles.map((role, index) => (
                   <tr key={role.role} className={index === 0 ? "data-table-highlight" : undefined}>
-                    <th className="border-b border-[var(--color-border)]/30 px-4 py-2.5 text-left font-semibold text-[var(--color-foreground)]">
+                    <th className="border-b border-[var(--color-border)]/30 px-4 py-3 text-left font-semibold text-[var(--color-foreground)]">
                       {getRoleLabel(locale, role.role)}
                     </th>
-                    <td className="border-b border-[var(--color-border)]/30 px-3 py-2.5 text-right font-semibold text-[var(--color-foreground)]">
+                    <td className="border-b border-[var(--color-border)]/30 px-3 py-3 text-right font-semibold text-[var(--color-foreground)]">
                       {formatSigned(role.averageRP, 1)}
                     </td>
-                    <td className="border-b border-[var(--color-border)]/30 px-3 py-2.5 text-right">
+                    <td className="border-b border-[var(--color-border)]/30 px-3 py-3 text-right">
                       {role.deltaAverageRP == null ? (
                         <span className="text-[var(--color-muted-foreground)]">-</span>
                       ) : (
                         <DeltaBadge value={role.deltaAverageRP} />
                       )}
                     </td>
-                    <td className="border-b border-[var(--color-border)]/30 px-3 py-2.5 text-right text-[var(--color-muted-foreground)]">
+                    <td className="border-b border-[var(--color-border)]/30 px-3 py-3 text-right text-[var(--color-muted-foreground)]">
                       {formatPercent(role.winRate)}
                     </td>
-                    <td className="border-b border-[var(--color-border)]/30 px-3 py-2.5 text-right text-[var(--color-muted-foreground)]">
+                    <td className="border-b border-[var(--color-border)]/30 px-3 py-3 text-right text-[var(--color-muted-foreground)]">
                       {formatPercent(role.top3Rate)}
                     </td>
-                    <td className="border-b border-[var(--color-border)]/30 px-4 py-2.5 text-right text-[var(--color-muted-foreground)]">
+                    <td className="border-b border-[var(--color-border)]/30 px-4 py-3 text-right text-[var(--color-muted-foreground)]">
                       {formatNumber(role.totalGames)}
                     </td>
                   </tr>
@@ -1620,7 +1620,7 @@ function CharacterSection({
           {copy.sectionCount(entries.length)}
         </span>
       </div>
-      <div className="mt-4 flex flex-col gap-5">
+      <div className="mt-4 flex flex-col gap-6">
         {groups.map((group) => (
           <div key={group.role} className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-2">
@@ -1716,8 +1716,8 @@ export default async function PatchAnalysisPage({
   const hasCurrentSample = data.totalMatches > 0;
 
   return (
-    <main className="page-shell flex flex-col gap-5 lg:gap-6">
-      <section className="dashboard-panel px-4 py-4 lg:px-5">
+    <main className="page-shell flex flex-col gap-6 lg:gap-6">
+      <section className="dashboard-panel px-4 py-4 lg:px-4">
         <div
           className={cn(
             "grid gap-3",
@@ -1725,7 +1725,7 @@ export default async function PatchAnalysisPage({
           )}
         >
           <div className="flex flex-col justify-center">
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="dashboard-kicker">{copy.kicker}</span>
               <span className="text-xs font-medium text-[var(--color-muted-foreground)]">
                 {data.previousPatch} → {data.currentPatch}
@@ -1749,7 +1749,7 @@ export default async function PatchAnalysisPage({
               </p>
             ) : null}
 
-            <nav className="mt-5 flex flex-wrap gap-2" aria-label={copy.navAria}>
+            <nav className="mt-6 flex flex-wrap gap-2" aria-label={copy.navAria}>
               <Link
                 className="dashboard-tab"
                 href={localizeRoutePath(`/patches/${data.currentPatch}`, locale)}
@@ -1827,7 +1827,7 @@ export default async function PatchAnalysisPage({
           <p className="mt-2 text-sm leading-6 text-[var(--color-muted-foreground)]">
             {previewCopy.caution}
           </p>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-[var(--color-accent-foreground)]">
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[var(--color-accent-foreground)]">
             {isPreviewPatch ? (
               <Link
                 href={localizeRoutePath(
@@ -1868,7 +1868,7 @@ export default async function PatchAnalysisPage({
             showDescription={showDescriptions}
           />
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid gap-6 xl:grid-cols-2">
             <DeltaRanking
               title={copy.rankingUp}
               entries={data.rising}
