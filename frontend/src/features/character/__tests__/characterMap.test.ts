@@ -5,6 +5,7 @@ import sitemap from "@/app/sitemap";
 import { CHARACTER_CODES } from "@/features/character/components/constants";
 import {
   buildFallbackMap,
+  getCharacterHalfImageUrl,
   getCharacterImageUrl,
   getCharacterMiniWebpUrl,
   getCharacterName,
@@ -25,6 +26,14 @@ describe("current character roster", () => {
     }
     expect(getCharacterMiniWebpUrl(-1)).toBe(getCharacterImageUrl(-1));
     expect(getCharacterMiniWebpUrl(-1)).toBe("/characters/placeholder.png");
+  });
+
+  it("serves an existing Half portrait for every character, falling back to Mini when missing", () => {
+    for (const code of CHARACTER_CODES) {
+      const url = decodeURIComponent(getCharacterHalfImageUrl(code));
+      expect(existsSync(join(process.cwd(), "public", url)), url).toBe(true);
+    }
+    expect(getCharacterHalfImageUrl(89)).toBe(getCharacterImageUrl(89));
   });
 
   it("registers Lucia with her static name and portraits", () => {
