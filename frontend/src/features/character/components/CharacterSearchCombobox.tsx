@@ -209,7 +209,7 @@ export function CharacterSearchCombobox({
           onKeyDown={handleKeyDown}
           placeholder={t(searchByWeapon ? "withWeapons.placeholder" : "placeholder")}
           className={cn(
-            "w-full rounded-md border bg-[var(--color-surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--color-foreground)] sm:py-3",
+            "w-full rounded-md border bg-[var(--color-surface)] py-3 pl-10 pr-4 text-sm text-[var(--color-foreground)] sm:py-3",
             "placeholder:text-[var(--color-muted-foreground)]",
             "outline-none",
             open
@@ -248,7 +248,7 @@ export function CharacterSearchCombobox({
                 }}
                 onMouseEnter={() => setHighlightIndex(index)}
                 className={cn(
-                  "flex min-h-[48px] w-full items-center gap-3 px-3 py-2.5 text-left text-sm sm:min-h-0 sm:py-2",
+                  "flex min-h-[48px] w-full items-center gap-3 px-3 py-3 text-left text-sm sm:min-h-0 sm:py-2",
                   option.code === activeCode && "bg-[var(--color-surface-2)]",
                   highlightIndex === index
                     ? "bg-[var(--color-surface-2)] text-[var(--color-foreground)]"

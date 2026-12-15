@@ -70,7 +70,7 @@ export function PatchComparisonTab({
       ) : null}
       {/* 멀티 패치 트렌드 차트 */}
       {chartData.length < 2 ? (
-        <div className="flex flex-col items-center gap-2 py-5 sm:py-6 text-[var(--color-muted-foreground)]">
+        <div className="flex flex-col items-center gap-2 py-4 sm:py-6 text-[var(--color-muted-foreground)]">
           <BarChart2 className="h-8 w-8 opacity-40" />
           <p className="text-[13px]">{t("notEnoughData")}</p>
           <p className="text-xs">{t("minTwoPatches")}</p>
@@ -96,13 +96,13 @@ export function PatchComparisonTab({
           <table className="w-full text-xs min-w-[280px]">
             <thead>
               <tr className="border-b border-[var(--color-border)] text-[var(--color-muted-foreground)]">
-                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-left text-xs font-medium">
+                <th className="px-2 sm:px-3 py-2 sm:py-2 text-left text-xs font-medium">
                   {t("patch")}
                 </th>
-                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-right text-xs font-medium">
+                <th className="px-2 sm:px-3 py-2 sm:py-2 text-right text-xs font-medium">
                   {t("averageRp")}
                 </th>
-                <th className="px-2 sm:px-3 py-1.5 sm:py-2 text-right text-xs font-medium">
+                <th className="px-2 sm:px-3 py-2 sm:py-2 text-right text-xs font-medium">
                   {t("winRate")}
                 </th>
               </tr>
@@ -119,20 +119,20 @@ export function PatchComparisonTab({
                       isCurrent && "bg-[var(--color-surface-2)]"
                     )}
                   >
-                    <td className="px-2 sm:px-3 py-1.5 text-left text-xs font-medium text-[var(--color-foreground)]">
+                    <td className="px-2 sm:px-3 py-2 text-left text-xs font-medium text-[var(--color-foreground)]">
                       {patch}
                       {isCurrent && (
-                        <span className="ml-1 sm:ml-1.5 rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1 py-0.5 text-[10px] text-[var(--color-muted-foreground)]">
+                        <span className="ml-1 sm:ml-2 rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1 py-0.5 text-[10px] text-[var(--color-muted-foreground)]">
                           {t("current")}
                         </span>
                       )}
                     </td>
-                    <td className="px-2 sm:px-3 py-1.5 text-right font-mono text-xs font-medium text-[var(--color-foreground)]">
+                    <td className="px-2 sm:px-3 py-2 text-right font-mono text-xs font-medium text-[var(--color-foreground)]">
                       {d ? d.averageRP.toFixed(1) : "—"}
                     </td>
                     <td
                       className={cn(
-                        "px-2 sm:px-3 py-1.5 text-right font-mono text-xs font-medium",
+                        "px-2 sm:px-3 py-2 text-right font-mono text-xs font-medium",
                         !d
                           ? "text-[var(--color-muted-foreground)]"
                           : d.winRate > 12.5

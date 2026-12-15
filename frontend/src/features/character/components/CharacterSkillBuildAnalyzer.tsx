@@ -89,7 +89,7 @@ function SkillOrderPanel({
         </div>
       ) : (
         <div className="flex flex-1 flex-col">
-          <div className="hidden grid-cols-[minmax(174px,0.6fr)_minmax(0,1.65fr)_minmax(118px,0.45fr)] gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/30 px-3 py-1.5 text-xs font-medium text-[var(--color-muted-foreground)] md:grid">
+          <div className="hidden grid-cols-[minmax(174px,0.6fr)_minmax(0,1.65fr)_minmax(118px,0.45fr)] gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/30 px-3 py-2 text-xs font-medium text-[var(--color-muted-foreground)] md:grid">
             <span>{t("labels.masterOrder")}</span>
             <span>{t("labels.levelOrder")}</span>
             <span>{t("labels.performance")}</span>
@@ -177,7 +177,7 @@ function SkillOrderPanel({
                             key={`${skillCode}-${stepIndex}`}
                             title={`${stepIndex + 1}. ${name}`}
                             className={cn(
-                              "flex h-7 min-w-7 items-center justify-center rounded-md border px-1.5 text-[11px] font-semibold tabular-nums",
+                              "flex h-7 min-w-7 items-center justify-center rounded-md border px-2 text-[11px] font-semibold tabular-nums",
                               mastered
                                 ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-surface)]"
                                 : slot === "R"
@@ -237,7 +237,7 @@ function SkillOrderPanel({
                 type="button"
                 aria-expanded={showAll}
                 onClick={() => setShowAll((current) => !current)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-[11px] font-semibold text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                className="flex w-full items-center justify-center gap-1 rounded-md px-3 py-2 text-[11px] font-semibold text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 {showAll
                   ? tierRankingT("collapse")
@@ -329,7 +329,7 @@ export function TacticalSkillPanel({
                   key={skill.code}
                   className="flex min-w-0 flex-col justify-center gap-2 px-3 py-3 md:min-h-24"
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex min-w-0 items-center gap-2">
                     <TacticalSkillIcon code={groupCode} />
                     <div className="min-w-0">
                       <h5 className="text-xs font-semibold break-words text-[var(--color-foreground)]">
@@ -389,7 +389,7 @@ export function TacticalSkillPanel({
                 type="button"
                 aria-expanded={showAll}
                 onClick={() => setShowAll((current) => !current)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-[11px] font-semibold text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                className="flex w-full items-center justify-center gap-1 rounded-md px-3 py-2 text-[11px] font-semibold text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-surface-2)] hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 {showAll
                   ? tierRankingT("collapse")

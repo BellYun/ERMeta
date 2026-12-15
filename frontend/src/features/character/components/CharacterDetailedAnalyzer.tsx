@@ -458,7 +458,7 @@ export function CharacterDetailedAnalyzer({
             )}
           </div>
         ) : (
-          <div className="metric-card p-5 text-center text-sm text-[var(--color-muted-foreground)]">
+          <div className="metric-card p-4 text-center text-sm text-[var(--color-muted-foreground)]">
             {t("empty.itemBuilds")}
           </div>
         )}

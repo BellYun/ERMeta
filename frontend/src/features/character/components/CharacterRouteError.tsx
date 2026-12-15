@@ -33,13 +33,13 @@ export default function CharacterError({
       <div className="flex items-center gap-3 mt-2">
         <button
           onClick={reset}
-          className="dashboard-tab inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium"
+          className="dashboard-tab inline-flex items-center gap-1 px-4 py-2 text-sm font-medium"
           data-active="true"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           {t("retry")}
         </button>
-        <Link href="/" className="dashboard-tab inline-flex items-center gap-1.5 px-4 py-2 text-sm">
+        <Link href="/" className="dashboard-tab inline-flex items-center gap-1 px-4 py-2 text-sm">
           <ArrowLeft className="h-3.5 w-3.5" />
           {t("home")}
         </Link>
