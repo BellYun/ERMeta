@@ -85,8 +85,8 @@
   --space-sm: 0.75rem;
   --space-md: 1rem;
   --space-lg: 1.5rem;
-  --space-xl: 2.5rem;
-  --space-2xl: 4rem;
+  --space-xl: 2rem; /* spacing system: 40→32 (2026-12-15) */
+  --space-2xl: 3rem; /* 64→48 */
   --space-3xl: 6rem;
   --space-4xl: 9rem;
 

@@ -157,18 +157,18 @@ export function RoleStrengthBlock({
             <table className="w-full min-w-[860px] border-separate border-spacing-0 text-xs tabular-nums sm:min-w-[940px] sm:text-sm xl:min-w-[1040px]">
               <thead>
                 <tr className="bg-[var(--color-surface-2)]">
-                  <th className="sticky left-0 z-10 border-b border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 py-2.5 text-left text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
+                  <th className="sticky left-0 z-10 border-b border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 py-3 text-left text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]">
                     직업군
                   </th>
                   {patches.map((patch) => (
                     <th
                       key={patch}
-                      className="border-b border-[var(--color-border)] px-2 py-2.5 text-center text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]"
+                      className="border-b border-[var(--color-border)] px-2 py-3 text-center text-[10px] font-bold uppercase text-[var(--color-muted-foreground)]"
                     >
                       {patch}
                     </th>
                   ))}
-                  <th className="border-b border-l border-[var(--color-accent)] bg-[var(--color-accent-muted)] px-3 py-2.5 text-center text-[10px] font-bold uppercase text-[var(--color-accent-foreground)]">
+                  <th className="border-b border-l border-[var(--color-accent)] bg-[var(--color-accent-muted)] px-3 py-3 text-center text-[10px] font-bold uppercase text-[var(--color-accent-foreground)]">
                     시즌
                   </th>
                 </tr>
@@ -176,7 +176,7 @@ export function RoleStrengthBlock({
               <tbody>
                 {roleStats.map(({ role, perPatch, season }) => (
                   <tr key={role}>
-                    <th className="sticky left-0 z-10 border-b border-[var(--color-border)]/30 bg-[var(--color-surface)] px-3 py-2.5 text-left font-semibold text-[var(--color-foreground)]">
+                    <th className="sticky left-0 z-10 border-b border-[var(--color-border)]/30 bg-[var(--color-surface)] px-3 py-3 text-left font-semibold text-[var(--color-foreground)]">
                       {role}
                     </th>
                     {perPatch.map(({ patch, stat }) => (
@@ -221,7 +221,7 @@ function RoleTierButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "rounded px-3 py-1.5 text-xs font-bold transition-colors",
+        "rounded px-3 py-2 text-xs font-bold transition-colors",
         active
           ? "bg-[var(--color-accent-muted)] text-[var(--color-accent-foreground)] shadow-sm"
           : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
@@ -321,7 +321,7 @@ function RoleCell({
     return (
       <td
         className={cn(
-          "border-b border-[var(--color-border)]/30 px-2 py-2.5 text-center text-[var(--color-muted-foreground)]/40",
+          "border-b border-[var(--color-border)]/30 px-2 py-3 text-center text-[var(--color-muted-foreground)]/40",
           isSeason && "border-l border-[var(--color-border)]"
         )}
       >
@@ -345,7 +345,7 @@ function RoleCell({
   return (
     <td
       className={cn(
-        "border-b border-[var(--color-border)]/30 px-2 py-2.5 text-center font-semibold",
+        "border-b border-[var(--color-border)]/30 px-2 py-3 text-center font-semibold",
         isSeason && "border-l border-[var(--color-accent)]"
       )}
       style={{ backgroundColor }}

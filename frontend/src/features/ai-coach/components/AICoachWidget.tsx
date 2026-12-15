@@ -144,7 +144,7 @@ function AICoachPanel() {
               onChange={(event) => setNicknameDraft(event.target.value)}
               placeholder={copy.nickname}
               maxLength={AI_COACH_NICKNAME_MAX_LENGTH}
-              className="min-w-0 flex-1 rounded bg-zinc-800 px-3 py-1.5 text-xs text-white placeholder-zinc-400 focus-visible:outline-cyan-500"
+              className="min-w-0 flex-1 rounded bg-zinc-800 px-3 py-2 text-xs text-white placeholder-zinc-400 focus-visible:outline-cyan-500"
             />
             <button
               type="submit"
@@ -229,13 +229,13 @@ function AICoachPanel() {
               placeholder={copy.question}
               maxLength={AI_COACH_MESSAGE_MAX_LENGTH}
               disabled={isBusy}
-              className="min-w-0 flex-1 rounded bg-zinc-800 px-3 py-1.5 text-xs text-white placeholder-zinc-400 focus-visible:outline-cyan-500 disabled:opacity-50"
+              className="min-w-0 flex-1 rounded bg-zinc-800 px-3 py-2 text-xs text-white placeholder-zinc-400 focus-visible:outline-cyan-500 disabled:opacity-50"
             />
             {isBusy ? (
               <button
                 type="button"
                 onClick={stop}
-                className="rounded bg-zinc-700 px-3 py-1.5 text-xs font-medium hover:bg-zinc-600"
+                className="rounded bg-zinc-700 px-3 py-2 text-xs font-medium hover:bg-zinc-600"
               >
                 {copy.stop}
               </button>
@@ -243,7 +243,7 @@ function AICoachPanel() {
               <button
                 type="submit"
                 disabled={!input.trim()}
-                className="rounded bg-cyan-700 px-3 py-1.5 text-xs font-medium hover:bg-cyan-600 disabled:opacity-50"
+                className="rounded bg-cyan-700 px-3 py-2 text-xs font-medium hover:bg-cyan-600 disabled:opacity-50"
               >
                 {copy.send}
               </button>

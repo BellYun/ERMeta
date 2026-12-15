@@ -412,7 +412,7 @@
 }
 .portraits img {
   width: 36px;
-  height: 36px;
+  height: 32px;
   flex-shrink: 0;
   border: 1px solid var(--studio-rule);
   border-radius: var(--lab-radius-slot);
@@ -635,7 +635,7 @@
 }
 .memberLink > img {
   width: 36px;
-  height: 36px;
+  height: 32px;
   flex-shrink: 0;
   border: 1px solid var(--studio-rule);
   border-radius: var(--lab-radius-slot);

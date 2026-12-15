@@ -64,11 +64,11 @@ function GroupSection({ group, characters, query }: GroupSectionProps) {
           </span>
         ))}
       </div>
-      <div className="flex flex-col gap-5 border-l border-[var(--color-border)] pl-3 sm:pl-4">
+      <div className="flex flex-col gap-6 border-l border-[var(--color-border)] pl-3 sm:pl-4">
         {internalRoles.map((internalRole) => (
           <div
             key={`${internalRole.label}::${internalRole.reason}`}
-            className="flex flex-col gap-2.5"
+            className="flex flex-col gap-2"
           >
             <div>
               <div className="flex flex-wrap items-center gap-2">

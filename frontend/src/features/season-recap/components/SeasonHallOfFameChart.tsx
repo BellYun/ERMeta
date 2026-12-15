@@ -183,13 +183,13 @@ function RPTooltip({
       {datum.patchChanges?.length ? (
         <div className="mt-2 border-t border-[var(--color-border)] pt-2">
           <p className="text-[10px] font-bold text-[var(--color-foreground)]">패치 내역</p>
-          <ul className="mt-1.5 space-y-1.5">
+          <ul className="mt-2 space-y-1">
             {datum.patchChanges.map((change, index) => (
               <li
                 key={`${change.changeType}-${change.target}-${index}`}
                 className="rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] p-2"
               >
-                <div className="flex items-start gap-1.5">
+                <div className="flex items-start gap-1">
                   <PatchChangeBadge changeType={change.changeType} />
                   <p className="min-w-0 text-[10px] font-semibold leading-4 text-[var(--color-foreground)]">
                     {change.target}
@@ -221,7 +221,7 @@ function PatchChangeBadge({ changeType }: { changeType: RecapPatchChange["change
   return (
     <span
       className={cn(
-        "shrink-0 rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[9px] font-bold",
+        "shrink-0 rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 text-[9px] font-bold",
         config.className
       )}
     >
