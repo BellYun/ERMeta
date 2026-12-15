@@ -185,7 +185,7 @@ function HeroMetricCard({
   return (
     <div
       className={cn(
-        "metric-card flex min-h-[96px] flex-col gap-3 px-3.5 py-3.5 sm:min-h-[112px] sm:px-4",
+        "metric-card flex min-h-[96px] flex-col gap-3 px-3 py-3 sm:min-h-[112px] sm:px-4",
         className
       )}
       data-accent={isAccent ? "true" : undefined}
@@ -235,12 +235,12 @@ function SeasonRecapSectionNav({ seasonNumber }: { seasonNumber: number }) {
         </span>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--color-border)] pt-3">
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--color-border)] pt-3">
         {RECAP_SECTION_LINKS.map((item) => (
           <a
             key={item.href}
             href={item.href}
-            className="group inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-accent-foreground)]"
+            className="group inline-flex items-center gap-1 text-xs font-bold text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-accent-foreground)]"
           >
             <span className="font-mono text-[9px] text-[var(--color-accent-foreground)]">
               {item.index}
@@ -270,7 +270,7 @@ export default async function SeasonRecapPage({
 
   if (patches.length === 0) {
     return (
-      <main className="page-shell flex flex-col gap-5 lg:gap-6">
+      <main className="page-shell flex flex-col gap-6 lg:gap-6">
         <section className="dashboard-panel p-8 text-center">
           <h1 className="dashboard-section-title text-xl font-bold text-[var(--color-foreground)]">
             {copy.emptyTitle}
@@ -287,15 +287,15 @@ export default async function SeasonRecapPage({
   const totalMatches = seasonTop.reduce((sum, row) => sum + row.totalGames, 0);
 
   return (
-    <main className="page-shell flex flex-col gap-5 lg:gap-6">
+    <main className="page-shell flex flex-col gap-6 lg:gap-6">
       <section
         id="season-recap-summary"
-        className="dashboard-panel scroll-mt-24 px-4 py-4 lg:scroll-mt-20 lg:px-5"
+        className="dashboard-panel scroll-mt-24 px-4 py-4 lg:scroll-mt-20 lg:px-4"
       >
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1.08fr)_minmax(340px,0.92fr)]">
           <div className="flex flex-col justify-center">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-muted-foreground)]">
                 <Trophy className="h-3.5 w-3.5" strokeWidth={2} />
                 {copy.kicker}
               </span>
@@ -311,13 +311,13 @@ export default async function SeasonRecapPage({
               {copy.title}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-foreground)] sm:text-sm">
-              <span className="rounded border border-[var(--color-accent)] bg-[var(--color-accent-muted)] px-2.5 py-1 font-semibold text-[var(--color-accent-foreground)]">
+              <span className="rounded border border-[var(--color-accent)] bg-[var(--color-accent-muted)] px-3 py-1 font-semibold text-[var(--color-accent-foreground)]">
                 {copy.trackedPatches} {copy.trackedPatchesValue(patches.length)}
               </span>
-              <span className="rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1">
+              <span className="rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1">
                 {copy.trackedCombos} {copy.trackedCombosValue(formatMetricNumber(trackedCombos))}
               </span>
-              <span className="rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-1">
+              <span className="rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1">
                 {copy.totalSample} {copy.totalSampleValue(formatMetricNumber(totalMatches))}
               </span>
             </div>

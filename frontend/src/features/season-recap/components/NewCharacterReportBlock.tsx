@@ -257,7 +257,7 @@ function PatchTrend({ report, benchmarks }: { report: CharacterReport; benchmark
   );
 
   return (
-    <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5">
+    <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] p-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h3 className="text-sm font-bold text-[var(--color-foreground)]">
@@ -268,10 +268,10 @@ function PatchTrend({ report, benchmarks }: { report: CharacterReport; benchmark
           </p>
         </div>
         <div className="flex items-center gap-3 text-[9px] font-semibold text-[var(--color-muted-foreground)]">
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 rounded-sm bg-[var(--color-accent)]" /> 다이아+
           </span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 rounded-sm bg-[var(--color-success)]" /> 미스릴+
           </span>
         </div>
@@ -342,7 +342,7 @@ function TierSeasonHeader({ series }: { series: TierPerformanceSeries }) {
         </span>
       </div>
       {series.scope ? (
-        <div className="mt-1.5 flex items-baseline gap-2">
+        <div className="mt-2 flex items-baseline gap-2">
           <strong className="text-sm tabular-nums text-[var(--color-foreground)]">
             {formatRp(series.scope.averageRP)} RP
           </strong>
@@ -351,7 +351,7 @@ function TierSeasonHeader({ series }: { series: TierPerformanceSeries }) {
           </span>
         </div>
       ) : (
-        <p className="mt-1.5 text-[10px] text-[var(--color-muted-foreground)]">표본 없음</p>
+        <p className="mt-2 text-[10px] text-[var(--color-muted-foreground)]">표본 없음</p>
       )}
     </div>
   );
@@ -385,7 +385,7 @@ function PatchTierCell({
       <div className="grid grid-cols-[minmax(0,1fr)_74px] gap-2">
         <div
           className={cn(
-            "rounded border px-2.5 py-2",
+            "rounded border px-3 py-2",
             rpDelta == null
               ? "border-[var(--color-border)] bg-[var(--color-surface-2)]"
               : rpDelta >= 0
@@ -417,7 +417,7 @@ function PatchTierCell({
         </div>
       </div>
 
-      <div className="mt-2.5 space-y-2">
+      <div className="mt-3 space-y-2">
         <RpComparisonBar
           label="실험체 RP"
           value={stat.averageRP}
@@ -453,7 +453,7 @@ function RpComparisonBar({
   const width = value == null ? 0 : Math.max((Math.abs(value) / maxAbsRp) * 50, 1.5);
 
   return (
-    <div className="grid grid-cols-[54px_minmax(0,1fr)_48px] items-center gap-1.5">
+    <div className="grid grid-cols-[54px_minmax(0,1fr)_48px] items-center gap-1">
       <span className="text-[8px] font-semibold text-[var(--color-muted-foreground)]">{label}</span>
       <div className="relative h-2 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
         <span className="absolute inset-y-0 left-1/2 w-px bg-[var(--color-muted-foreground)]/45" />
@@ -490,13 +490,13 @@ function PatchChangeStrip({
 }) {
   return (
     <div className="grid grid-cols-[58px_minmax(0,1fr)] border-t border-[var(--color-border)] bg-[var(--color-accent-muted)]/35">
-      <div className="flex flex-col items-center justify-center border-r border-[var(--color-border)] px-1.5 py-3">
+      <div className="flex flex-col items-center justify-center border-r border-[var(--color-border)] px-2 py-3">
         <span className="text-[8px] font-bold text-[var(--color-accent-foreground)]">변경</span>
         <span className="mt-1 font-mono text-[8px] text-[var(--color-muted-foreground)]">
           {note.patch}
         </span>
       </div>
-      <div className="px-3 py-2.5">
+      <div className="px-3 py-3">
         <div className="flex items-center justify-between gap-3">
           <p className="text-[9px] font-bold text-[var(--color-foreground)]">
             PATCH {note.patch} 밸런스 변경
@@ -505,12 +505,12 @@ function PatchChangeStrip({
             {note.changes.length}건
           </span>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
+        <div className="mt-2 grid grid-cols-2 gap-1">
           {reactions.map((reaction) => (
             <div
               key={reaction.key}
               className={cn(
-                "flex items-center justify-between gap-2 rounded border px-2 py-1.5",
+                "flex items-center justify-between gap-2 rounded border px-2 py-2",
                 reaction.value == null
                   ? "border-[var(--color-border)] bg-[var(--color-surface)]/70"
                   : reaction.value >= 0
@@ -536,13 +536,13 @@ function PatchChangeStrip({
             </div>
           ))}
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
+        <div className="mt-2 grid grid-cols-2 gap-1">
           {note.changes.map((change, index) => (
             <div
               key={`${note.patch}-${change.target}-${index}`}
-              className="min-w-0 rounded border border-[var(--color-border)]/60 bg-[var(--color-surface)]/75 px-2 py-1.5"
+              className="min-w-0 rounded border border-[var(--color-border)]/60 bg-[var(--color-surface)]/75 px-2 py-2"
             >
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1">
                 <ChangeTypeBadgeStatic
                   type={change.changeType}
                   label={CHANGE_LABELS[change.changeType]}
@@ -598,7 +598,7 @@ function CharacterReportCard({
         </div>
         <Link
           href={`/character/${report.code}?weapon=${report.entry.bestWeapon}`}
-          className="dashboard-tab shrink-0 gap-1 px-2.5 py-1.5 text-[10px]"
+          className="dashboard-tab shrink-0 gap-1 px-3 py-2 text-[10px]"
         >
           상세
           <ArrowRight className="h-3 w-3" strokeWidth={2} />
@@ -662,7 +662,7 @@ export function NewCharacterReportBlock({
   return (
     <>
       <CharacterComparison reports={reports} />
-      <section className="grid gap-5 lg:gap-6">
+      <section className="grid gap-6 lg:gap-6">
         {reports.map((report) => (
           <CharacterReportCard key={report.code} report={report} benchmarks={benchmarks} />
         ))}

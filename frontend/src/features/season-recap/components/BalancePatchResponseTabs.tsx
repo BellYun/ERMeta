@@ -32,7 +32,7 @@ export function BalancePatchResponseTabs({ groups }: { groups: PatchResponseGrou
 
   return (
     <div>
-      <div className="mb-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-1.5">
+      <div className="mb-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-2">
         <div
           className="grid grid-cols-3 gap-1 sm:grid-cols-6"
           role="tablist"
@@ -75,8 +75,8 @@ function PatchResponseCard({ group }: { group: PatchResponseGroup }) {
       role="tabpanel"
       className="overflow-visible rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-3.5 py-3 sm:px-4">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border)] px-3 py-3 sm:px-4">
+        <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] text-[var(--color-accent-foreground)]">
             <CalendarRange className="h-4 w-4" />
           </span>
@@ -89,12 +89,12 @@ function PatchResponseCard({ group }: { group: PatchResponseGroup }) {
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2.5 py-1 text-[8px] font-semibold tabular-nums text-[var(--color-muted-foreground)]">
+        <span className="shrink-0 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-2)] px-3 py-1 text-[8px] font-semibold tabular-nums text-[var(--color-muted-foreground)]">
           분석 대상 {group.totalResponses}개
         </span>
       </div>
 
-      <div className="grid gap-3 p-3 sm:grid-cols-2 sm:p-3.5">
+      <div className="grid gap-3 p-3 sm:grid-cols-2 sm:p-3">
         <ResponseTierList label="다이아+" entries={group.diamondPlus} />
         <ResponseTierList label="미스릴+" entries={group.mithrilPlus} />
       </div>
@@ -106,7 +106,7 @@ function ResponseTierList({ label, entries }: { label: string; entries: TierPatc
   const visibleCount = entries.buffs.length + entries.nerfs.length;
 
   return (
-    <div className="min-w-0 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] p-2.5 sm:p-3">
+    <div className="min-w-0 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3 sm:p-3">
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-[10px] font-bold text-[var(--color-foreground)]">{label}</p>
         <span className="text-[8px] tabular-nums text-[var(--color-muted-foreground)]">
@@ -134,8 +134,8 @@ function ResponseDirectionList({
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
           <span className={cn("h-1.5 w-1.5 rounded-full", toneClass)} />
           <p className="text-[9px] font-bold text-[var(--color-foreground)]">{label} 반응</p>
         </div>
@@ -143,11 +143,11 @@ function ResponseDirectionList({
           TOP {entries.length}
         </span>
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         {entries.length > 0 ? (
           entries.map((entry) => <ResponseRow key={`${label}-${entry.key}`} entry={entry} />)
         ) : (
-          <div className="rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-2.5 text-center text-[9px] text-[var(--color-muted-foreground)]">
+          <div className="rounded-md border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-3 text-center text-[9px] text-[var(--color-muted-foreground)]">
             해당 사례 없음
           </div>
         )}
@@ -193,7 +193,7 @@ function ResponseRow({ entry }: { entry: PatchResponseEntry }) {
       </div>
       <strong
         className={cn(
-          "shrink-0 rounded bg-[var(--color-surface-2)] px-1.5 py-1 text-[10px] tabular-nums",
+          "shrink-0 rounded bg-[var(--color-surface-2)] px-2 py-1 text-[10px] tabular-nums",
           responseTone
         )}
       >
@@ -208,10 +208,10 @@ function ResponseRow({ entry }: { entry: PatchResponseEntry }) {
             {entry.note.changes.length}건
           </span>
         </span>
-        <span className="mt-2 block space-y-2.5">
+        <span className="mt-2 block space-y-2">
           {entry.note.changes.map((change, index) => (
             <span key={`${entry.key}-${change.target}-${index}`} className="block">
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1">
                 <ChangeTypeBadgeStatic
                   type={change.changeType}
                   label={CHANGE_LABELS[change.changeType]}

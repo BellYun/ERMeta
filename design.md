@@ -1,127 +1,120 @@
-# Design — ER&GG
+# Design — ER&GG (이리와지지)
 
-A locked design system for the ER&GG multi-page app. Every page redesign reads this file before emitting code. Amend this file before introducing a page-level visual exception.
+> 2026-12-14 확정. 이전 design.md(Obsidian Bento), newDesign.md(glass blue), frontend/DESIGN_SYSTEM.md(dark glass)를 대체한다.
 
-## Context
+페이지를 새로 만들거나 고칠 때 이 파일을 먼저 읽는다. 여기 없는 예외가 필요하면 코드를 고치기 전에 이 파일부터 고친다.
 
-- Audience: experienced Eternal Return players who already understand patches, tiers, roles, and team composition.
-- Primary job: read the current meta quickly, then choose a character or composition to investigate.
-- Tone: calm and editorial — clear hierarchy, generous spacing, explicit evidence.
+## 1. 방향 한 줄
 
-## Trust and reading hierarchy
+**"숫자가 먼저 읽히는 조용한 분석 도구."** 밝은 중립 바탕 위에 잉크(검정) 위계로 정보를 세우고, 브랜드 포인트 컬러는 **앰버(골드)** 하나. 앰버는 "지금 선택된 것, 눌러야 할 것, 가장 중요한 것"을 가리키는 데 쓴다.
 
-- Direction: a precise, quiet analysis room. Let aligned data, visible conditions, and honest limitations build trust.
-- Home order: introduce meta and team analysis together, prioritize the composition start action, compare recorded pre-patch and forecast tiers to current ranking tiers with samples and compact performance changes. Distinguish current strength from change. Keep the live workspace on `/synergy-detail` and full rankings on `/rankings`.
-- Home spotlight uses the existing trend score leader, not a claim of highest current performance. Current metrics, patch deltas, and both sample counts remain visible.
-- Keep the selected patch and tier next to results. Sample counts are character participation records, not unique matches; estimated match counts must say estimated.
-- Missing or failed data displays a dash and an explicit state, never a fabricated zero. Comparisons identify their baseline patch.
-- Use restrained headings and neutral surfaces. Reserve strong boundaries for controls and selection; use spacing and thin rules for sections.
-- Preserve semantic status colors and readable secondary text in both themes.
+- 사용자: 패치·티어·역할군을 이미 아는 이터널 리턴 랭크 유저
+- 핵심 일: 지금 메타 파악 → 캐릭터/3인 조합 선택 → 근거(지표) 확인
+- 레퍼런스 감각: 게임 UI보다 금융·스포츠 데이터 툴. 장식·글로우·그라디언트 없음
 
-## Genre
+## 2. 원칙
 
-Modern-minimal and technical, using a custom dual-mode data-hub system tuned for Korean, Japanese, and English Eternal Return interfaces.
+1. **위계는 색이 아니라 잉크 농도와 크기로.** 제목 > 본문 > 보조 > 주석을 회색 4단계로 나눈다.
+2. **앰버는 브랜드 포인트 컬러.** 선택 상태, 주요 버튼, 현재 메뉴 밑줄, 포커스 링, 1티어 배지, 대표 차트 시리즈, "최신" 표시에 쓴다.
+3. **앰버는 "가리키는" 용도로만.** 넓은 배경, 장식 테두리, 섹션 제목 색, 데이터 의미(상승/하락)에는 쓰지 않는다. 한 덩어리 안에서 앰버로 칠해진 것이 여럿이면 그중 진짜 선택된 것 하나만 남긴다.
+4. **상승/하락 색은 숫자 자체에만.** 배경 박스·테두리로 칠하지 않는다. 승률 절대값엔 색을 쓰지 않는다(ER 승률은 10~20%대라 임계값 색이 의미 없음).
+5. **테두리는 바깥 카드에만.** 카드 안의 묶음은 회색 면(`raised`)으로 구분하고 카드 안에 카드를 넣지 않는다.
+6. **숫자는 모노.** 승률·픽률·RP·판수·패치 번호·티어 숫자는 전부 모노 + tabular.
+7. **데이터가 없으면 "—"와 이유.** 0을 지어내지 않는다. 비교에는 기준 패치를 적는다.
 
-## Macrostructure family
+## 3. 컬러 토큰
 
-- Data overview pages: **Workbench + Index-First** — search and filters lead; compact rankings, patch movement, and supporting lists carry the page.
-- Interactive app pages: **Workbench** — controls and live results are the page; no decorative mockups or marketing sections.
-- Content hubs and reference pages: **Index-First** — titles, dates, versions, and links form the primary rhythm.
+| 토큰 | Light | Dark | 용도 |
+|---|---|---|---|
+| `canvas` | `#f5f6f7` | `#0c0e11` | 페이지 바탕 |
+| `surface` | `#ffffff` | `#15181d` | 카드 |
+| `raised` | `#f0f1f3` | `#1d2128` | 카드 안 묶음, 비선택 칩, 세그먼트 트랙 |
+| `ink` | `#111418` | `#f1f3f5` | 제목, 숫자, 선택 상태 |
+| `secondary` | `#3d434b` | `#c5cad1` | 본문 |
+| `muted` | `#646b75` | `#959ca6` | 라벨, 주석 |
+| `rule` | `#e6e8eb` | `#262b33` | 카드 테두리 |
+| `rule-soft` | `#eef0f2` | `#20242b` | 카드 안 구분선 |
+| `rule-strong` | `#c9cdd2` | `#3a414b` | hover 테두리, 5티어 외곽선 |
+| `accent` (fill) | `#f5b70a` | `#f5b70a` | 주요 버튼, 1티어, 차트 강조 (위 글자는 `#111418`) |
+| `accent-soft` | `#fdf3d7` | `rgb(245 183 10 / 12%)` | 선택된 칩·옵션의 배경 |
+| `accent-line` | `#e0a600` | `#f5b70a` | 선택된 칩 테두리, 현재 메뉴 밑줄, 포커스 링 |
+| `accent-text` | `#8a5f00` | `#f5c84a` | 선택된 칩의 글자, 앰버 글자색이 필요할 때 |
+| `up` | `#0e7a3e` | `#3dd68c` | 상승·상향·적중 |
+| `down` | `#b42d22` | `#ff7a6e` | 하락·하향·빗나감 |
+| `range` | `#b07d00` | `#f5c84a` | 중간 판정(예측 범위 안 등) |
 
-## Theme
+- 패치 변경 종류: 상향 `up` ▲ / 하향 `down` ▼ / 조정 `muted` ◆. 표 안에서는 박스 없이 기호 + 글자색만(11px, 이름보다 작게) 쓴다.
+- `--color-accent-foreground`, `--color-accent-gold`는 **글자색**이다. 잉크나 밝은 앰버로 덮어쓰지 않는다(하이라이트가 안 보이게 됨).
 
-**Open Studio** replaces the Open Studio visual direction. The interface is bright, spacious and editorial: neutral near-white canvas, white working surfaces, ink typography, and restrained clear blue selection. The header follows the current surface instead of a dark brand strip. Dark mode uses soft charcoal surfaces with the same geometry.
+## 4. 티어 표기
 
-- Major working areas use 16px corners, subtle boundaries and minimal shadow. Nested content uses whitespace and row separators.
-- Page introductions are unboxed, with generous space and large, readable headings. Tables remain compact enough for comparison.
-- Character portraits provide identity; decorative imagery is unnecessary.
-- Home uses an editorial title/search composition followed by a compact context band and a primary ranking surface.
-- Character detail uses a larger portrait/name composition and spacious summary metrics.
-- Composition uses an open introduction and a horizontal guide, followed by distinct selection and result surfaces.
-- Canonical colors, radii and sizes live in the `studio-*` tokens in `tokens.css`. Existing semantic aliases resolve to them.
+- 항상 **"n티어"**(1~5). 숫자만 단독으로 쓰지 않는다.
+- 단색 램프 하나로 표현한다. 다섯 가지 색을 쓰지 않는다.
 
-## Typography
+| 티어 | 모양 |
+|---|---|
+| 1티어 | 앰버 채움 + 잉크 글자 |
+| 2티어 | 잉크 채움 + 흰 글자 |
+| 3티어 | 잉크 외곽선 |
+| 4티어 | `raised` 채움 + `secondary` 글자 |
+| 5티어 | `rule-strong` 외곽선 + `muted` 글자 |
 
-- Display: Pretendard 700, normal.
-- Body: Pretendard 400.
-- Outlier: JetBrains Mono 500, only for patch/version labels and headline metrics.
-- Display tracking: `-0.035em`.
-- Body copy uses a compact 16px baseline; supporting UI copy uses 14px.
-- Dense data labels, badges, chart annotations, and version markers keep their component-authored scale. Shared labels use a 12px baseline.
+## 5. 타이포그래피
 
-## Spacing
+- 본문 `Pretendard`, 숫자 `JetBrains Mono`(tabular-nums). 헤딩은 기울이지 않는다.
+- 스케일: **44 / 28 / 22 / 17 / 15 / 13 / 12 / 11**
 
-Use the named 4-point scale in `tokens.css`. Components consume `var(--space-*)`; new raw spacing values are not introduced.
+| 역할 | 크기·굵기 |
+|---|---|
+| 페이지 히어로 (메인만) | 44 / 800, tracking −0.035em |
+| 엔티티 이름 (캐릭터·패치 제목) | 28 / 800 |
+| 페이지 섹션 제목 | 22 / 700 |
+| 카드 섹션 제목 | 17 / 750 |
+| 본문 | 15 / 400–500 |
+| 카드 안 소제목, 컨트롤 | 13 / 600–700 |
+| 라벨 | 12 / 500, `muted` |
+| 주석·출처 | 11 / 400, `muted` (한 종류만) |
+| KPI 숫자 | 20 / 700 모노 |
 
-## Motion
+## 6. 형태·간격
 
-- Motion-cut by default.
-- Functional controls use `--dur-micro` or `--dur-short` with `--ease-out`.
-- Search, filters, and data rows respond immediately; all numbers render without reveal animation.
-- Reduced motion removes spatial transforms and keeps state feedback at 150ms or less.
+- 라운드: 바깥 카드 **16px**, 카드 안 묶음 **12px**, 칩·버튼·입력 **10px**, 배지 **6px**. pill(999px)은 쓰지 않는다.
+- 그림자: 기본 없음. 선택된 세그먼트 칩과 메인 히어로 카드에만 아주 옅게.
+- 간격: 아래 "간격 시스템"을 따른다(2026-12-15, 랭킹 페이지에 먼저 적용).
 
-## Microinteractions stance
+### 간격 시스템
 
-- Silent success; failures explain the next action.
-- Focus rings are instant and visible.
-- Command navigation opens with click or Cmd/Ctrl+K and supports arrows, Enter, and Escape.
-- Touch targets are at least 44px; clickable labels never wrap.
+- **스케일은 7개뿐: 4 · 8 · 12 · 16 · 24 · 32 · 48** (`--sp-1/2/3/4/6/8/12`). 6·10·14·18·20·40 같은 값은 쓰지 않는다. 예외는 배지 안쪽 2px. Tailwind 간격 클래스도 `1/2/3/4/6/8/12`만 쓴다.
+- 역할 토큰: `--card-pad` 16(모바일 12) · `--card-gap` 12 · `--section-gap` 32(모바일 24), 메인만 48(모바일 32) · `--row-h` 48 · `--row-h-head` 32 · `--ctl-h-sm` 32(세그먼트·칩) · `--ctl-h` 40(버튼·입력·세그먼트 트랙).
+- 규칙 1. **사이는 안의 두 배 이상.** 묶음 사이 간격은 그 안 간격의 2배 이상(4 → 8 → 16 → 32). 선·박스 없이 덩어리가 읽히게 한다.
+- 규칙 2. **카드 패딩은 하나.** 위아래 카드의 내용 왼쪽 선이 맞는다.
+- 규칙 3. **행 높이 고정.** 표 행 48, 헤더 32. 행 구분선은 행 높이에 더하지 않는다(셀 안쪽 inset 선). 이름·무기 두 줄은 18 + 14 줄높이로 32에 맞춘다. 추가 정보(떡상 근거 등)는 세 번째 줄로 쌓지 않고 무기명 옆에 붙인다.
+- 규칙 4. **컨트롤 높이 두 개.** 32 / 40. 세그먼트는 40 트랙 안에 4 패딩 + 32 칩.
+- 규칙 5. **경계는 간격 먼저**, 그다음 면, 마지막이 선.
+- 비교 시안: https://claude.ai/artifact/JYdmKCGkETsjMWMEAgwUbQ
+- 터치 타깃 모바일 44px 이상.
 
-## Component implementation
+## 7. 컴포넌트 규칙
 
-- shadcn/ui source-ownership conventions are the implementation baseline; ER&GG owns and adapts every component under `frontend/src/components/ui`.
-- `new-york` supplies interaction density and state patterns, not the visual identity. Open Studio tokens, Pretendard, JetBrains Mono, and ER&GG geometry always override shadcn defaults.
-- Stateful overlays and menus should use accessible shadcn/Radix primitives when introduced. Data-heavy domain components such as character cards, rankings, composition pickers, and matrices remain custom.
-- Cards are reserved for meaningful group boundaries. Related rows inside a section use separators, tables, tabs, or list structure instead of nested cards.
-- Use generous spacing between sections and compact rows within data tables, while preserving 44px touch targets.
+- **세그먼트 스위치**(티어 필터, 범위 토글): `raised` 트랙 + 선택 칩은 `surface` + 옅은 그림자 + `accent-text` 글자.
+- **선택 칩**(무기, 특성, 필터): 비선택 `surface` + `rule` 테두리, 선택 `accent-soft` 배경 + `accent-line` 테두리 + `accent-text` 글자.
+- **버튼**: 주요 행동 1개만 앰버 채움 + 잉크 글자. 나머지는 `surface` + `rule` 테두리. "확인/클릭" 같은 일반 동사 금지.
+- **배지**: 정보 전달용. 글로우 금지. 판정 배지는 해당 의미색 글자 + 12% 틴트.
+- **표**: 헤더 12 `muted`, 숫자 오른쪽 정렬 모노, 행 구분은 `rule-soft`.
+- **차트**: 기본 잉크/회색, 강조 시리즈 하나만 앰버. 상승/하락은 `up`/`down`.
+- **로딩**: 빈 카드 + 스피너 대신 같은 크기의 스켈레톤(`raised`).
+- **광고 슬롯**: `raised` 면 + "광고" 라벨. 본문 카드와 같은 테두리를 쓰지 않는다.
 
-## Navigation and footer
+## 8. 모든 페이지가 공유하는 것
 
-- Navigation: N1b Open product bar, adapted to preserve the existing destinations and mobile drawer. Promotional copy may sit in a compact announcement row but must collapse after the user starts scrolling so the 64px product bar remains the only sticky chrome. Search becomes the home page's primary workbench action; Cmd/Ctrl+K remains available on deeper routes.
-- Footer: Ft4 Compact colophon — one link row followed by the required API attribution and legal disclaimer.
+워드마크, 상단 내비, 카드 형태, 타입 스케일, 앰버 포인트 컬러와 쓰임새, 포커스 링(앰버 2px), 티어 램프, 상승/하락 의미색, 로딩·빈 상태·오류 문구.
 
-## CTA voice
+## 9. 페이지마다 달라도 되는 것
 
-- Primary: compact Open Studio treatment, 6px radius, destination-specific verb.
-- Secondary: the current mode's surface with a visible mineral rule; no generic “Continue” or “Click here”.
+그리드 비율, 표 밀도, 캐릭터·아이템 이미지. 메인은 넓은 간격(히어로형), 분석 페이지는 촘촘한 간격(도구형).
 
-## Per-page allowances
+## 10. 구현 메모
 
-- App pages use no decorative enrichment; game data and character art carry the interface.
-- Character analysis uses the requested Obsidian pre-game variant: scoped navy canvas `#0F131D`, surfaces `#161B26`, rules `#262F40`, gold `#EAB308` for skill investments and recommendations, red `#EF4444` and green `#22C55E` for matchup semantics. Keep the existing fonts and spacing; use a compact hero/KPI strip, a 4:8 trait/skill-and-equipment workbench, split counters and a three-part synergy strip. Other routes retain Open Studio.
-- Character lab (`/character-lab`) follows `docs/design-system-lolps.md`: scoped Obsidian canvas, 8px panels, compact role/type index, gold leading combat axes and primary slots, cobalt partner slots, and green/red RP status. Keep the frozen data and native disclosures.
-- Composition Studio (`/synergy-detail`) follows `docs/design-system-lolps.md`: scoped Obsidian surfaces and tokens, a compact introduction and horizontal step bar, a single pool accordion header, a 300px selector at XL with paired ally slots and a virtualized portrait grid, and compact comparison rows. Gold identifies the first rank and recommended portraits; green marks win rates of at least 12.5% and positive RP, with red badges for negative RP. Preserve all selection, sharing, filtering, analysis, and virtualization behavior.
-- Home (`/`) follows `docs/design-system-lolps.md` as a Meta Intelligence hub: scoped Obsidian canvas/surfaces, gold recommendations and cobalt analysis links, a compact patch/search header, observed rising/falling picks, a linked top-meta preview, and a three-player Composition Studio preview. Keep RP as clean text without a badge background; retain existing data sources, localization, links, personalization, and home ad placement experiments.
-- Content pages are typography-first.
-- Existing analytics, ads, data fetching, routing, and localization remain unchanged.
-- Redirect and performance-lab routes inherit the shell when rendered; redirect behavior and experiment logic remain unchanged.
-
-## What pages MUST share
-
-- Wordmark treatment, neutral navigation surface, Open Studio placement, type roles, focus treatment, button geometry, rules, and spacing tokens.
-- The `245°` point hue and semantic meaning of every status colour.
-- Loading, empty, error, disabled, and success state language.
-- Dense information geometry, table headers, form controls, and active-tab signals across every route family. Repeated panel and row rules stay subordinate to text and data.
-
-## What pages MAY differ on
-
-- Density and column count according to the page’s data.
-- Stat-Led, Workbench, or Index-First structure according to page type.
-- Character and item imagery already supplied by the product.
-- Surface depth, elevation contrast, and canvas brightness between light and dark modes.
-
-## Exports
-
-`tokens.css` is the canonical complete export. All `studio-*` values have light and dark definitions; legacy `color-home-*` and `color-app-*` aliases preserve component compatibility.
-
-### Tailwind v4
-
-Existing application `@theme` utilities are remapped through the semantic aliases in the shared stylesheet. New components consume `var(--studio-surface)`, `var(--studio-ink)`, `var(--studio-rule)` and `var(--studio-accent)`.
-
-### DTCG mapping
-
-Studio canvas/surface/ink/rule/accent use the `color` type; studio radius uses `dimension`. Export light and dark modes separately from the corresponding blocks in `tokens.css`.
-
-### shadcn/ui mapping
-
-Map background → studio-canvas, card/popover → studio-surface, foreground → studio-ink, muted → studio-raised, muted foreground → studio-muted, primary/ring → studio-accent, border → studio-rule, radius → studio-radius. Foreground on accent must use the theme's contrasting ink token.
+- 토큰은 페이지 루트 클래스(`.hub`, `.page`, `.synergy-redesign`)에 지금은 따로 선언돼 있다. 이 문서가 확정되면 `tokens.css` → `globals.css`의 전역 `--studio-*`로 한 번에 올리고, 페이지별 중복 선언은 지운다.
+- Tailwind v4는 레이어를 쓰므로, 레이어 밖의 CSS 모듈 규칙이 유틸리티보다 우선한다.
+- 다크모드 선택자: `[data-theme="dark"]`.

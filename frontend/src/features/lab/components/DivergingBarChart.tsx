@@ -40,7 +40,7 @@ function BarStats({ entry, pct, variant }: BarRowProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-1.5",
+        "flex items-center gap-1",
         // Weak bars: reverse so the bar "grows away" from the label
         !isStrong && "flex-row-reverse"
       )}
@@ -83,13 +83,13 @@ function BarStats({ entry, pct, variant }: BarRowProps) {
 
 function TrendPanel({ trend }: { trend: ComboTrend }) {
   return (
-    <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/45 px-2.5 py-2.5">
+    <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-2)]/45 px-3 py-3">
       <p className="text-[13px] font-semibold text-[var(--color-foreground)]">
         {trend.focalLabel}과 잘 맞는 실험체 조합 경향
       </p>
 
       {trend.patterns.length === 0 ? (
-        <div className="mt-1.5 text-[13px] leading-5 text-[var(--color-muted-foreground)]">
+        <div className="mt-2 text-[13px] leading-5 text-[var(--color-muted-foreground)]">
           <p>{trend.compositionLabel} 조합에서 상승하는 경향이 있습니다.</p>
           <p>세부 실험체 유형은 아직 표본이 부족합니다.</p>
         </div>
@@ -103,13 +103,13 @@ function TrendPanel({ trend }: { trend: ComboTrend }) {
             <tr className="border-y border-[var(--color-border)]">
               <th
                 scope="col"
-                className="py-1.5 pr-2 text-sm font-semibold text-[var(--color-foreground)]"
+                className="py-2 pr-2 text-sm font-semibold text-[var(--color-foreground)]"
               >
                 내부 역할군
               </th>
               <th
                 scope="col"
-                className="border-l border-[var(--color-border)] py-1.5 pl-2 text-sm font-semibold text-[var(--color-foreground)]"
+                className="border-l border-[var(--color-border)] py-2 pl-2 text-sm font-semibold text-[var(--color-foreground)]"
               >
                 해당 실험체
               </th>
@@ -153,7 +153,7 @@ function TrendPanel({ trend }: { trend: ComboTrend }) {
                     확인된 실제 3인 성적
                   </p>
                   {pattern.actualCombinations.length > 0 ? (
-                    <ul className="space-y-1.5">
+                    <ul className="space-y-1">
                       {pattern.actualCombinations.map((combination) => (
                         <li
                           key={`${combination.characters.join(":")}:${combination.games}:${combination.avgRp}`}
@@ -180,7 +180,7 @@ function TrendPanel({ trend }: { trend: ComboTrend }) {
         </table>
       )}
 
-      <p className="mt-2 border-t border-[var(--color-border)]/60 pt-1.5 text-[13px] text-[var(--color-muted-foreground)]">
+      <p className="mt-2 border-t border-[var(--color-border)]/60 pt-2 text-[13px] text-[var(--color-muted-foreground)]">
         시즌 10·11 · {formatGames(trend.minGames)}판 이상 내부 유형 기준
       </p>
     </div>
@@ -195,10 +195,10 @@ function BarRow({ entry, pct, variant }: BarRowProps) {
       <li className="border-b border-[var(--color-border)]/40 last:border-b-0">
         <details className="group">
           <summary
-            className="min-h-11 cursor-pointer list-none px-1 py-1.5 outline-none active:bg-[var(--color-surface-2)]/35 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] [&::-webkit-details-marker]:hidden"
+            className="min-h-11 cursor-pointer list-none px-1 py-2 outline-none active:bg-[var(--color-surface-2)]/35 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] [&::-webkit-details-marker]:hidden"
             aria-label={`${rowLabel}. 조합 경향 보기`}
           >
-            <div className="mb-1.5 flex min-w-0 items-center justify-between gap-2">
+            <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
               <p className="min-w-0 truncate text-[11px] leading-snug text-[var(--color-muted-foreground)]">
                 {entry.multiset}
               </p>
@@ -217,10 +217,10 @@ function BarRow({ entry, pct, variant }: BarRowProps) {
 
   return (
     <li
-      className="border-b border-[var(--color-border)]/40 py-1.5 last:border-b-0"
+      className="border-b border-[var(--color-border)]/40 py-2 last:border-b-0"
       aria-label={rowLabel}
     >
-      <p className="mb-1.5 break-keep text-[11px] leading-snug text-[var(--color-muted-foreground)]">
+      <p className="mb-2 break-keep text-[11px] leading-snug text-[var(--color-muted-foreground)]">
         {entry.multiset}
       </p>
       <BarStats entry={entry} pct={pct} variant={variant} />
