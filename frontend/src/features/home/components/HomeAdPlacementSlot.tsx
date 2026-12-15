@@ -30,7 +30,7 @@ const getEligibleViewportSnapshot = () =>
 function getInteraction(link: HTMLAnchorElement) {
   if (link.closest(".home-forecast-preview")) return "forecast" as const;
   if (link.closest(".home-entry__rankings")) return "rankings" as const;
-  if (link.closest(".home-entry__team")) return "synergy" as const;
+  if (link.closest(".home-entry__team, .home-entry__primary")) return "synergy" as const;
   return "other" as const;
 }
 

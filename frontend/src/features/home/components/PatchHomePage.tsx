@@ -68,7 +68,7 @@ export async function PatchHomePage({
           </h1>
           <p className={styles.heroBody}>{t("entryDescription")}</p>
           <div className={styles.heroActions}>
-            <Link className={styles.primaryCta} href={synergyHref}>
+            <Link className={`home-entry__primary ${styles.primaryCta}`} href={synergyHref}>
               {t("entryCta")} <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link className={styles.secondaryCta} href={rankingsHref}>
@@ -89,24 +89,27 @@ export async function PatchHomePage({
 
       <HomeRisingPicks locale={locale} rankingData={view.rankingData} />
 
-      {latestAnalysisPatch === FORECAST_PATCH_VERSION ? (
-        <HomePatchAnalysisPreview locale={locale} />
-      ) : forecastPatch ? (
-        <section className={styles.section}>
-          <PatchForecastComparison
-            locale={locale}
-            currentPatch={forecastPatch}
-            homeMetaStats={forecastStats}
-            preview
-          />
-        </section>
-      ) : null}
+      {/* 광고는 DOM상 예측 앞에 두고, 모바일·태블릿 after_forecast 실험군만 CSS order로 뒤로 보낸다. */}
+      <div className={styles.forecastAdGroup}>
+        {canRenderAdSlot(ADSENSE_SLOTS.homeRanking) ? (
+          <div className={styles.adSlot}>
+            <HomeAdPlacementSlot />
+          </div>
+        ) : null}
 
-      {canRenderAdSlot(ADSENSE_SLOTS.homeRanking) ? (
-        <div className={styles.adSlot}>
-          <HomeAdPlacementSlot />
-        </div>
-      ) : null}
+        {latestAnalysisPatch === FORECAST_PATCH_VERSION ? (
+          <HomePatchAnalysisPreview locale={locale} />
+        ) : forecastPatch ? (
+          <section className={styles.section}>
+            <PatchForecastComparison
+              locale={locale}
+              currentPatch={forecastPatch}
+              homeMetaStats={forecastStats}
+              preview
+            />
+          </section>
+        ) : null}
+      </div>
 
       <section
         className={`home-entry__rankings ${styles.section}`}
