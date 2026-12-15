@@ -415,9 +415,13 @@ export function getComboRoles(characterCode: number, weaponCode: number): Charac
   return COMBO_ROLES[key] ?? WEAPON_ROLES_FALLBACK[weaponCode] ?? [];
 }
 
+/** Half.png 에셋이 아직 없는 실험체 (크레이버, 루시아). */
+const CHARACTERS_WITHOUT_HALF_IMAGE = new Set([89, 90]);
+
 /** Half 이미지 경로. Mini 경로에서 Mini.png → Half.png 치환. 없는 실험체는 Mini fallback. */
 export function getCharacterHalfImageUrl(code: number): string {
   const miniPath = CHARACTER_MINI_IMAGES[code];
   if (!miniPath) return `/characters/placeholder.png`;
+  if (CHARACTERS_WITHOUT_HALF_IMAGE.has(code)) return miniPath;
   return miniPath.replace(/Mini\.png$/, "Half.png");
 }
