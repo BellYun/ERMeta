@@ -3,6 +3,11 @@
 .shell {
   --picker-selected: color-mix(in srgb, var(--color-accent) 12%, var(--studio-surface));
 }
+/* 조합 추천(synergy-redesign)과 같은 바깥 여백: 추천 방식 탭 위치를 두 페이지에서 동일하게 유지한다. */
+.shell.shell.shell {
+  padding: 0;
+  background: transparent;
+}
 
 .shell :is(button, input, [role="button"]):focus-visible {
   outline: 2px solid var(--color-accent-hover);
