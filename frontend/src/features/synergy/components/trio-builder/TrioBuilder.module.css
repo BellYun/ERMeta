@@ -72,7 +72,7 @@
 .panelHeading {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 8px;
   margin-bottom: var(--space-xs);
   padding-bottom: var(--space-xs);
 }
@@ -199,7 +199,7 @@
   position: relative;
   display: inline-block;
   width: 36px;
-  height: 36px;
+  height: 32px;
   flex-shrink: 0;
 }
 .portrait > img:first-child {
@@ -339,7 +339,7 @@
   align-items: center;
   min-width: 0;
   height: 84px;
-  padding: 5px 4px;
+  padding: 4px 4px;
   border: 1px solid transparent;
   border-radius: var(--radius-button);
   color: var(--studio-secondary);
@@ -456,7 +456,7 @@
 }
 .sort button {
   flex-shrink: 0;
-  min-height: 34px;
+  min-height: 32px;
   padding: 0.25rem 0.75rem;
   font-size: var(--text-xs);
   font-weight: 600;
@@ -519,7 +519,7 @@
 }
 @media (min-width: 40rem) {
   .sort button {
-    min-height: 30px;
+    min-height: 32px;
   }
 }
 @media (min-width: 64rem) {

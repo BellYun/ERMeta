@@ -7,6 +7,7 @@ import { SectionErrorBoundary } from "@/shared/ui/SectionErrorBoundary";
 import { FocusWeaponPool } from "./FocusWeaponPool";
 import { SynergyDetailResults } from "./SynergyDetailResults";
 import { SynergyDetailSelectionProvider } from "./SynergyDetailSelectionStore";
+import { SynergyPoolStepCard } from "./SynergyPoolStepCard";
 import { WeaponAllySelector } from "./WeaponAllySelector";
 
 export function SynergyDetailInteractive() {
@@ -49,27 +50,32 @@ export function SynergyDetailInteractive() {
           </div>
         )}
 
-        <div className="grid items-start gap-3 lg:grid-cols-[264px_minmax(0,1fr)] lg:items-stretch xl:grid-cols-[272px_minmax(0,1fr)]">
-          <section className="dashboard-panel composition-studio__panel flex min-w-0 flex-col p-3 sm:p-4">
-            <div className="home-section-header composition-studio__panel-heading flex flex-wrap items-center gap-x-3 gap-y-2">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-accent)] bg-[var(--color-accent-muted)] font-mono text-xs font-bold text-[var(--color-accent-foreground)]">
-                  1
-                </span>
-                <h2 className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.18rem]">
-                  {t("alliesTitle")}
-                </h2>
-              </div>
-              <span className="text-xs text-[var(--color-muted-foreground)]">
-                {t("alliesHint")}
-              </span>
-            </div>
-            <SectionErrorBoundary sectionName={t("alliesSection")}>
-              <WeaponAllySelector collapsibleOnMobile />
+        <div className="synergy-flow">
+          <div className="synergy-flow__inputs">
+            <SectionErrorBoundary sectionName={t("poolSection")}>
+              <SynergyPoolStepCard onEdit={openPool} />
             </SectionErrorBoundary>
-          </section>
 
-          <section className="dashboard-panel composition-studio__panel composition-studio__results min-w-0 p-3 sm:p-4">
+            <section
+              className="synergy-step synergy-step--allies"
+              aria-labelledby="synergy-step-allies-title"
+            >
+              <header className="synergy-step__head">
+                <span className="synergy-step__num" aria-hidden="true">
+                  2
+                </span>
+                <h2 id="synergy-step-allies-title" className="synergy-step__title">
+                  {t("stepAlliesTitle")}
+                </h2>
+                <span className="synergy-step__tag">{t("stepAlliesHint")}</span>
+              </header>
+              <SectionErrorBoundary sectionName={t("alliesSection")}>
+                <WeaponAllySelector collapsibleOnMobile />
+              </SectionErrorBoundary>
+            </section>
+          </div>
+
+          <section className="synergy-step synergy-step--results composition-studio__results min-w-0">
             <SectionErrorBoundary sectionName={t("resultsSection")}>
               <SynergyDetailResults focusPool={focusPool} />
             </SectionErrorBoundary>

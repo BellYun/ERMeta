@@ -67,7 +67,7 @@ test.describe("Flow: /synergy-detail 모바일 터치(pointer-phase)", () => {
     // 아군 선택 그리드 범위 고정
     const allySection = page
       .locator("section")
-      .filter({ has: page.getByRole("heading", { name: "아군 선택" }) })
+      .filter({ has: page.getByRole("heading", { name: "팀원이 고른 실험체" }) })
       .first();
     await expect(allySection).toBeVisible({ timeout: 25_000 });
 
