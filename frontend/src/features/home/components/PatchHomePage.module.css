@@ -417,6 +417,18 @@
 }
 
 /* Ad: one calm, contained slot */
+.forecastAdGroup {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+/* 홈 광고 배치 실험(≤1279px): after_forecast 실험군만 광고를 예측 뒤로 보낸다. */
+@media (max-width: 79.999rem) {
+  :global(html[data-home-ad-placement-variant="after_forecast"]) .forecastAdGroup > .adSlot {
+    order: 1;
+  }
+}
 .adSlot :global(.home-entry__ad) {
   overflow: hidden;
   border: 0;

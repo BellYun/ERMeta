@@ -9,12 +9,9 @@ test.describe("홈 페이지 스모크", () => {
 
     await expect(page).toHaveTitle(/이리와지지/);
 
-    await expect(
-      page.getByRole("heading", {
-        name: "팀 조합과 패치 변화를 한눈에 확인하세요.",
-        level: 1,
-      })
-    ).toBeVisible();
+    const heroTitle = page.getByRole("heading", { level: 1 });
+    await expect(heroTitle).toBeVisible();
+    await expect(heroTitle).toContainText("우리 팀의 조합까지");
   });
 
   test("GlobalFilter가 patch select + tier 버튼 세그먼트를 노출한다", async ({ page }) => {
