@@ -82,9 +82,9 @@ describe("13.3 정적 사전 분석", () => {
     await expect(getPatchAnalysisData("13.3")).rejects.toThrow("No post-patch observations");
   });
 
-  it("홈에 사전 분석 제목과 13.3 예측 상세 링크를 표시한다", async () => {
+  it("홈에 13.3 패치 분석 제목과 예측 상세 링크를 표시한다", async () => {
     const html = renderToStaticMarkup(await HomePatchAnalysisPreview({ locale: "ko" }));
-    expect(html).toContain("13.3 패치 사전 분석");
+    expect(html).toContain("13.3 패치 분석");
     expect(html).toContain('href="/patch-analysis/13.3"');
   });
 

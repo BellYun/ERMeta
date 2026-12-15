@@ -1,4 +1,87 @@
 {
+  "playerSearch": {
+    "commandSearch": "ページ・実験体を検索",
+    "title": "プレイヤー戦績検索",
+    "description": "ニックネームからシーズンランク、使用キャラクター、直近の対戦を確認できます。",
+    "profileTitle": "{nickname}の戦績",
+    "nickname": "プレイヤーのニックネーム",
+    "search": "検索",
+    "recent": "最近の検索",
+    "emptyRecent": "検索したニックネームがここに表示されます。",
+    "clear": "すべて削除",
+    "remove": "{name}を検索履歴から削除",
+    "seasonRank": "シーズンランク",
+    "season": "シーズンID {id}",
+    "ranked": "ランク",
+    "normal": "一般",
+    "mode": "モード {id}",
+    "rp": "{value} RP",
+    "rank": "ランキング{value}位",
+    "percentile": "上位{value}",
+    "games": "試合数",
+    "gamesCount": "{count}試合",
+    "winRate": "勝率",
+    "top3": "トップ3率",
+    "avgRank": "平均順位",
+    "avgKA": "平均キル {kills} · 平均アシスト {assists}",
+    "synced": "最終同期 {time}",
+    "stale": "以前のデータ",
+    "refresh": "戦績を更新",
+    "refreshing": "更新中…",
+    "wait": "{seconds}秒後に更新可能",
+    "most": "よく使う実験体",
+    "recentSummary": "直近{count}戦の戦績",
+    "recentMost": "直近の使用実験体",
+    "avgDamage": "平均ダメージ {value}",
+    "matches": "最近の対戦",
+    "analysis": "実験体分析",
+    "synergy": "編成を探す",
+    "placement": "{rank}位",
+    "ka": "{kills}キル · {assists}アシスト",
+    "loading": "読み込み中…",
+    "more": "さらに表示",
+    "level": "レベル",
+    "damage": "対プレイヤーダメージ",
+    "duration": "生存時間",
+    "minutesSeconds": "{minutes}分{seconds}秒",
+    "mmr": "MMR変動",
+    "route": "開始ルートID",
+    "equipment": "装備",
+    "emptyCharacters": "実験体の記録がありません。",
+    "emptyMatches": "最近の対戦記録はありません。",
+    "lobbyScoreboard": "ロビースコアボード",
+    "lobbyUnavailable": "この試合のロビー記録を取得できません。",
+    "lobbyPlacement": "順位",
+    "lobbyPlayer": "プレイヤー",
+    "lobbyKA": "キル / アシスト",
+    "lobbyTKDA": "TK / K / D / A",
+    "lobbyDamage": "対人ダメージ",
+    "monsterDamage": "野生動物ダメージ",
+    "credits": "クレジット",
+    "itemBuild": "アイテムビルド",
+    "lobbyTargetPlayer": "閲覧中",
+    "lobbyTeam": "チーム{number}",
+    "lobbyTargetTeam": "味方チーム",
+    "lobbyUnknownPlayer": "ニックネーム非公開",
+    "emptyDetail": "この対戦の詳細記録はありません。",
+    "noStats": "このシーズンのランク戦績はありません。",
+    "notFound": "プレイヤーまたはシーズン戦績が見つかりません。別のニックネームで検索してください。",
+    "rateLimited": "リクエストが集中しています。{seconds}秒後にもう一度お試しください。",
+    "retryReady": "再試行できます。",
+    "unavailable": "戦績を読み込めませんでした。もう一度お試しください。",
+    "partial": "戦績の一部のみ更新されました。",
+    "retry": "再試行",
+    "tiers": {
+      "IRON": "アイアン",
+      "BRONZE": "ブロンズ",
+      "SILVER": "シルバー",
+      "GOLD": "ゴールド",
+      "PLATINUM": "プラチナ",
+      "DIAMOND": "ダイヤモンド",
+      "METEORITE": "メテオライト",
+      "MITHRIL": "ミスリル"
+    }
+  },
   "header": {
     "languageSelectAria": "言語を選択",
     "logoTitle": "ER&GG",
@@ -33,6 +116,7 @@
     "profileLabel": "ERGG"
   },
   "navigation": {
+    "playerSearch": "戦績検索",
     "ariaMain": "メインナビゲーション",
     "metaAnalysis": "メタ分析",
     "synergyRecommendation": "編成おすすめ",
@@ -89,7 +173,19 @@
       "buff": "バフ",
       "nerf": "ナーフ",
       "rework": "調整"
-    }
+    },
+    "indexLabel": "実験体一覧",
+    "summaryLabel": "パッチ概要",
+    "summaryCharacters": "変更された実験体",
+    "summaryChangeCount": "変更 {count}件",
+    "summaryReworkHint": "強化と弱体化が混在",
+    "statsLink": "統計を見る",
+    "rosterBuff": "強化された実験体",
+    "rosterNerf": "弱体化された実験体",
+    "rosterRework": "調整された実験体",
+    "viewPatch": "{patch} パッチノートを見る",
+    "seasonLabel": "シーズン {season}",
+    "patchCount": "{count}件のパッチ"
   },
   "layout": {
     "skipToMain": "メインコンテンツへ移動",
@@ -311,7 +407,9 @@
         "label": "詳細分析",
         "sublabel": "特性比較"
       }
-    }
+    },
+    "pageTitle": "編成おすすめ",
+    "pageLead": "味方のピックを入れると、今のパッチで選ぶべきピックをおすすめします。"
   },
   "synergyInteractive": {
     "poolTitle": "自分のキャラプール",
@@ -323,7 +421,16 @@
     "poolSection": "キャラクタープール",
     "alliesSection": "味方",
     "resultsSection": "編成結果",
-    "shareLanding": "共有された編成です。現在のサンプル指標を確認できます。"
+    "shareLanding": "共有された編成です。現在のサンプル指標を確認できます。",
+    "stepPoolTitle": "自分が使える実験体",
+    "stepOptional": "任意",
+    "stepPoolSet": "マイプール設定",
+    "stepPoolEdit": "マイプール編集",
+    "stepPoolEmpty": "登録すると使える実験体の中からおすすめします。",
+    "stepPoolCount": "マイプール {count}件",
+    "stepAlliesTitle": "味方が選んだ実験体",
+    "stepAlliesHint": "最大2人",
+    "stepResultsTitle": "自分におすすめのピック"
   },
   "sectionErrorBoundary": {
     "loadFailed": "{section} のデータを読み込めませんでした",
@@ -368,7 +475,11 @@
     },
     "showAll": "すべて表示 ({count}キャラ)",
     "collapse": "折りたたむ",
-    "rpSuffix": "RP"
+    "rpSuffix": "RP",
+    "briefing": {
+      "title": "今ピックしやすい実験体",
+      "hint": "メタスコア上位3 · 選択中のランク帯・ロール基準"
+    }
   },
   "honeyPicks": {
     "apiError": "API エラー",
@@ -452,7 +563,10 @@
     "reset": "初期化",
     "searchPlaceholder": "キャラクターまたは武器を検索",
     "noResults": "検索結果がありません",
-    "allWeapons": "全武器"
+    "allWeapons": "全武器",
+    "scopeLabel": "おすすめ範囲",
+    "scopePool": "マイプール",
+    "scopeAll": "全体"
   },
   "weaponAllySelector": {
     "expandList": "実験体一覧を開く",
@@ -1151,7 +1265,24 @@
       "collecting": "集計中",
       "collectingBody": "この実験体・武器の今パッチのサンプルを確認しています。",
       "allWeapons": "全武器",
-      "openAnalysis": "{name}・{weapon}の分析を見る"
+      "openAnalysis": "{name}・{weapon}の分析を見る",
+      "kicker": "マイ実験体",
+      "headlineUp": "今回のパッチ、マイプール{total}体中<em>{count}体が上昇</em>",
+      "headlineNoUp": "今回のパッチ、マイプール{total}体中に上昇した実験体はありません",
+      "trend": {
+        "up": "上昇 {count}",
+        "down": "下落 {count}",
+        "flat": "維持 {count}",
+        "pending": "集計中 {count}"
+      },
+      "topPick": "今回のパッチのイチオシ",
+      "games": "{count}戦",
+      "tierMove": "ティア {from} → {to}",
+      "tierNow": "ティア {tier}",
+      "columnCharacter": "実験体",
+      "columnTier": "ティア",
+      "columnRpChange": "平均RPの変化",
+      "barNote": "バーは{patch}比の平均RP変化量です。右が上昇、左が下落です。"
     },
     "forecastDetailsLink": "予想と結果を比較",
     "forecastPendingDetailsLink": "パッチ予想をすべて見る",
@@ -1316,7 +1447,25 @@
     "welcomeMetaTitle": "今パッチ、自分の実験体は大丈夫？",
     "welcomeMetaBody": "変更内容と予想ティアを実際の成績と比較しましょう。",
     "welcomeLive": "パッチ{patch} · ダイヤ+の実データ",
-    "welcomeMetaCta": "実験体を分析"
+    "welcomeMetaCta": "実験体を分析",
+    "rising": {
+      "title": "急上昇実験体",
+      "basis": "{previous} → {patch} で勝率が上がった実験体 · ダイヤ+ · {games}試合以上",
+      "more": "全ランキング",
+      "winRate": "勝率",
+      "from": "{previous} {rate}%から",
+      "evidence": {
+        "direct": "直接強化",
+        "indirect": "間接強化",
+        "none": "パッチ外の上昇"
+      },
+      "indirectBody": "{items} 強化",
+      "noneBody": "パッチノートの変更なしで上昇",
+      "badge": "急上昇",
+      "indirectMore": "+間接 {count}",
+      "indirectList": "間接強化: {items}",
+      "averageRp": "平均RP"
+    }
   },
   "singlePartnerResults": {
     "title": "{ally}と組む自分のピック",
@@ -1725,6 +1874,34 @@
       "스킬딜러": "スキルアタッカー",
       "원거리 딜러": "遠距離アタッカー",
       "지원가": "サポート"
-    }
+    },
+    "forecastBadge": "事前予測",
+    "basis": "13.2 ダイヤモンド+ データ基準",
+    "headline": "13.3 パッチ、上がるのは誰？下がるのは誰？",
+    "lead": "直接変更された実験体×武器 {count} 組のティアを予測しました。13.3 の実測データが集まると予測から実測に切り替わります。",
+    "keep": "維持見込み",
+    "boardTitle": "13.3 予想ティア表",
+    "boardHint": "▲▼ は 13.2 からの変動 · 直接変更のみ",
+    "topUp": "大きく上がる組み合わせ",
+    "topDown": "大きく下がる組み合わせ",
+    "indirectHint": "タップで変更値を表示",
+    "listTitle": "組み合わせ別予測",
+    "actualTier": "13.3 現在",
+    "actualShort": "現在",
+    "verdict": {
+      "hit": "的中",
+      "range": "範囲内",
+      "miss": "外れ"
+    },
+    "verifyTitle": "予測の検証",
+    "verifyBasis": "13.3 ダイヤ+ {games}試合基準",
+    "verifyNote": "現在のティアはランキングページと同じ基準（メタスコア・ティア区分）で計算しています。的中は予測中央と一致、範囲内は予測の下限〜上限の間です。",
+    "verifyEarly": "まだサンプルが少なく変動する可能性があります。",
+    "verifyMissing": "13.3 のデータがない {count} 組は除外しました。",
+    "fromTier": "{tier}から",
+    "tierRangeLabel": "({range}ティア)",
+    "actualDelta": "13.2 比",
+    "vsExpected": "予測比",
+    "compareWithPrevious": "13.2 と比較"
   }
 }

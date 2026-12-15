@@ -1,4 +1,87 @@
 {
+  "playerSearch": {
+    "commandSearch": "페이지 또는 실험체 검색",
+    "title": "플레이어 전적 검색",
+    "description": "닉네임으로 시즌 랭크, 모스트 실험체, 최근 매치를 확인하세요.",
+    "profileTitle": "{nickname} 전적",
+    "nickname": "플레이어 닉네임",
+    "search": "검색",
+    "recent": "최근 검색",
+    "emptyRecent": "검색한 닉네임이 여기에 표시됩니다.",
+    "clear": "전체 삭제",
+    "remove": "{name} 검색 기록 삭제",
+    "seasonRank": "시즌 랭크",
+    "season": "시즌 ID {id}",
+    "ranked": "랭크",
+    "normal": "일반",
+    "mode": "모드 {id}",
+    "rp": "{value} RP",
+    "rank": "랭킹 {value}위",
+    "percentile": "상위 {value}",
+    "games": "총 판수",
+    "gamesCount": "{count}판",
+    "winRate": "승률",
+    "top3": "Top 3 비율",
+    "avgRank": "평균 순위",
+    "avgKA": "평균 킬 {kills} · 평균 어시스트 {assists}",
+    "synced": "마지막 동기화 {time}",
+    "stale": "오래된 데이터",
+    "refresh": "전적 갱신",
+    "refreshing": "갱신 중…",
+    "wait": "{seconds}초 후 갱신",
+    "most": "모스트 실험체",
+    "recentSummary": "최근 {count}판 요약",
+    "recentMost": "최근 플레이 실험체",
+    "avgDamage": "평균 피해량 {value}",
+    "matches": "최근 매치",
+    "analysis": "실험체 분석",
+    "synergy": "조합 찾기",
+    "placement": "{rank}위",
+    "ka": "{kills}킬 · {assists}어시",
+    "loading": "불러오는 중…",
+    "more": "더 보기",
+    "level": "레벨",
+    "damage": "플레이어 피해량",
+    "duration": "생존 시간",
+    "minutesSeconds": "{minutes}분 {seconds}초",
+    "mmr": "MMR 변화",
+    "route": "시작 루트 ID",
+    "equipment": "장비",
+    "emptyCharacters": "기록된 실험체가 없습니다.",
+    "emptyMatches": "최근 매치 기록이 없습니다.",
+    "lobbyScoreboard": "로비 스코어보드",
+    "lobbyUnavailable": "이 경기의 로비 기록을 불러올 수 없습니다.",
+    "lobbyPlacement": "순위",
+    "lobbyPlayer": "플레이어",
+    "lobbyKA": "킬 / 어시",
+    "lobbyTKDA": "TK / K / D / A",
+    "lobbyDamage": "딜량",
+    "monsterDamage": "동물 딜량",
+    "credits": "크레딧",
+    "itemBuild": "아이템 빌드",
+    "lobbyTargetPlayer": "조회 중",
+    "lobbyTeam": "{number}팀",
+    "lobbyTargetTeam": "우리 팀",
+    "lobbyUnknownPlayer": "닉네임 미공개",
+    "emptyDetail": "이 매치의 상세 기록이 없습니다.",
+    "noStats": "이 시즌의 랭크 전적이 없습니다.",
+    "notFound": "해당 닉네임 또는 시즌 전적을 찾을 수 없습니다. 다른 닉네임을 검색해 보세요.",
+    "rateLimited": "요청이 몰리고 있습니다. {seconds}초 후 다시 시도해 주세요.",
+    "retryReady": "다시 시도할 수 있습니다.",
+    "unavailable": "전적을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "partial": "일부 전적만 갱신됐습니다.",
+    "retry": "다시 시도",
+    "tiers": {
+      "IRON": "아이언",
+      "BRONZE": "브론즈",
+      "SILVER": "실버",
+      "GOLD": "골드",
+      "PLATINUM": "플래티넘",
+      "DIAMOND": "다이아몬드",
+      "METEORITE": "메테오라이트",
+      "MITHRIL": "미스릴"
+    }
+  },
   "header": {
     "logoTitle": "이리와지지",
     "logoSubtitle": "이리와지지",
@@ -33,6 +116,7 @@
     "profileLabel": "ERGG"
   },
   "navigation": {
+    "playerSearch": "전적 검색",
     "ariaMain": "메인 내비게이션",
     "metaAnalysis": "메타 분석",
     "synergyRecommendation": "조합 추천",
@@ -89,7 +173,19 @@
       "buff": "버프",
       "nerf": "너프",
       "rework": "조정"
-    }
+    },
+    "indexLabel": "실험체 목록",
+    "summaryLabel": "패치 요약",
+    "summaryCharacters": "변경된 실험체",
+    "summaryChangeCount": "변경 {count}건",
+    "summaryReworkHint": "상·하향이 섞인 실험체",
+    "statsLink": "통계 보기",
+    "rosterBuff": "상향된 실험체",
+    "rosterNerf": "하향된 실험체",
+    "rosterRework": "조정된 실험체",
+    "viewPatch": "{patch} 패치 노트 보기",
+    "seasonLabel": "시즌 {season}",
+    "patchCount": "{count}개 패치"
   },
   "patchAnalysis": {
     "evaluations": {
@@ -309,7 +405,11 @@
     },
     "showAll": "전체 보기 ({count}실험체)",
     "collapse": "접기",
-    "rpSuffix": "RP"
+    "rpSuffix": "RP",
+    "briefing": {
+      "title": "지금 픽하기 좋은 실험체",
+      "hint": "메타 점수 상위 3 · 선택한 티어·역할 기준"
+    }
   },
   "honeyPicks": {
     "apiError": "API 오류",
@@ -445,7 +545,9 @@
         "label": "상세 분석",
         "sublabel": "특성별 비교"
       }
-    }
+    },
+    "pageTitle": "조합 추천",
+    "pageLead": "팀원 픽을 넣으면 지금 패치에서 내가 고를 픽을 추천해요."
   },
   "synergyInteractive": {
     "poolTitle": "내 실험체 풀",
@@ -457,7 +559,16 @@
     "resultsTitle": "조합 결과",
     "resultsHint": "선택된 아군 기준 상세 조합 비교",
     "resultsSection": "조합 결과",
-    "shareLanding": "공유된 조합입니다. 현재 메타 기준 표본을 확인합니다."
+    "shareLanding": "공유된 조합입니다. 현재 메타 기준 표본을 확인합니다.",
+    "stepPoolTitle": "내가 할 수 있는 실험체",
+    "stepOptional": "선택",
+    "stepPoolSet": "내 풀 설정",
+    "stepPoolEdit": "내 풀 수정",
+    "stepPoolEmpty": "등록하면 내가 할 수 있는 실험체 안에서 추천해요.",
+    "stepPoolCount": "내 풀 {count}개",
+    "stepAlliesTitle": "팀원이 고른 실험체",
+    "stepAlliesHint": "최대 2명",
+    "stepResultsTitle": "내가 고를 수 있는 추천 픽"
   },
   "synergyResults": {
     "focusGroupLabel": "내 풀 포함",
@@ -628,7 +739,10 @@
     "reset": "초기화",
     "searchPlaceholder": "실험체 또는 무기 검색 (초성 가능: ㅎㅇ)",
     "noResults": "검색 결과 없음",
-    "allWeapons": "전체 무기"
+    "allWeapons": "전체 무기",
+    "scopeLabel": "추천 범위",
+    "scopePool": "내 풀",
+    "scopeAll": "전체"
   },
   "weaponAllySelector": {
     "expandList": "실험체 목록 펼치기",
@@ -1154,7 +1268,24 @@
       "collecting": "집계 중",
       "collectingBody": "이 실험체·무기의 이번 패치 표본을 확인하고 있습니다.",
       "allWeapons": "전체 무기",
-      "openAnalysis": "{name} {weapon} 분석 보기"
+      "openAnalysis": "{name} {weapon} 분석 보기",
+      "kicker": "내 실험체",
+      "headlineUp": "이번 패치, 내 풀 {total}개 중 <em>{count}개가 올랐어요</em>",
+      "headlineNoUp": "이번 패치, 내 풀 {total}개 중 오른 실험체는 없어요",
+      "trend": {
+        "up": "상승 {count}",
+        "down": "하락 {count}",
+        "flat": "유지 {count}",
+        "pending": "집계 중 {count}"
+      },
+      "topPick": "이번 패치 내 1픽",
+      "games": "{count}판",
+      "tierMove": "티어 {from} → {to}",
+      "tierNow": "티어 {tier}",
+      "columnCharacter": "실험체",
+      "columnTier": "티어",
+      "columnRpChange": "평균 RP 변화",
+      "barNote": "막대는 {patch} 대비 평균 RP 변화량이에요. 오른쪽은 상승, 왼쪽은 하락이에요."
     },
     "forecastDetailsLink": "예상과 결과 비교하기",
     "forecastPendingDetailsLink": "전체 패치 예상 보기",
@@ -1319,7 +1450,25 @@
     "welcomeMetaTitle": "이번 패치, 내 실험체 괜찮을까?",
     "welcomeMetaBody": "패치 변경과 예상 티어를 실제 성적과 비교해 판단하세요.",
     "welcomeLive": "패치 {patch} · 다이아+ 실제 데이터",
-    "welcomeMetaCta": "실험체 분석하기"
+    "welcomeMetaCta": "실험체 분석하기",
+    "rising": {
+      "title": "떡상 실험체",
+      "basis": "{previous} → {patch} 승률이 오른 실험체 · 다이아+ · {games}판 이상",
+      "more": "전체 순위",
+      "winRate": "승률",
+      "from": "{previous} {rate}%에서",
+      "evidence": {
+        "direct": "직접 버프",
+        "indirect": "간접 수혜",
+        "none": "패치 외 상승"
+      },
+      "indirectBody": "{items} 상향",
+      "noneBody": "이번 패치노트 변경 없이 올랐어요",
+      "badge": "떡상",
+      "indirectMore": "+간접 {count}",
+      "indirectList": "간접 수혜: {items}",
+      "averageRp": "평균 RP"
+    }
   },
   "singlePartnerResults": {
     "title": "{ally} 기준 내 픽 추천",
@@ -1728,6 +1877,34 @@
       "스킬딜러": "스킬딜러",
       "원거리 딜러": "원거리 딜러",
       "지원가": "지원가"
-    }
+    },
+    "forecastBadge": "사전 예측",
+    "basis": "13.2 다이아몬드+ 데이터 기준",
+    "headline": "13.3 패치, 누가 오르고 누가 내려갈까",
+    "lead": "직접 변경된 실험체×무기 {count}개 조합의 13.3 티어를 미리 예측했어요. 13.3 게임이 쌓인 만큼 현재 티어와 비교해 보여드려요.",
+    "keep": "유지 예상",
+    "boardTitle": "13.3 예상 티어표",
+    "boardHint": "▲▼는 13.2 대비 이동 · 직접 변경 조합만",
+    "topUp": "크게 오를 조합",
+    "topDown": "크게 내려갈 조합",
+    "indirectHint": "누르면 바뀐 수치가 보여요",
+    "listTitle": "조합별 예측",
+    "actualTier": "13.3 현재",
+    "actualShort": "현재",
+    "verdict": {
+      "hit": "적중",
+      "range": "범위 안",
+      "miss": "빗나감"
+    },
+    "verifyTitle": "예측은 얼마나 맞았나",
+    "verifyBasis": "13.3 다이아+ {games}판 기준",
+    "verifyNote": "현재 티어는 랭킹 페이지와 같은 기준(메타점수·티어 구간)으로 계산했어요. 적중은 예측 중앙 티어와 같을 때, 범위 안은 예측 하한~상한 사이일 때예요.",
+    "verifyEarly": "아직 표본이 적어 바뀔 수 있어요.",
+    "verifyMissing": "13.3 표본이 없는 조합 {count}개는 제외했어요.",
+    "fromTier": "{tier}에서",
+    "tierRangeLabel": "({range}티어)",
+    "actualDelta": "13.2 대비",
+    "vsExpected": "예상 대비",
+    "compareWithPrevious": "13.2와 비교"
   }
 }

@@ -1,4 +1,87 @@
 {
+  "playerSearch": {
+    "commandSearch": "搜索页面或角色",
+    "title": "玩家战绩查询",
+    "description": "输入昵称，查看赛季段位、常用角色和近期对局。",
+    "profileTitle": "{nickname} 的战绩",
+    "nickname": "玩家昵称",
+    "search": "查询",
+    "recent": "最近搜索",
+    "emptyRecent": "搜索过的昵称会显示在这里。",
+    "clear": "清空",
+    "remove": "移除 {name} 的搜索记录",
+    "seasonRank": "赛季段位",
+    "season": "赛季 ID {id}",
+    "ranked": "排位",
+    "normal": "普通",
+    "mode": "模式 {id}",
+    "rp": "{value} RP",
+    "rank": "排名第 {value}",
+    "percentile": "前 {value}",
+    "games": "总场数",
+    "gamesCount": "{count} 场",
+    "winRate": "胜率",
+    "top3": "前三率",
+    "avgRank": "平均名次",
+    "avgKA": "平均击杀 {kills} · 平均助攻 {assists}",
+    "synced": "上次同步 {time}",
+    "stale": "数据可能已过期",
+    "refresh": "刷新战绩",
+    "refreshing": "刷新中…",
+    "wait": "{seconds} 秒后可刷新",
+    "most": "常用角色",
+    "recentSummary": "近 {count} 场概览",
+    "recentMost": "近期使用角色",
+    "avgDamage": "场均伤害 {value}",
+    "matches": "近期对局",
+    "analysis": "角色分析",
+    "synergy": "查找阵容",
+    "placement": "第{rank}",
+    "ka": "{kills} 击杀 · {assists} 助攻",
+    "loading": "加载中…",
+    "more": "加载更多",
+    "level": "等级",
+    "damage": "对玩家伤害",
+    "duration": "生存时间",
+    "minutesSeconds": "{minutes}分{seconds}秒",
+    "mmr": "MMR 变化",
+    "route": "初始路线 ID",
+    "equipment": "装备",
+    "emptyCharacters": "暂无角色记录。",
+    "emptyMatches": "暂无近期对局。",
+    "lobbyScoreboard": "全场记分板",
+    "lobbyUnavailable": "暂时无法获取本场对局的参赛记录。",
+    "lobbyPlacement": "名次",
+    "lobbyPlayer": "玩家",
+    "lobbyKA": "击杀 / 助攻",
+    "lobbyTKDA": "TK / K / D / A",
+    "lobbyDamage": "对玩家伤害",
+    "monsterDamage": "对野生动物伤害",
+    "credits": "信用点",
+    "itemBuild": "装备出装",
+    "lobbyTargetPlayer": "当前玩家",
+    "lobbyTeam": "第{number}队",
+    "lobbyTargetTeam": "己方队伍",
+    "lobbyUnknownPlayer": "昵称未公开",
+    "emptyDetail": "该对局暂无详细记录。",
+    "noStats": "本赛季暂无排位记录。",
+    "notFound": "未找到该玩家或赛季战绩，请尝试其他昵称。",
+    "rateLimited": "请求过多，请在 {seconds} 秒后重试。",
+    "retryReady": "现在可以重试。",
+    "unavailable": "未能加载战绩，请重试。",
+    "partial": "仅部分战绩已刷新。",
+    "retry": "重试",
+    "tiers": {
+      "IRON": "黑铁",
+      "BRONZE": "青铜",
+      "SILVER": "白银",
+      "GOLD": "黄金",
+      "PLATINUM": "铂金",
+      "DIAMOND": "钻石",
+      "METEORITE": "陨石",
+      "MITHRIL": "秘银"
+    }
+  },
   "patchHome": {
     "intelligence": {
       "scope": "钻石以上",
@@ -46,11 +129,46 @@
       "collecting": "统计中",
       "collectingBody": "正在确认该实验体与武器在本版本的样本。",
       "allWeapons": "全部武器",
-      "openAnalysis": "查看 {name} · {weapon} 分析"
+      "openAnalysis": "查看 {name} · {weapon} 分析",
+      "kicker": "我的实验体",
+      "headlineUp": "本次补丁，我的 {total} 个实验体中<em>有 {count} 个上升</em>",
+      "headlineNoUp": "本次补丁，我的 {total} 个实验体中没有上升的",
+      "trend": {
+        "up": "上升 {count}",
+        "down": "下降 {count}",
+        "flat": "持平 {count}",
+        "pending": "统计中 {count}"
+      },
+      "topPick": "本次补丁我的首选",
+      "games": "{count} 场",
+      "tierMove": "梯队 {from} → {to}",
+      "tierNow": "梯队 {tier}",
+      "columnCharacter": "实验体",
+      "columnTier": "梯队",
+      "columnRpChange": "平均 RP 变化",
+      "barNote": "条形表示相比 {patch} 的平均 RP 变化。右侧为上升，左侧为下降。"
     },
     "forecastDetailsLink": "对比预测与结果",
     "rankingsShortcutHint": "想知道当前哪些实验体更强？",
-    "rankingsShortcutCta": "查看实验体强度榜"
+    "rankingsShortcutCta": "查看实验体强度榜",
+    "rising": {
+      "title": "上升实验体",
+      "basis": "{previous} → {patch} 胜率上升的实验体 · 钻石+ · {games}场以上",
+      "more": "全部排名",
+      "winRate": "胜率",
+      "from": "{previous} {rate}%起",
+      "evidence": {
+        "direct": "直接加强",
+        "indirect": "间接受益",
+        "none": "非补丁上升"
+      },
+      "indirectBody": "{items} 加强",
+      "noneBody": "补丁说明无变更但上升",
+      "badge": "上升",
+      "indirectMore": "+间接 {count}",
+      "indirectList": "间接受益: {items}",
+      "averageRp": "平均RP"
+    }
   },
   "header": {
     "languageSelectAria": "选择语言",
@@ -86,6 +204,7 @@
     "profileLabel": "ERGG"
   },
   "navigation": {
+    "playerSearch": "战绩查询",
     "ariaMain": "主导航",
     "metaAnalysis": "Meta分析",
     "synergyRecommendation": "阵容推荐",
@@ -139,7 +258,19 @@
       "buff": "强化",
       "nerf": "削弱",
       "rework": "调整"
-    }
+    },
+    "indexLabel": "实验体列表",
+    "summaryLabel": "补丁概要",
+    "summaryCharacters": "变更的实验体",
+    "summaryChangeCount": "变更 {count} 项",
+    "summaryReworkHint": "增强与削弱并存",
+    "statsLink": "查看统计",
+    "rosterBuff": "增强的实验体",
+    "rosterNerf": "削弱的实验体",
+    "rosterRework": "调整的实验体",
+    "viewPatch": "查看 {patch} 补丁说明",
+    "seasonLabel": "赛季 {season}",
+    "patchCount": "{count} 个补丁"
   },
   "layout": {
     "skipToMain": "跳转到主要内容",
@@ -344,7 +475,9 @@
         "label": "深度分析",
         "sublabel": "特性对比"
       }
-    }
+    },
+    "pageTitle": "阵容推荐",
+    "pageLead": "输入队友的选择，查看本版本适合你的实验体。"
   },
   "synergyInteractive": {
     "poolTitle": "我的角色池",
@@ -356,7 +489,16 @@
     "poolSection": "角色池",
     "alliesSection": "队友",
     "resultsSection": "阵容结果",
-    "shareLanding": "这是分享的阵容。可以查看当前样本指标。"
+    "shareLanding": "这是分享的阵容。可以查看当前样本指标。",
+    "stepPoolTitle": "我能玩的实验体",
+    "stepOptional": "可选",
+    "stepPoolSet": "设置我的池",
+    "stepPoolEdit": "编辑我的池",
+    "stepPoolEmpty": "登记后将在你能玩的实验体中推荐。",
+    "stepPoolCount": "我的池 {count} 个",
+    "stepAlliesTitle": "队友选择的实验体",
+    "stepAlliesHint": "最多 2 名",
+    "stepResultsTitle": "为我推荐的选择"
   },
   "sectionErrorBoundary": {
     "loadFailed": "无法加载 {section} 数据",
@@ -401,7 +543,11 @@
     },
     "showAll": "显示全部 ({count} 名角色)",
     "collapse": "收起",
-    "rpSuffix": "RP"
+    "rpSuffix": "RP",
+    "briefing": {
+      "title": "当前强势实验体",
+      "hint": "按 Meta 分数前 3 · 基于所选段位与职业"
+    }
   },
   "honeyPicks": {
     "apiError": "API 错误",
@@ -479,7 +625,10 @@
     "reset": "重置",
     "searchPlaceholder": "搜索角色或武器",
     "noResults": "没有搜索结果",
-    "allWeapons": "全部武器"
+    "allWeapons": "全部武器",
+    "scopeLabel": "推荐范围",
+    "scopePool": "我的池",
+    "scopeAll": "全部"
   },
   "weaponAllySelector": {
     "expandList": "展开实验体列表",
@@ -1523,6 +1672,34 @@
       "스킬딜러": "技能输出",
       "원거리 딜러": "远程输出",
       "지원가": "辅助"
-    }
+    },
+    "forecastBadge": "事前预测",
+    "basis": "基于 13.2 钻石+ 数据",
+    "headline": "13.3 版本：谁会上升，谁会下降",
+    "lead": "我们预测了 {count} 个直接改动的实验体×武器组合的梯队。13.3 实测样本积累后将改为实测数据。",
+    "keep": "预计维持",
+    "boardTitle": "13.3 预测梯队表",
+    "boardHint": "▲▼ 为相对 13.2 的变化 · 仅直接改动组合",
+    "topUp": "上升最多的组合",
+    "topDown": "下降最多的组合",
+    "indirectHint": "点击查看改动数值",
+    "listTitle": "各组合预测",
+    "actualTier": "13.3 当前",
+    "actualShort": "当前",
+    "verdict": {
+      "hit": "命中",
+      "range": "范围内",
+      "miss": "未命中"
+    },
+    "verifyTitle": "预测验证",
+    "verifyBasis": "基于 13.3 钻石+ {games} 场",
+    "verifyNote": "当前梯队与排行榜页面使用相同标准（Meta 分数与梯队区间）。命中指与预测中值相同，范围内指位于预测下限与上限之间。",
+    "verifyEarly": "样本仍较少，可能会变化。",
+    "verifyMissing": "已排除 {count} 个没有 13.3 数据的组合。",
+    "fromTier": "从{tier}",
+    "tierRangeLabel": "({range}梯队)",
+    "actualDelta": "较 13.2",
+    "vsExpected": "较预测",
+    "compareWithPrevious": "与 13.2 对比"
   }
 }
