@@ -1,0 +1,423 @@
+/* 조합 추천(/synergy-detail) 리디자인 — 메인 페이지와 같은 토큰. .synergy-redesign 안에서만 적용. */
+.synergy-redesign.synergy-redesign.composition-studio {
+  --studio-canvas: #f5f6f7;
+  --studio-surface: #ffffff;
+  --studio-raised: #f0f1f3;
+  --studio-ink: #111418;
+  --studio-secondary: #2b3038;
+  --studio-muted: #646b75;
+  --studio-rule: #e6e8eb;
+  --studio-control: #c9cdd2;
+  --studio-accent: #f5b70a;
+  --studio-accent-hover: #dca400;
+  --studio-accent-soft: #fdf3d3;
+  --studio-cobalt: #111418;
+  --studio-radius: 12px;
+  --sr-rule-soft: #eef0f2;
+  --sr-on-accent: #111418;
+  --color-stat-up: #0e7a3e;
+  --color-danger: #b42d22;
+  /* 강조 텍스트는 흰 배경에서 읽히는 진한 앰버로 (밝은 앰버는 채움 전용) */
+  --sr-accent-text: #8a5f00;
+  --color-accent-foreground: var(--sr-accent-text);
+  --color-accent-gold: var(--sr-accent-text);
+  --color-warning: #a15c00;
+  background: transparent;
+  padding: 0;
+  gap: 20px;
+}
+[data-theme="dark"] .synergy-redesign.synergy-redesign.composition-studio {
+  --studio-canvas: #0e1013;
+  --studio-surface: #16191d;
+  --studio-raised: #1d2126;
+  --studio-ink: #eef0f2;
+  --studio-secondary: #c9cdd2;
+  --studio-muted: #8b929b;
+  --studio-rule: #262a30;
+  --studio-control: #3a4048;
+  --studio-accent-soft: #2e2610;
+  --studio-cobalt: #eef0f2;
+  --sr-accent-text: #f5c84a;
+  --color-warning: #f0a647;
+  --sr-rule-soft: #1f2328;
+  --color-stat-up: #3dd68c;
+  --color-danger: #ff7a6e;
+}
+
+/* ── Header ───────────────────────────── */
+.synergy-redesign .synergy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.synergy-redesign .synergy-head__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--studio-ink);
+}
+.synergy-redesign .synergy-head__lead {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--studio-muted);
+}
+.synergy-redesign .synergy-head__meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--studio-muted);
+}
+
+/* ── Flow layout: ①② 입력 | ③ 결과 ─────── */
+.synergy-redesign .synergy-flow {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.synergy-redesign .synergy-flow__inputs {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (min-width: 64rem) {
+  .synergy-redesign .synergy-flow {
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .synergy-redesign .synergy-step--allies {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+}
+@media (min-width: 80rem) {
+  .synergy-redesign .synergy-flow {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+}
+
+/* ── Step cards ───────────────────────── */
+.synergy-redesign .synergy-step {
+  min-width: 0;
+  border: 1px solid var(--studio-rule);
+  border-radius: var(--studio-radius);
+  background: var(--studio-surface);
+  padding: 16px;
+  box-shadow: none;
+}
+.synergy-redesign .synergy-step--allies {
+  border-color: var(--studio-control);
+}
+.synergy-redesign .synergy-step--results {
+  padding: 16px 16px 12px;
+}
+.synergy-redesign .synergy-step__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.synergy-redesign .synergy-step__num,
+.synergy-redesign .composition-studio__results .composition-results-step {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--studio-rule);
+  border-radius: 999px;
+  background: var(--studio-raised);
+  color: var(--studio-secondary);
+  font-family: var(--font-outlier);
+  font-size: 12px;
+  font-weight: 700;
+}
+.synergy-redesign .synergy-step__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--studio-ink);
+}
+.synergy-redesign .synergy-step__tag {
+  font-size: 12px;
+  color: var(--studio-muted);
+}
+.synergy-redesign .synergy-step__link {
+  margin-left: auto;
+  min-height: 32px;
+  border: 1px solid var(--studio-rule);
+  border-radius: 8px;
+  background: var(--studio-surface);
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--studio-ink);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.synergy-redesign .synergy-step__link:hover {
+  border-color: var(--studio-control);
+  background: var(--studio-raised);
+}
+.synergy-redesign .synergy-step__hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--studio-muted);
+}
+
+/* Pool avatars */
+.synergy-redesign .synergy-pool-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.synergy-redesign .synergy-pool-avatar {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+.synergy-redesign .synergy-pool-avatar__img {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--studio-rule);
+  border-radius: 8px;
+  background: var(--studio-raised);
+}
+.synergy-redesign .synergy-pool-avatar__weapon {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  border: 1px solid var(--studio-rule);
+  border-radius: 999px;
+  background: var(--studio-surface);
+}
+.synergy-redesign .synergy-pool-avatar--more {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--studio-raised);
+  font-family: var(--font-outlier);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--studio-muted);
+}
+
+/* ── ③ 결과 헤더 ──────────────────────── */
+.synergy-redesign .composition-studio__results .composition-results-heading {
+  align-items: center;
+  gap: 8px;
+}
+.synergy-redesign .composition-results-titles {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.synergy-redesign .composition-studio__results .composition-results-heading h2 {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.synergy-redesign .composition-results-context {
+  margin: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--studio-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Scope segmented [내 풀 N | 전체] */
+.synergy-redesign .synergy-scope {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  border-radius: 9px;
+  background: var(--studio-raised);
+  padding: 2px;
+}
+.synergy-redesign .synergy-scope__option {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 7px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--studio-muted);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.synergy-redesign .synergy-scope__option:hover {
+  color: var(--studio-ink);
+}
+.synergy-redesign .synergy-scope__option[aria-pressed="true"] {
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  box-shadow:
+    0 1px 2px rgb(17 20 24 / 0.08),
+    0 0 0 1px var(--studio-rule);
+}
+.synergy-redesign .synergy-scope__count {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  color: var(--studio-muted);
+}
+
+/* Controls: 정렬은 범위 세그먼트와 같은 모양, 나머지 버튼은 조용하게 */
+.synergy-redesign .composition-studio__results .composition-results-actions > button,
+.synergy-redesign .composition-studio__results .composition-results-filters select {
+  border-color: var(--studio-rule);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.synergy-redesign .composition-studio__results .composition-results-sort {
+  border: 0;
+  border-radius: 9px;
+  background: var(--studio-raised);
+  padding: 2px;
+}
+.synergy-redesign .composition-studio__results .composition-results-sort > button {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+}
+.synergy-redesign
+  .composition-studio__results
+  .composition-results-sort
+  > button[aria-pressed="true"] {
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  box-shadow:
+    0 1px 2px rgb(17 20 24 / 0.08),
+    0 0 0 1px var(--studio-rule);
+}
+
+/* 결과 카드: 내 풀 픽은 앰버 좌측 라인 */
+.synergy-redesign.synergy-redesign .composition-result-card {
+  border-color: var(--sr-rule-soft);
+  border-radius: 10px;
+}
+.synergy-redesign.synergy-redesign .composition-result-card[data-focus-pool] {
+  border-color: color-mix(in srgb, var(--studio-accent) 45%, var(--studio-rule));
+  background: color-mix(in srgb, var(--studio-accent) 9%, var(--studio-surface));
+  box-shadow: inset 3px 0 0 var(--studio-accent);
+}
+.synergy-redesign.synergy-redesign .composition-result-card[data-focus-pool]:hover {
+  background: color-mix(in srgb, var(--studio-accent) 15%, var(--studio-surface));
+}
+.synergy-redesign.synergy-redesign .composition-result-card:hover {
+  background: var(--studio-raised);
+}
+
+/* 광고는 작업 영역 아래, 조용하게 */
+.synergy-redesign.synergy-redesign > .composition-studio__ad {
+  border-color: var(--studio-rule);
+  border-radius: var(--studio-radius);
+  box-shadow: none;
+}
+
+@media (width < 40rem) {
+  .synergy-redesign .synergy-step {
+    padding: 12px;
+  }
+  .synergy-redesign .synergy-head__title {
+    font-size: 20px;
+  }
+}
+
+/* 결과 상단 "내 풀 포함" 라벨: 하이라이트가 보이도록 */
+.synergy-redesign .composition-results-group-label {
+  border: 0;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  background: color-mix(in srgb, var(--studio-accent) 16%, var(--studio-surface));
+  color: var(--sr-accent-text);
+}
+
+/* ── Spacing system v1 (2026-12-15, design §6/§7): only 4·8·12·16·24·32·48 ──
+ * Groups: [nav] [head] section-gap [workspace: inputs | results] card-gap. */
+.synergy-redesign.synergy-redesign {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --card-pad: 16px;
+  --card-gap: 12px;
+  --section-gap: 24px;
+  --ctl-h-sm: 32px;
+  --ctl-h: 40px;
+}
+.synergy-redesign.synergy-redesign.composition-studio {
+  gap: var(--section-gap);
+}
+.synergy-redesign .synergy-flow {
+  gap: var(--card-gap);
+}
+.synergy-redesign .synergy-flow__inputs {
+  gap: var(--card-gap);
+}
+.synergy-redesign .synergy-step,
+.synergy-redesign .synergy-step--results {
+  padding: var(--card-pad);
+}
+.synergy-redesign .synergy-step__head {
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.synergy-redesign .synergy-step__link {
+  padding: 0 var(--sp-3);
+}
+.synergy-redesign .synergy-pool-avatars {
+  gap: var(--sp-1);
+}
+.synergy-redesign .synergy-pool-avatar {
+  width: 32px;
+  height: 32px;
+}
+/* segmented controls: 40 track = 4 + 32 chip */
+.synergy-redesign .synergy-scope,
+.synergy-redesign .composition-studio__results .composition-results-sort {
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+}
+.synergy-redesign .synergy-scope__option {
+  min-height: var(--ctl-h-sm);
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+}
+.synergy-redesign .composition-studio__results .composition-results-sort > button {
+  min-height: var(--ctl-h-sm);
+}
+.synergy-redesign .composition-studio__results .composition-results-filters select {
+  min-height: var(--ctl-h);
+}
+.synergy-redesign .composition-studio__results .composition-results-controls {
+  gap: var(--sp-3);
+}
+.synergy-redesign .composition-results-group-label {
+  margin-bottom: var(--sp-2);
+}
+.synergy-redesign .composition-result-card .composition-result-card__summary {
+  padding: var(--sp-2) var(--sp-3);
+}
+.synergy-redesign.synergy-redesign > .composition-studio__ad {
+  padding: var(--sp-3) var(--card-pad);
+}

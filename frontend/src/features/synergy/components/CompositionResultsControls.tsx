@@ -6,7 +6,11 @@ import type { PartnerSort } from "@/features/synergy/lib/pickPartnerStats";
 import { MINIMUM_GAMES_OPTIONS } from "@/features/synergy/lib/synergyUrlState";
 import { cn } from "@/shared/lib/utils";
 import { SORT_OPTIONS } from "./constants";
-import { FocusPoolResultControls, type FocusPoolResultFilter } from "./FocusPoolResultControls";
+import {
+  FocusPoolResultControls,
+  FocusPoolScopeToggle,
+  type FocusPoolResultFilter,
+} from "./FocusPoolResultControls";
 
 const sorts = ["tierScore", ...SORT_OPTIONS.map(({ value }) => value)] as const;
 
@@ -42,23 +46,37 @@ export function CompositionResultsControls({
 }: CompositionResultsControlsProps) {
   const t = useTranslations("synergyResults");
   const partnerT = useTranslations("singlePartnerResults");
+  const stepT = useTranslations("synergyInteractive");
 
   return (
     <div className="composition-results-controls">
       <div className="composition-results-header">
         <div className="composition-results-heading">
-          {isDetail && title && (
+          {isDetail && (
             <span className="composition-results-step" aria-hidden="true">
-              2
+              3
             </span>
           )}
-          {title && (
-            <h2
-              className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.1rem]"
-              title={title}
-            >
-              {title}
-            </h2>
+          {isDetail ? (
+            <div className="composition-results-titles min-w-0">
+              <h2 className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.1rem]">
+                {stepT("stepResultsTitle")}
+              </h2>
+              {title && (
+                <p className="composition-results-context" title={title}>
+                  {title}
+                </p>
+              )}
+            </div>
+          ) : (
+            title && (
+              <h2
+                className="text-[1.05rem] font-bold text-[var(--color-foreground)] sm:text-[1.1rem]"
+                title={title}
+              >
+                {title}
+              </h2>
+            )
           )}
           {!focusPool && focusCount > 0 && (
             <span className="composition-results-pool-status">
@@ -68,7 +86,12 @@ export function CompositionResultsControls({
         </div>
         {(focusPool || actions) && (
           <div className="composition-results-actions flex max-w-full flex-wrap items-center gap-2">
-            {focusPool && <FocusPoolResultControls count={focusCount} filter={focusPool} />}
+            {focusPool &&
+              (isDetail ? (
+                <FocusPoolScopeToggle count={focusCount} filter={focusPool} />
+              ) : (
+                <FocusPoolResultControls count={focusCount} filter={focusPool} />
+              ))}
             {actions && (
               <>
                 <button

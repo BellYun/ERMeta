@@ -47,6 +47,40 @@ export function FocusPoolResultControls({
   );
 }
 
+/** 조합 추천(상세) 전용: [전체 | 내 풀 N] 범위 세그먼트. 풀 편집은 Step ① 카드에서. */
+export function FocusPoolScopeToggle({
+  count,
+  filter,
+}: {
+  count: number;
+  filter: FocusPoolResultFilter;
+}) {
+  const t = useTranslations("focusWeaponPool");
+  if (count === 0) return null;
+
+  return (
+    <div className="synergy-scope" role="group" aria-label={t("scopeLabel")}>
+      <button
+        type="button"
+        aria-pressed={!filter.focusOnly}
+        onClick={() => filter.setFocusOnly(false)}
+        className="synergy-scope__option"
+      >
+        {t("scopeAll")}
+      </button>
+      <button
+        type="button"
+        aria-pressed={filter.focusOnly}
+        onClick={() => filter.setFocusOnly(true)}
+        className="synergy-scope__option"
+      >
+        {t("scopePool")}
+        <span className="synergy-scope__count">{count}</span>
+      </button>
+    </div>
+  );
+}
+
 export function FocusPoolEmptyResults({ filter }: { filter: FocusPoolResultFilter }) {
   const t = useTranslations("focusWeaponPool");
   const resultsT = useTranslations("synergyResults");

@@ -1,8 +1,6 @@
-import { Crosshair, Users2 } from "lucide-react";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import {
   ADSENSE_SLOT_RESERVATIONS,
   ADSENSE_SLOTS,
@@ -14,6 +12,7 @@ import { RecommendationNavigation } from "@/features/synergy/components/Recommen
 import { SynergyDetailClient } from "@/features/synergy/components/synergy-detail/SynergyDetailClient";
 import { BASE_URL } from "@/shared/lib/siteMetadata";
 import "./composition-studio.css";
+import "./synergy-redesign.css";
 
 interface SynergyDetailMetadataOptions {
   ally1?: number | null;
@@ -80,73 +79,21 @@ export async function generateMetadata({
   };
 }
 
-function FlowStep({
-  step,
-  icon,
-  label,
-  sublabel,
-}: {
-  step: number;
-  icon: ReactNode;
-  label: string;
-  sublabel: string;
-}) {
-  return (
-    <li
-      className="composition-studio__step"
-      data-accent={step === 1 ? "true" : undefined}
-      title={sublabel}
-    >
-      <span className="composition-studio__step-number">0{step}</span>
-      <span className="composition-studio__step-icon" aria-hidden="true">
-        {icon}
-      </span>
-      <span className="composition-studio__step-label">{label}</span>
-      <span className="composition-studio__step-hint">{sublabel}</span>
-    </li>
-  );
-}
-
 export default function SynergyDetailPage() {
   const t = useTranslations("synergyPage");
 
   return (
-    <div className="page-shell composition-studio flex flex-col">
+    <div className="page-shell composition-studio synergy-redesign flex flex-col">
       <RecommendationNavigation active="pick" />
-      <section className="composition-studio__intro">
-        <header className="composition-studio__intro-heading">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="dashboard-kicker">{t("badge")}</span>
-            <span className="text-xs text-[var(--color-muted-foreground)]">{t("dataNotice")}</span>
-          </div>
+      <header className="synergy-head">
+        <div className="synergy-head__text">
+          <h1 className="synergy-head__title">{t("pageTitle")}</h1>
+          <p className="synergy-head__lead">{t("pageLead")}</p>
+        </div>
+        <p className="synergy-head__meta">{t("dataNotice")}</p>
+      </header>
 
-          <h1 className="font-bold text-[var(--color-foreground)]">{t("title")}</h1>
-          <p className="composition-studio__subtitle">{t("subtitle")}</p>
-          <p className="composition-studio__description">{t("description")}</p>
-        </header>
-
-        <ol className="composition-studio__steps">
-          <FlowStep
-            step={1}
-            icon={
-              <Users2 className="h-4 w-4 text-[var(--color-muted-foreground)]" strokeWidth={2.2} />
-            }
-            label={t("steps.allies.label")}
-            sublabel={t("steps.allies.sublabel")}
-          />
-          <FlowStep
-            step={2}
-            icon={
-              <Crosshair
-                className="h-4 w-4 text-[var(--color-muted-foreground)]"
-                strokeWidth={2.2}
-              />
-            }
-            label={t("steps.analysis.label")}
-            sublabel={t("steps.analysis.sublabel")}
-          />
-        </ol>
-      </section>
+      <SynergyDetailClient />
 
       {canRenderAdSlot(ADSENSE_SLOTS.synergyDetail) ? (
         <AdSlot
@@ -156,8 +103,6 @@ export default function SynergyDetailPage() {
           reservation={ADSENSE_SLOT_RESERVATIONS.contentHorizontal}
         />
       ) : null}
-
-      <SynergyDetailClient />
     </div>
   );
 }

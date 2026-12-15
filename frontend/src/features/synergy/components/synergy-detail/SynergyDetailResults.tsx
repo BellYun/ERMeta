@@ -217,7 +217,6 @@ function TrioSynergyDetailResults({ focusPool, renderPreview }: SynergyDetailRes
   "use no memo";
   const { l10n } = useL10n();
   const t = useTranslations("synergyResults");
-  const interactiveT = useTranslations("synergyInteractive");
   const metricT = useTranslations("synergyComboCard");
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -857,7 +856,7 @@ function TrioSynergyDetailResults({ focusPool, renderPreview }: SynergyDetailRes
   return (
     <>
       <CompositionResultsControls
-        title={title ?? interactiveT("resultsTitle")}
+        title={title}
         actions={title ? { onShare: share, onReset: clearAllies, copied } : undefined}
         focusCount={focusCharWeapons.length}
         focusPool={focusPool}
