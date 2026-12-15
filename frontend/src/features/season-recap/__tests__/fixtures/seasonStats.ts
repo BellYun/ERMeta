@@ -2,7 +2,7 @@ import type { SnapshotStatRow } from "@/features/season-recap/lib/seasonSnapshot
 
 // Synthetic tier counts keep patch comparisons independent of published snapshot files.
 const samples: Record<string, [number, number, number]> = {
-  "13.3": [150_000, 80_000, 21_795],
+  "13.3": [187_743, 114_258, 54_466],
   "13.2": [500_000, 200_000, 92_185],
   "12.7": [1_000_000, 500_000, 100_921],
 };
