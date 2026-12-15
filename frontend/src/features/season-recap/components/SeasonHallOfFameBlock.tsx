@@ -148,7 +148,7 @@ function RankingTierButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "rounded px-3 py-1.5 text-xs font-bold transition-colors",
+        "rounded px-3 py-2 text-xs font-bold transition-colors",
         active
           ? "bg-[var(--color-accent-muted)] text-[var(--color-accent-foreground)] shadow-sm"
           : "text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
@@ -196,7 +196,7 @@ function SeasonRow({
         onClick={onToggle}
         aria-expanded={isOpen}
         className={cn(
-          "group flex w-full items-center gap-3 px-3 py-2.5 text-left sm:px-4 sm:py-3",
+          "group flex w-full items-center gap-3 px-3 py-3 text-left sm:px-4 sm:py-3",
           isOpen ? "bg-[var(--color-surface)]" : "hover:bg-[var(--color-surface-2)]",
           rank === 1 && !isOpen && "bg-[var(--color-accent-muted)]",
           isTopRow && rank !== 1 && !isOpen && "bg-[var(--color-surface)]"
@@ -233,7 +233,7 @@ function SeasonRow({
           <p className="truncate text-[11px] text-[var(--color-muted-foreground)] sm:text-xs">
             {weaponName}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--color-muted-foreground)] sm:text-[11px]">
+          <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-[var(--color-muted-foreground)] sm:text-[11px]">
             <span className="tabular-nums">{rankingStat.totalGames.toLocaleString()}게임</span>
             <span>·</span>
             <span className="tabular-nums">승률 {rankingStat.winRate.toFixed(1)}%</span>

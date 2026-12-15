@@ -51,8 +51,8 @@ function PatchColumn({ patch, entries }: PatchTopGroup) {
     .join(" · ");
 
   return (
-    <div className="metric-card flex w-[252px] shrink-0 flex-col gap-3 p-3.5 sm:w-[264px]">
-      <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
+    <div className="metric-card flex w-[252px] shrink-0 flex-col gap-3 p-3 sm:w-[264px]">
+      <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
         <div>
           <p className="text-[11px] text-[var(--color-muted-foreground)]">패치</p>
           <p className="mt-1 text-base font-bold text-[var(--color-foreground)]">{patch}</p>
@@ -62,7 +62,7 @@ function PatchColumn({ patch, entries }: PatchTopGroup) {
         </span>
       </div>
 
-      <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] p-2.5">
+      <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface-2)] p-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] font-bold text-[var(--color-foreground)]">패치 내역</p>
           <span className="text-[10px] tabular-nums text-[var(--color-muted-foreground)]">
@@ -70,7 +70,7 @@ function PatchColumn({ patch, entries }: PatchTopGroup) {
           </span>
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-2 flex flex-wrap gap-1">
           {summary.buffs > 0 ? (
             <ChangeTypeBadgeStatic type="buff" count={summary.buffs} label="버프" />
           ) : null}
@@ -132,7 +132,7 @@ function PatchRankRow({ rank, entry }: { rank: number; entry: PatchTopGroup["ent
       <Link
         href={href}
         className={cn(
-          "group flex items-center gap-2.5 rounded-md border px-2.5 py-2",
+          "group flex items-center gap-2 rounded-md border px-3 py-2",
           rank === 1
             ? "border-[var(--color-accent)] bg-[var(--color-accent-muted)]"
             : "border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-2)]"

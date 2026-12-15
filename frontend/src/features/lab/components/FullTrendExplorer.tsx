@@ -68,7 +68,7 @@ export function FullTrendExplorer({ contexts, locale, minGames, labels }: FullTr
               {positiveContexts.map((context, index) => (
                 <li
                   key={`${context.partnerTypes.map((type) => `${type.role}:${type.fitRole}`).join("|")}:${index}`}
-                  className="px-3 py-2.5 text-[11px]"
+                  className="px-3 py-3 text-[11px]"
                 >
                   <div className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3">
                     <span className="min-w-0 font-semibold leading-4 text-[var(--color-foreground)]">
@@ -95,7 +95,7 @@ export function FullTrendExplorer({ contexts, locale, minGames, labels }: FullTr
                     </p>
                   ) : null}
                   {(context.characters?.length ?? 0) > 0 ? (
-                    <ul className="mt-2 flex flex-wrap gap-1.5">
+                    <ul className="mt-2 flex flex-wrap gap-1">
                       {(context.characters ?? []).map((character) => (
                         <li
                           key={`${character.characterCode}:${character.weapon}`}
@@ -202,7 +202,7 @@ export function PartnerAffinityExplorer({
                     ? ""
                     : ` · 상승 일치 ${(group.tendencyAgreement * 100).toFixed(0)}%`}
                 </p>
-                <ul className="mt-2 flex flex-wrap gap-1.5">
+                <ul className="mt-2 flex flex-wrap gap-1">
                   {group.characters.map((character) => (
                     <li
                       key={`${character.characterCode}:${character.weapon}`}
@@ -226,11 +226,11 @@ export function PartnerAffinityExplorer({
                     </li>
                   ))}
                 </ul>
-                <div className="mt-2 rounded border border-[var(--color-border)] bg-[var(--color-background)] px-2.5 py-2">
+                <div className="mt-2 rounded border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2">
                   <p className="text-[9px] font-bold uppercase tracking-[0.06em] text-[var(--color-muted-foreground)]">
                     {secondaryLabel}
                   </p>
-                  <ul className="mt-1.5 grid gap-1 text-[10px] text-[var(--color-muted-foreground)] sm:grid-cols-2">
+                  <ul className="mt-2 grid gap-1 text-[10px] text-[var(--color-muted-foreground)] sm:grid-cols-2">
                     {group.secondaryContexts
                       .filter((context) => context.direction === "positive")
                       .slice(0, 8)
