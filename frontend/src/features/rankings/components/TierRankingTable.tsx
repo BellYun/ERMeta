@@ -24,6 +24,8 @@ import {
   getComboRoles,
 } from "@/features/character/lib/characterMap";
 import { resolveWeaponName } from "@/features/character/lib/weaponMap";
+import { findRisingEvidence, shortEvidenceText } from "@/features/home/lib/risingEvidence";
+import { findRisingWinRate, risingKey } from "@/features/home/lib/risingWinRate";
 import type { CharacterRankingData, RankingResponse } from "@/features/rankings/lib/ranking";
 import { getFixedEntryCost, hasComparableRP } from "@/features/synergy/lib/rpMetric";
 import { getWeaponIconSpritePosition } from "@/generated/weaponIconSprite";
@@ -53,27 +55,64 @@ function getPatchChangeBadge(patchNote: NonNullable<DisplayRow["patchNote"]>) {
   if (types.length > 0 && types.every((type) => type === "buff")) {
     return {
       label: "버프",
+      kind: "buff",
+      symbol: "▲",
       icon: TrendingUp,
       className:
-        "border-[var(--color-stat-up)]/30 bg-[var(--color-stat-up)]/10 text-[var(--color-stat-up)] hover:bg-[var(--color-stat-up)]/20",
+        "border-transparent bg-[var(--color-stat-up)]/10 text-[var(--color-stat-up)] hover:bg-[var(--color-stat-up)]/15",
     };
   }
 
   if (types.length > 0 && types.every((type) => type === "nerf")) {
     return {
       label: "너프",
+      kind: "nerf",
+      symbol: "▼",
       icon: TrendingDown,
       className:
-        "border-[var(--color-stat-down)]/30 bg-[var(--color-stat-down)]/10 text-[var(--color-stat-down)] hover:bg-[var(--color-stat-down)]/20",
+        "border-transparent bg-[var(--color-stat-down)]/10 text-[var(--color-stat-down)] hover:bg-[var(--color-stat-down)]/15",
     };
   }
 
   return {
     label: "조정",
+    kind: "mixed",
+    symbol: "◆",
     icon: RefreshCw,
     className:
-      "border-[var(--color-accent-foreground)]/30 bg-[var(--color-accent)]/10 text-[var(--color-accent-foreground)] hover:bg-[var(--color-accent)]/20",
+      "border-transparent bg-[var(--studio-raised)] text-[var(--studio-secondary)] hover:bg-[var(--studio-rule)]",
   };
+}
+
+function RisingReason({ evidence }: { evidence: NonNullable<DisplayRow["risingEvidence"]> }) {
+  const tRising = useTranslations("patchHome.rising");
+  const detail = shortEvidenceText(evidence);
+  const label = tRising(`evidence.${evidence.kind}`);
+  const extraIndirect = evidence.kind === "direct" ? evidence.indirect : [];
+  const full =
+    evidence.kind === "direct"
+      ? [
+          [evidence.target, evidence.value].filter(Boolean).join(" · "),
+          extraIndirect.length > 0
+            ? tRising("indirectList", { items: extraIndirect.join(", ") })
+            : null,
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : evidence.kind === "indirect"
+        ? tRising("indirectBody", { items: evidence.names.join(", ") })
+        : tRising("noneBody");
+  return (
+    <span className="tier-ranking-rise-reason" data-kind={evidence.kind} title={full}>
+      <span className="tier-ranking-rise-reason__tag">{label}</span>
+      {detail ? <span className="tier-ranking-rise-reason__text">{detail}</span> : null}
+      {extraIndirect.length > 0 ? (
+        <span className="tier-ranking-rise-reason__more">
+          {tRising("indirectMore", { count: extraIndirect.length })}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 function RankChangeIndicator({ change }: { change: DisplayRow["rankChange"] }) {
@@ -142,6 +181,7 @@ function buildDisplayRows(
   const sorted = sortRankingsByMetaScore(rankings, scores);
   const previousRankPositions = computeMetaRankPositions(previousRankings);
   const hasPreviousRankings = previousRankings.length > 0;
+  const risingKeys = new Set(findRisingWinRate(rankings, previousRankings).map(risingKey));
 
   return sorted.map((r, i) => {
     const rank = i + 1;
@@ -168,6 +208,10 @@ function buildDisplayRows(
       averageRP: r.averageRP,
       prev: prevMap.get(rankingKey) ?? null,
       patchNote: getCharacterPatchNote(r.characterNum, currentPatch) ?? null,
+      rising: risingKeys.has(risingKey(r)),
+      risingEvidence: risingKeys.has(risingKey(r))
+        ? findRisingEvidence(r, currentPatch, l10n)
+        : undefined,
     };
   });
 }
@@ -178,6 +222,7 @@ interface TierRankingTableProps {
 
 export function TierRankingTable({ initialData }: TierRankingTableProps) {
   const t = useTranslations("tierRanking");
+  const tRising = useTranslations("patchHome.rising");
   const locale = useLocale();
   const [activeRole, setActiveRole] = React.useState<RoleTabValue>(ALL_ROLE);
   const rankingData = initialData ?? null;
@@ -260,6 +305,12 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
       return sortDir === "asc" ? va - vb : vb - va;
     });
   }, [activeRole, previousRoleRankPositions, rankingData, rows, sortDir, sortKey]);
+
+  const briefing = React.useMemo(() => {
+    const roleRows =
+      activeRole === ALL_ROLE ? rows : rows.filter((row) => row.roles.includes(activeRole));
+    return roleRows.slice(0, 3);
+  }, [activeRole, rows]);
 
   const visible = showAll ? filtered : filtered.slice(0, DEFAULT_VISIBLE);
   const hasMore = filtered.length > DEFAULT_VISIBLE;
@@ -357,6 +408,54 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
         </div>
       </div>
 
+      {/* ── Briefing: conclusion first (design.md v2) ── */}
+      {!isLoading && briefing.length > 0 ? (
+        <section className="rk-briefing" aria-labelledby="rk-briefing-title">
+          <div className="rk-briefing__head">
+            <h2 id="rk-briefing-title">{t("briefing.title")}</h2>
+            <span>{t("briefing.hint")}</span>
+          </div>
+          <ol className="rk-briefing__list">
+            {briefing.map((char, index) => (
+              <li key={`${char.code}-${char.weaponCode}`}>
+                <button
+                  type="button"
+                  className="rk-briefing__card"
+                  data-first={index === 0 ? "" : undefined}
+                  onClick={() => navigateToCharacter(char)}
+                >
+                  <span className="rk-briefing__rank">{index + 1}</span>
+                  <span className="rk-briefing__portrait">
+                    <Image
+                      src={char.imageUrl}
+                      alt=""
+                      fill
+                      unoptimized
+                      className="object-cover"
+                      sizes="48px"
+                    />
+                  </span>
+                  <span className="rk-briefing__who">
+                    <strong>{char.name}</strong>
+                    <span>{char.weaponName}</span>
+                  </span>
+                  <TierBadge tier={char.tier} />
+                  <span className="rk-briefing__stat">
+                    <span className="rk-briefing__value">
+                      {char.averageRP >= 0 ? "+" : ""}
+                      {char.averageRP.toFixed(1)}
+                    </span>
+                    <span className="rk-briefing__label">
+                      {t("columns.averageRp")} · {t("columns.winRate")} {char.winRate.toFixed(1)}%
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
       {/* ── Table ── */}
       <div className="tier-ranking-surface shadow-sm">
         {/* Desktop Table */}
@@ -384,7 +483,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                   currentKey={sortKey}
                   dir={sortDir}
                   onSort={handleSort}
-                  className="w-28 text-left text-[var(--studio-muted)] text-xs font-semibold"
+                  className="w-28 text-right text-[var(--studio-muted)] text-xs font-semibold"
                   tooltip={t("tooltips.pickRate")}
                 />
                 <SortableHead
@@ -393,7 +492,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                   currentKey={sortKey}
                   dir={sortDir}
                   onSort={handleSort}
-                  className="w-28 text-left text-[var(--studio-muted)] text-xs font-semibold"
+                  className="w-28 text-right text-[var(--studio-muted)] text-xs font-semibold"
                   tooltip={t("tooltips.winRate")}
                 />
                 <SortableHead
@@ -402,7 +501,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                   currentKey={sortKey}
                   dir={sortDir}
                   onSort={handleSort}
-                  className="w-32 text-left text-[var(--studio-muted)] text-xs font-semibold"
+                  className="w-32 text-right text-[var(--studio-muted)] text-xs font-semibold"
                   tooltip={t("tooltips.averageRp")}
                 />
               </TableRow>
@@ -441,9 +540,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                         key={key}
                         className={cn(
                           "group cursor-pointer border-b border-[var(--studio-rule)] last:border-b-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent-foreground)]",
-                          char.rank <= 3
-                            ? "data-table-highlight"
-                            : "hover:bg-[var(--studio-raised)]"
+                          "hover:bg-[var(--studio-raised)]"
                         )}
                         role="link"
                         tabIndex={0}
@@ -520,23 +617,33 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                                         })} · ${badge.label}`}
                                         onClick={(e) => togglePatchNote(e, key)}
                                         aria-expanded={activeKey === key}
+                                        data-patch-change={badge.kind}
                                         className={cn(
-                                          "relative inline-flex h-[18px] shrink-0 items-center gap-1 rounded-[4px] border px-1.5 text-[10px] font-bold leading-none transition-colors after:absolute after:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-foreground)]",
+                                          "tier-ranking-change relative inline-flex h-[18px] shrink-0 items-center gap-1 rounded-[4px] border px-1.5 text-[10px] font-bold leading-none transition-colors after:absolute after:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-foreground)]",
                                           badge.className
                                         )}
                                       >
                                         <BadgeIcon
-                                          className="h-2.5 w-2.5"
+                                          className="tier-ranking-change__icon h-2.5 w-2.5"
                                           strokeWidth={2.2}
                                           aria-hidden="true"
                                         />
+                                        <span className="tier-ranking-change__sym hidden" aria-hidden="true">
+                                          {badge.symbol}
+                                        </span>
                                         {badge.label}
                                       </button>
                                     );
                                   })()}
                               </span>
-                              <span className="text-[11px] font-medium text-[var(--studio-muted)] truncate block">
-                                {char.weaponName}
+                              {/* 떡상 근거는 무기명 옆에 붙여 행을 두 줄(48px)로 유지 */}
+                              <span className="tier-ranking-sub flex min-w-0 items-center gap-2">
+                                <span className="shrink-0 text-[11px] font-medium text-[var(--studio-muted)] truncate">
+                                  {char.weaponName}
+                                </span>
+                                {char.risingEvidence ? (
+                                  <RisingReason evidence={char.risingEvidence} />
+                                ) : null}
                               </span>
                             </div>
                             {char.patchNote && activeKey === key && (
@@ -545,7 +652,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                           </div>
                         </TableCell>
                         {/* Pick Rate */}
-                        <TableCell className="px-3 py-2 text-left">
+                        <TableCell className="px-3 py-2 text-right">
                           <span className="tier-ranking-value">
                             <span className="text-xs font-bold tabular-nums text-[var(--studio-ink)]">
                               {char.pickRate.toFixed(1)}%
@@ -558,16 +665,12 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                           </span>
                         </TableCell>
                         {/* Win Rate */}
-                        <TableCell className="px-3 py-2 text-left">
+                        <TableCell className="px-3 py-2 text-right">
                           <span className="tier-ranking-value">
-                            <span
-                              className={cn(
-                                "text-xs font-bold tabular-nums",
-                                char.winRate >= 50
-                                  ? "text-[var(--color-stat-up)]"
-                                  : "text-[var(--studio-ink)]"
-                              )}
-                            >
+                            <span className="text-xs font-bold tabular-nums text-[var(--studio-ink)]">
+                              {char.rising ? (
+                                <span className="tier-ranking-rise">{tRising("badge")}</span>
+                              ) : null}
                               {char.winRate.toFixed(1)}%
                             </span>
                             <DeltaIndicator
@@ -578,16 +681,9 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                           </span>
                         </TableCell>
                         {/* Average RP */}
-                        <TableCell className="px-3 py-2 text-left">
+                        <TableCell className="px-3 py-2 text-right">
                           <span className="tier-ranking-value">
-                            <span
-                              className={cn(
-                                "text-xs font-bold tabular-nums",
-                                char.averageRP >= 0
-                                  ? "text-[var(--color-stat-up)]"
-                                  : "text-[var(--color-stat-down)]"
-                              )}
-                            >
+                            <span className="text-xs font-bold tabular-nums text-[var(--studio-ink)]">
                               {char.averageRP >= 0 ? "+" : ""}
                               {char.averageRP.toFixed(1)}
                             </span>
@@ -763,36 +859,41 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                                   })} · ${badge.label}`}
                                   onClick={(e) => togglePatchNote(e, key)}
                                   aria-expanded={activeKey === key}
+                                  data-patch-change={badge.kind}
                                   className={cn(
-                                    "relative grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[4px] border transition-colors after:absolute after:-inset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-foreground)]",
+                                    "tier-ranking-change tier-ranking-change--icon relative grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[4px] border transition-colors after:absolute after:-inset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent-foreground)]",
                                     badge.className
                                   )}
                                 >
                                   <BadgeIcon
-                                    className="h-2.5 w-2.5"
+                                    className="tier-ranking-change__icon h-2.5 w-2.5"
                                     strokeWidth={2.2}
                                     aria-hidden="true"
                                   />
+                                  <span className="tier-ranking-change__sym hidden" aria-hidden="true">
+                                    {badge.symbol}
+                                  </span>
                                   <span className="sr-only">{badge.label}</span>
                                 </button>
                               );
                             })()}
                         </div>
-                        <p className="truncate text-[10px] text-[var(--studio-muted)]">
-                          {char.weaponName}
-                        </p>
+                        <div className="tier-ranking-sub flex min-w-0 items-center gap-2">
+                          <p className="shrink-0 truncate text-[10px] text-[var(--studio-muted)]">
+                            {char.weaponName}
+                          </p>
+                          {char.risingEvidence ? (
+                            <RisingReason evidence={char.risingEvidence} />
+                          ) : null}
+                        </div>
                       </div>
                     </div>
                     {/* Win Rate */}
                     <div className="text-right">
-                      <span
-                        className={cn(
-                          "block text-xs font-bold tabular-nums",
-                          char.winRate >= 50
-                            ? "text-[var(--color-stat-up)]"
-                            : "text-[var(--studio-ink)]"
-                        )}
-                      >
+                      <span className="block text-xs font-bold tabular-nums text-[var(--studio-ink)]">
+                        {char.rising ? (
+                          <span className="tier-ranking-rise">{tRising("badge")}</span>
+                        ) : null}
                         {char.winRate.toFixed(1)}%
                       </span>
                       <DeltaIndicator
@@ -814,14 +915,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                     </div>
                     {/* Average RP */}
                     <div className="text-right">
-                      <span
-                        className={cn(
-                          "block text-xs font-bold tabular-nums",
-                          char.averageRP >= 0
-                            ? "text-[var(--color-stat-up)]"
-                            : "text-[var(--color-stat-down)]"
-                        )}
-                      >
+                      <span className="block text-xs font-bold tabular-nums text-[var(--studio-ink)]">
                         {char.averageRP >= 0 ? "+" : ""}
                         {char.averageRP.toFixed(1)}
                       </span>
