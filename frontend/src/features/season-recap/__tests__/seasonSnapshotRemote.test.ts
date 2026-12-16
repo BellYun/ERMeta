@@ -423,21 +423,32 @@ describe("season snapshot pointer", () => {
     expect(stats.collectedGames).toBe(251_795);
   });
 
-  it("loads remote-only builds without comparing against a missing local patch", async () => {
-    vi.stubEnv(
-      "NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT",
-      JSON.stringify({ version: "0123456789abcdef", statsPatches: ["12.7"] })
-    );
-    const { gzipSync } = await import("node:zlib");
-    const { fetchSeasonSnapshot } = await import("@/features/season-recap/lib/seasonSnapshot");
-    const build = "builds/traits/" + patch + "-1.json.gz";
-    mockFetch
-      .mockResolvedValueOnce(pointer())
-      .mockResolvedValueOnce(new Response(new Uint8Array(gzipSync('[["remote-trait"]]'))));
+  it.each([false, true])(
+    "keeps remote-only stats and builds when the local archive is older (stale flag: %s)",
+    async (stale) => {
+      vi.stubEnv(
+        "NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT",
+        JSON.stringify({ version: "0123456789abcdef", statsPatches: ["12.7"] })
+      );
+      const { gzipSync } = await import("node:zlib");
+      const { fetchSeasonSnapshot, fetchSnapshotStatRows, markRemoteSnapshotStale } =
+        await import("@/features/season-recap/lib/seasonSnapshot");
+      if (stale) markRemoteSnapshotStale(version);
+      const build = "builds/traits/" + patch + "-1.json.gz";
+      mockFetch
+        .mockResolvedValueOnce(pointer())
+        .mockResolvedValueOnce(new Response(new Uint8Array(gzipSync('[["remote-trait"]]'))))
+        .mockResolvedValueOnce(json([{ totalGames: 42 }]));
 
-    expect(await fetchSeasonSnapshot(build)).toEqual([["remote-trait"]]);
-    expect(paths()).toEqual([remote + "manifest.json", remote + version + "/" + build]);
-  });
+      expect(await fetchSeasonSnapshot(build)).toEqual([["remote-trait"]]);
+      expect(await fetchSnapshotStatRows(patch)).toEqual([{ totalGames: 42 }]);
+      expect(paths()).toEqual([
+        remote + "manifest.json",
+        remote + version + "/" + build,
+        remote + version + "/" + file,
+      ]);
+    }
+  );
 
   it("prefers bundled build snapshots over a stale remote snapshot with fewer totalGames", async () => {
     const { gzipSync } = await import("node:zlib");
@@ -476,6 +487,29 @@ describe("season snapshot pointer", () => {
       local + file,
       local + equipFile,
       local + skillFile,
+    ]);
+  });
+
+  it("marks stale remote version from client fetchSnapshotStatRows and keeps character-stats local", async () => {
+    const { fetchSnapshotStatRows, fetchSeasonSnapshot } =
+      await import("@/features/season-recap/lib/seasonSnapshot");
+    const charFile = "character-stats/1.json";
+    mockFetch.mockImplementation((url) => {
+      const u = String(url);
+      if (u === remote + "manifest.json") return Promise.resolve(pointer());
+      if (u === remote + version + "/" + file) return Promise.resolve(json([{ totalGames: 4_881 }]));
+      if (u === local + file) return Promise.resolve(json([{ totalGames: 356_467 }]));
+      if (u === local + charFile) return Promise.resolve(json({ [patch]: { rows: [] } }));
+      return Promise.reject(new Error("Unexpected URL: " + u));
+    });
+
+    expect(await fetchSnapshotStatRows(patch)).toEqual([{ totalGames: 356_467 }]);
+    expect(await fetchSeasonSnapshot(charFile)).toEqual({ [patch]: { rows: [] } });
+    expect(paths()).toEqual([
+      remote + "manifest.json",
+      remote + version + "/" + file,
+      local + file,
+      local + charFile,
     ]);
   });
 });
