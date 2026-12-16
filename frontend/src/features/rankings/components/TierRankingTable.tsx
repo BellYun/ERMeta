@@ -838,8 +838,8 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                           </span>
                         ) : null}
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1">
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <div className="flex h-[18px] min-w-0 items-center gap-1">
                           <p className="truncate text-[13px] font-bold leading-tight text-[var(--studio-ink)]">
                             {char.name}
                           </p>
@@ -891,37 +891,22 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                     </div>
                     {/* Win Rate */}
                     <div className="text-right">
-                      <span className="block text-xs font-bold tabular-nums text-[var(--studio-ink)]">
+                      <span className="block text-[13px] font-bold tabular-nums text-[var(--studio-ink)]">
                         {char.winRate.toFixed(1)}%
                       </span>
-                      <DeltaIndicator
-                        current={char.winRate}
-                        previous={char.prev?.winRate}
-                        suffix="%p"
-                      />
                     </div>
                     {/* Pick Rate */}
                     <div className="text-right">
-                      <span className="block text-xs font-bold tabular-nums text-[var(--studio-ink)]">
+                      <span className="block text-[13px] font-bold tabular-nums text-[var(--studio-ink)]">
                         {char.pickRate.toFixed(1)}%
                       </span>
-                      <DeltaIndicator
-                        current={char.pickRate}
-                        previous={char.prev?.pickRate}
-                        suffix="%p"
-                      />
                     </div>
                     {/* Average RP */}
                     <div className="text-right">
-                      <span className="block text-xs font-bold tabular-nums text-[var(--studio-ink)]">
+                      <span className="block text-[13px] font-bold tabular-nums text-[var(--studio-ink)]">
                         {char.averageRP >= 0 ? "+" : ""}
                         {char.averageRP.toFixed(1)}
                       </span>
-                      <DeltaIndicator
-                        current={char.averageRP}
-                        previous={char.prev?.averageRP}
-                        suffix=" RP"
-                      />
                     </div>
                     {char.patchNote && activeKey === key && (
                       <PatchNoteTooltip patchNote={char.patchNote} />
