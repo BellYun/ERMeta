@@ -98,10 +98,6 @@ body[data-theme="dark"]:has(.rankings-redesign) {
   .rankings-redesign .tier-role-tabs > [role="tab"] {
     flex: 0 0 auto;
   }
-  /* 광고는 첫 화면의 순위를 밀어내지 않게 목록 아래로 */
-  .rankings-redesign .home-data-ad {
-    order: 1;
-  }
 }
 @media (min-width: 48rem) {
   .rankings-redesign.rankings-redesign {
@@ -534,7 +530,7 @@ body[data-theme="dark"]:has(.rankings-redesign) {
   padding-block: 0;
 }
 .rankings-redesign [class*="grid-cols-[24px_minmax"][class*="cursor-pointer"] {
-  min-height: var(--row-h);
+  min-height: 56px; /* #83: 모바일은 증감 줄을 빼고 행 간격을 넓혀 빽빽함 완화 */
   padding-block: var(--sp-2);
 }
 .rankings-redesign [class*="grid-cols-[24px_minmax"] .gap-1\.5 {
