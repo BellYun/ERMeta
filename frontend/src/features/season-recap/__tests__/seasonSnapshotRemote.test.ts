@@ -422,4 +422,60 @@ describe("season snapshot pointer", () => {
     expect(stats.patchVersion).toBe("13.3");
     expect(stats.collectedGames).toBe(251_795);
   });
+
+  it("loads remote-only builds without comparing against a missing local patch", async () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT",
+      JSON.stringify({ version: "0123456789abcdef", statsPatches: ["12.7"] })
+    );
+    const { gzipSync } = await import("node:zlib");
+    const { fetchSeasonSnapshot } = await import("@/features/season-recap/lib/seasonSnapshot");
+    const build = "builds/traits/" + patch + "-1.json.gz";
+    mockFetch
+      .mockResolvedValueOnce(pointer())
+      .mockResolvedValueOnce(new Response(new Uint8Array(gzipSync('[["remote-trait"]]'))));
+
+    expect(await fetchSeasonSnapshot(build)).toEqual([["remote-trait"]]);
+    expect(paths()).toEqual([remote + "manifest.json", remote + version + "/" + build]);
+  });
+
+  it("prefers bundled build snapshots over a stale remote snapshot with fewer totalGames", async () => {
+    const { gzipSync } = await import("node:zlib");
+    const { fetchSeasonSnapshot } = await import("@/features/season-recap/lib/seasonSnapshot");
+    const equipFile = "builds/equipment/" + patch + "-1.json.gz";
+    const skillFile = "builds/skills/" + patch + "-1.json.gz";
+    mockFetch.mockImplementation((url) => {
+      const u = String(url);
+      if (u === remote + "manifest.json") return Promise.resolve(pointer());
+      if (u === remote + version + "/" + file) {
+        return Promise.resolve(json([{ totalGames: 4_881 }]));
+      }
+      if (u === local + file) {
+        return Promise.resolve(json([{ totalGames: 356_467 }]));
+      }
+      if (u === local + equipFile) {
+        return Promise.resolve(new Response(new Uint8Array(gzipSync(JSON.stringify([["bundled-equip"]])))));
+      }
+      if (u === local + skillFile) {
+        return Promise.resolve(
+          new Response(new Uint8Array(gzipSync(JSON.stringify({ orders: ["bundled-skill"] }))))
+        );
+      }
+      return Promise.reject(new Error("Unexpected URL: " + u));
+    });
+
+    const [equip, skill] = await Promise.all([
+      fetchSeasonSnapshot(equipFile),
+      fetchSeasonSnapshot(skillFile),
+    ]);
+    expect(equip).toEqual([["bundled-equip"]]);
+    expect(skill).toEqual({ orders: ["bundled-skill"] });
+    expect(paths()).toEqual([
+      remote + "manifest.json",
+      remote + version + "/" + file,
+      local + file,
+      local + equipFile,
+      local + skillFile,
+    ]);
+  });
 });
