@@ -2645,3 +2645,30 @@
 .page .studioMore {
   border-radius: 10px;
 }
+
+/* 모바일(2026-12-16, #83)
+ * 1) 앱 레이아웃 여백 + 페이지 패딩 이중 프레임 제거: 캔버스는 화면 끝까지, 여백 12px 하나만.
+ * 2) 상단 KPI 4칸이 375px에서 넘치고 라벨이 쪼개지던 문제: 2×2 그리드. */
+@media (max-width: 639px) {
+  .page.page.page {
+    width: auto;
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+  .page .kpiStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+    max-width: none;
+  }
+  .page .kpiStrip > div {
+    padding-inline: 12px;
+  }
+  .page .kpiStrip > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .page .kpiStrip dt {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}

@@ -361,7 +361,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
         >
           <TabsList
             aria-label={t("columns.character")}
-            className="tier-role-tabs flex !h-auto !flex-wrap gap-1 w-full sm:w-auto"
+            className="tier-role-tabs flex !h-auto sm:!flex-wrap gap-1 w-full sm:w-auto"
           >
             {roleTabs.map(({ value, label }) => (
               <TabsTrigger
@@ -713,7 +713,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
 
         {/* Mobile List */}
         <div className="sm:hidden">
-          <div className="grid grid-cols-[30px_minmax(0,1fr)_56px_56px_64px] items-center gap-1.5 border-b border-[var(--studio-rule)] bg-[var(--studio-surface)] px-3 py-2 text-[11px] font-semibold text-[var(--studio-muted)]">
+          <div className="grid grid-cols-[24px_minmax(0,1fr)_52px_44px_56px] items-center gap-1.5 border-b border-[var(--studio-rule)] bg-[var(--studio-surface)] px-3 py-2 text-[11px] font-semibold text-[var(--studio-muted)]">
             <span className="text-center select-none">#</span>
             <span className="select-none">{t("columns.character")}</span>
             <button
@@ -763,7 +763,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
               Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
-                  className="grid grid-cols-[30px_minmax(0,1fr)_56px_56px_64px] items-center gap-1.5 px-3 py-2.5"
+                  className="grid grid-cols-[24px_minmax(0,1fr)_52px_44px_56px] items-center gap-1.5 px-3 py-2.5"
                 >
                   <Skeleton className="h-4 w-5 shrink-0 bg-[var(--studio-raised)]" />
                   <div className="flex min-w-0 items-center gap-1.5">
@@ -787,7 +787,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                   <div
                     key={key}
                     className={cn(
-                      "relative grid grid-cols-[30px_minmax(0,1fr)_56px_56px_64px] items-center gap-1.5 px-3 py-2.5 cursor-pointer touch-manipulation transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent-foreground)]",
+                      "relative grid grid-cols-[24px_minmax(0,1fr)_52px_44px_56px] items-center gap-1.5 px-3 py-2.5 cursor-pointer touch-manipulation transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent-foreground)]",
                       char.rank <= 3
                         ? "bg-[var(--color-accent)]/[0.04] active:bg-[var(--color-accent)]/[0.08]"
                         : "active:bg-[var(--studio-raised)]"
@@ -821,10 +821,6 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                     </div>
                     {/* Tier & Character */}
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <TierBadge
-                        tier={char.tier}
-                        className="h-5 min-w-7 px-1 text-[10px] shrink-0"
-                      />
                       <div className="relative h-8 w-8 shrink-0">
                         <span className="absolute inset-0 overflow-hidden rounded-[6px] border border-[var(--studio-rule)] bg-[var(--studio-raised)]">
                           <Image
@@ -844,7 +840,7 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1">
-                          <p className="truncate text-xs font-bold leading-tight text-[var(--studio-ink)]">
+                          <p className="truncate text-[13px] font-bold leading-tight text-[var(--studio-ink)]">
                             {char.name}
                           </p>
                           {char.patchNote &&
@@ -878,12 +874,17 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                               );
                             })()}
                         </div>
-                        <div className="tier-ranking-sub flex min-w-0 items-center gap-2">
-                          <p className="shrink-0 truncate text-[10px] text-[var(--studio-muted)]">
+                        <div className="tier-ranking-sub flex min-w-0 items-center gap-1">
+                          <TierBadge
+                            tier={char.tier}
+                            className="rk-mobile-tier h-3.5 min-w-0 px-1 text-[10px] shrink-0 shadow-none"
+                          />
+                          <p className="min-w-0 truncate text-[11px] text-[var(--studio-muted)]">
                             {char.weaponName}
                           </p>
-                          {char.risingEvidence ? (
-                            <RisingReason evidence={char.risingEvidence} />
+                          {/* 모바일은 폭이 좁아 근거 문구 대신 떡상 배지만 (근거는 상세에서) */}
+                          {char.rising ? (
+                            <span className="tier-ranking-rise shrink-0">{tRising("badge")}</span>
                           ) : null}
                         </div>
                       </div>
@@ -891,9 +892,6 @@ export function TierRankingTable({ initialData }: TierRankingTableProps) {
                     {/* Win Rate */}
                     <div className="text-right">
                       <span className="block text-xs font-bold tabular-nums text-[var(--studio-ink)]">
-                        {char.rising ? (
-                          <span className="tier-ranking-rise">{tRising("badge")}</span>
-                        ) : null}
                         {char.winRate.toFixed(1)}%
                       </span>
                       <DeltaIndicator
