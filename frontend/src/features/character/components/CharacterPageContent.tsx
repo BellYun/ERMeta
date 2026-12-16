@@ -23,7 +23,10 @@ import { resolveWeaponName } from "@/features/character/lib/weaponMap";
 import { buildHomeMetaView } from "@/features/home/lib/homeMetaShared";
 import { buildHomeMetaStats } from "@/features/home/lib/homeMetaSnapshot";
 import { computeCharacterMetaTiers } from "@/features/rankings/components/utils";
-import type { SnapshotPointer } from "@/features/season-recap/lib/seasonSnapshot";
+import {
+  isRemoteSnapshotStale,
+  type SnapshotPointer,
+} from "@/features/season-recap/lib/seasonSnapshot";
 import { readSnapshotStatRows } from "@/features/season-recap/lib/server/seasonSnapshot";
 import { LANGUAGE_BY_ROUTE_LOCALE, type RouteLocale } from "@/i18n/routing";
 import { localizeRoutePath } from "@/shared/lib/seoLocales";
@@ -242,6 +245,11 @@ export async function CharacterPageContent({
               key={code}
               initialPatches={patches}
               snapshotPointer={snapshotPointer}
+              staleSnapshotVersion={
+                snapshotPointer && isRemoteSnapshotStale(snapshotPointer.version)
+                  ? snapshotPointer.version
+                  : null
+              }
               initialStats={initialStats}
               initialPrevStats={initialPrevStats}
               initialMetaTiers={initialMetaTiers}

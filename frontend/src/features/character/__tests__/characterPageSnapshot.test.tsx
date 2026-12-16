@@ -2,8 +2,15 @@
 import { gzipSync } from "node:zlib";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import { buildCharacterStatsResponse } from "@/features/character/lib/characterStatsShared";
+import { CharacterAnalysisClient } from "../components/CharacterAnalysisClient";
+
+// The snapshot URL is resolved once when the character page modules load.
+vi.hoisted(() => {
+  vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "https://snapshot.example");
+});
+afterAll(() => vi.unstubAllEnvs());
 
 function labBuild(weaponCode: number, trait: number, sampleGames: number) {
   const buildKey = `2_${weaponCode}_${trait}`;
@@ -68,7 +75,6 @@ vi.mock("@/features/character/components/CharacterDetailedAnalyzer", () => ({
 }));
 
 it("loads builds and stats from the server pointer and only defers history for the initial tier", async () => {
-  vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "https://snapshot.example");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const requestIdle = vi.fn(() => 1);
   const cancelIdle = vi.fn();
@@ -97,7 +103,6 @@ it("loads builds and stats from the server pointer and only defers history for t
     const seed = vi.spyOn(snapshot, "seedRemoteSnapshotPointer");
     const utils = await import("@/features/character/components/utils");
     const history = vi.spyOn(utils, "fetchStatsHistory");
-    const { CharacterAnalysisClient } = await import("../components/CharacterAnalysisClient");
     const stats = (patch: string) => buildCharacterStatsResponse([], code, patch, "DIAMOND_PLUS");
 
     await act(() =>
@@ -131,7 +136,6 @@ it("loads builds and stats from the server pointer and only defers history for t
     act(() => root.unmount());
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
   }
 });
 
@@ -141,7 +145,6 @@ it.each([200, 404])(
     const { getCharacterLabData, getInitialCharacterLabData } =
       await import("../lib/characterAnalysisServer");
     const { getRepresentativeWeaponCode, resolveWeaponName } = await import("../lib/weaponMap");
-    const { CharacterAnalysisClient } = await import("../components/CharacterAnalysisClient");
     const panels = await import("../components/BuildAnalysisPanels");
     const code = 2;
     const initial = getInitialCharacterLabData(code);

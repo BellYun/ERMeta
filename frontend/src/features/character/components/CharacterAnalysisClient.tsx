@@ -41,6 +41,7 @@ import { computeCharacterMetaTiers } from "@/features/rankings/components/utils"
 import {
   fetchSnapshotStatRows,
   hasRemoteSeasonSnapshot,
+  markRemoteSnapshotStale,
   seasonSnapshot,
   seedRemoteSnapshotPointer,
   type SnapshotPointer,
@@ -270,6 +271,7 @@ interface CharacterAnalysisClientProps {
   afterOverview?: React.ReactNode;
   initialPatches?: string[];
   snapshotPointer?: SnapshotPointer | null;
+  staleSnapshotVersion?: string | null;
   initialStats?: CharacterStatsResponse | null;
   initialPrevStats?: CharacterStatsResponse | null;
   initialMetaTiers?: Record<string, Tier>;
@@ -421,6 +423,7 @@ export function CharacterAnalysisClient({
   labData,
   initialPatches,
   snapshotPointer,
+  staleSnapshotVersion,
   initialStats,
   initialPrevStats,
   initialMetaTiers = {},
@@ -429,8 +432,9 @@ export function CharacterAnalysisClient({
 }: CharacterAnalysisClientProps) {
   // Seed before any child starts its build or stats request in a passive effect.
   React.useLayoutEffect(() => {
+    if (staleSnapshotVersion) markRemoteSnapshotStale(staleSnapshotVersion);
     if (snapshotPointer) seedRemoteSnapshotPointer(snapshotPointer);
-  }, [snapshotPointer]);
+  }, [snapshotPointer, staleSnapshotVersion]);
 
   const { l10n } = useL10n();
   const t = useTranslations("characterAnalysis");
@@ -595,6 +599,8 @@ export function CharacterAnalysisClient({
     let cancelled = false;
 
     const fetchPatchHistory = async () => {
+      if (patches[0]) await fetchSnapshotStatRows(patches[0]).catch(() => null);
+      if (cancelled) return;
       const history = await fetchStatsHistory(code, patches, selectedTier);
       if (cancelled || !history) return;
 
@@ -602,6 +608,15 @@ export function CharacterAnalysisClient({
         const merged =
           prev.length === patches.length ? [...prev] : Array(patches.length).fill(null);
         history.forEach((stat, index) => {
+          const existing = merged[index];
+          if (
+            selectedTier === DEFAULT_CHARACTER_ANALYSIS_TIER &&
+            existing &&
+            stat &&
+            existing.totalGames > stat.totalGames
+          ) {
+            return;
+          }
           merged[index] = stat;
         });
         return merged;

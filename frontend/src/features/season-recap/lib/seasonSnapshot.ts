@@ -94,6 +94,14 @@ export function fetchRemoteSnapshotPointer(): Promise<SnapshotPointer | null> {
 const staleRemoteVersions = new Set<string>();
 const remoteFreshnessChecks = new Map<string, Promise<boolean>>();
 
+export function isRemoteSnapshotStale(version: string): boolean {
+  return staleRemoteVersions.has(version);
+}
+
+export function markRemoteSnapshotStale(version: string): void {
+  staleRemoteVersions.add(version);
+}
+
 function extractBuildPatch(file: string): string | null {
   const match = /^builds\/[^/]+\/(\d+\.\d+)-\d+\.json\.gz$/.exec(file);
   return match ? match[1] : null;
@@ -110,7 +118,8 @@ function getRemotePatchRows(version: string, patch: string): Promise<SnapshotSta
 
 async function isRemoteBuildStale(pointer: SnapshotPointer, patch: string): Promise<boolean> {
   if (pointer.version === bundledSeasonSnapshot.version) return false;
-  if (staleRemoteVersions.has(pointer.version)) return true;
+  if (!bundledSeasonSnapshot.statsPatches.includes(patch)) return false;
+  if (isRemoteSnapshotStale(pointer.version)) return true;
   if (patch !== bundledSeasonSnapshot.statsPatches[0]) return false;
   if (!pointer.statsPatches.includes(patch)) {
     staleRemoteVersions.add(pointer.version);
@@ -148,9 +157,11 @@ export async function fetchSeasonSnapshot<T>(
     signal?.throwIfAborted();
     const pointer = await fetchRemoteSnapshotPointer();
     signal?.throwIfAborted();
-    if (pointer && !staleRemoteVersions.has(pointer.version)) {
+    if (pointer) {
       const buildPatch = extractBuildPatch(file);
-      const stale = buildPatch ? await isRemoteBuildStale(pointer, buildPatch) : false;
+      const stale = buildPatch
+        ? await isRemoteBuildStale(pointer, buildPatch)
+        : isRemoteSnapshotStale(pointer.version);
       signal?.throwIfAborted();
       if (!stale) {
         const data = await fetchRemoteJson<T>(pointer.version + "/" + file, signal).catch(
@@ -206,11 +217,20 @@ export async function fetchSnapshotStatRows(
   const file = "stats/" + patch + ".json";
   const pointer = snapshot === undefined ? await fetchRemoteSnapshotPointer() : snapshot;
   const hasLocalPatch = bundledSeasonSnapshot.statsPatches.includes(patch);
-  if (pointer?.statsPatches.includes(patch)) {
+  if (
+    pointer?.statsPatches.includes(patch) &&
+    (!hasLocalPatch || !isRemoteSnapshotStale(pointer.version))
+  ) {
     try {
       const remote = await getRemotePatchRows(pointer.version, patch);
-      if (readLocalRows && hasLocalPatch) {
-        const local = await readLocalRows(patch);
+      if (
+        hasLocalPatch &&
+        (readLocalRows ||
+          (patch === bundledSeasonSnapshot.statsPatches[0] && sumStatRowGames(remote) > 0))
+      ) {
+        const local = readLocalRows
+          ? await readLocalRows(patch)
+          : await cachedRows(localRows, patch, () => fetchStaticJson(seasonSnapshotPath(file)));
         if (sumStatRowGames(local) > sumStatRowGames(remote)) {
           staleRemoteVersions.add(pointer.version);
           return local;
