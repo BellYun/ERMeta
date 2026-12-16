@@ -324,3 +324,44 @@
 .metaSummary {
   margin: 0;
 }
+
+/* 모바일 첫 화면 압축(2026-12-16, #83): 픽창에서 열었을 때 첫 화면에 순위가 보이도록
+ * 티어 3개 + 패치 선택을 한 줄로, 패치 배지와 겹치는 경기 수 요약은 숨김. */
+@media (max-width: 640px) {
+  .heroTop {
+    align-items: stretch;
+  }
+  .heroIdentity h1 {
+    font-size: 22px;
+  }
+  .matchSummary {
+    display: none;
+  }
+  .headerControls {
+    gap: var(--sp-2, 8px);
+  }
+  .controlGroup {
+    flex-wrap: nowrap;
+  }
+  .headerRadioGroup {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .headerOption {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 var(--sp-2, 8px);
+    font-size: 12px;
+  }
+  .headerOption > :first-child {
+    display: none;
+  }
+  .patchSelect {
+    flex: 0 0 auto;
+    padding: 0 var(--sp-2, 8px);
+  }
+  .patchSelect span {
+    display: none;
+  }
+}

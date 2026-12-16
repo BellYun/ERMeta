@@ -131,6 +131,15 @@
   font-family: var(--font-outlier);
   font-weight: 700;
 }
+/* 모바일 랭킹 목록(#83): 무기명 앞 보조 배지 */
+.hub :global(.rk-mobile-tier)[data-tier-badge] {
+  min-width: 0;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  line-height: 14px;
+}
 .hub [data-tier-badge][data-tier="1"] {
   background: var(--home-accent-fill);
   color: var(--home-accent-on-fill);
@@ -498,10 +507,13 @@
 }
 
 @media (max-width: 47.999rem) {
+  /* #83: 앱 레이아웃 12px + 페이지 16px 이중 여백 제거 — 캔버스는 화면 끝까지, 여백 12px 하나만 */
   .hub.hub {
     --section-gap: 32px;
     --card-pad: 12px;
-    padding: var(--sp-6) var(--sp-4) var(--sp-12);
+    width: auto;
+    margin-inline: calc(var(--sp-3) * -1);
+    padding: var(--sp-6) var(--sp-3) var(--sp-12);
   }
   .hub .finder {
     padding: var(--card-pad);

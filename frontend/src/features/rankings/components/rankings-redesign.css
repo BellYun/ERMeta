@@ -86,6 +86,23 @@ body:has(.rankings-redesign) {
 body[data-theme="dark"]:has(.rankings-redesign) {
   background: #0b0e13;
 }
+/* 모바일(2026-12-16, #83): 앱 레이아웃 좌우 여백(12px)과 페이지 패딩(16px)이 겹쳐
+ * 표가 319px까지 줄던 이중 프레임을 없앤다. 캔버스는 화면 끝까지, 콘텐츠 여백은 12px 하나만. */
+@media (max-width: 47.99rem) {
+  .rankings-redesign.rankings-redesign {
+    width: auto;
+    margin-inline: calc(var(--sp-3) * -1);
+    padding: var(--sp-4) var(--sp-3) var(--sp-12);
+  }
+  /* 역할 탭: 5+2 줄바꿈 대신 한 줄 가로 스크롤 (줄바꿈은 sm 이상에서만) */
+  .rankings-redesign .tier-role-tabs > [role="tab"] {
+    flex: 0 0 auto;
+  }
+  /* 광고는 첫 화면의 순위를 밀어내지 않게 목록 아래로 */
+  .rankings-redesign .home-data-ad {
+    order: 1;
+  }
+}
 @media (min-width: 48rem) {
   .rankings-redesign.rankings-redesign {
     --card-pad: 16px;
@@ -146,6 +163,15 @@ body[data-theme="dark"]:has(.rankings-redesign) {
 }
 .rankings-redesign [data-tier-badge][data-tier="5"] {
   background: var(--tier-5);
+}
+
+/* 모바일 목록(#83): 티어는 무기명 앞 14px 보조 배지로 — 이름 칸 폭을 먼저 확보 */
+.rankings-redesign [data-tier-badge].rk-mobile-tier {
+  min-width: 0;
+  height: 14px;
+  padding: 0 var(--sp-1);
+  font-size: 10px;
+  line-height: 14px;
 }
 
 /* ── Briefing card: conclusion first ── */
@@ -499,19 +525,19 @@ body[data-theme="dark"]:has(.rankings-redesign) {
   gap: 0;
 }
 /* mobile list: header 32, rows 48 */
-.rankings-redesign [class*="grid-cols-[30px_minmax"] {
+.rankings-redesign [class*="grid-cols-[24px_minmax"] {
   gap: var(--sp-2);
   padding-inline: var(--sp-3);
 }
-.rankings-redesign [class*="grid-cols-[30px_minmax"]:not([class*="cursor-pointer"]):first-child {
+.rankings-redesign [class*="grid-cols-[24px_minmax"]:not([class*="cursor-pointer"]):first-child {
   min-height: var(--row-h-head);
   padding-block: 0;
 }
-.rankings-redesign [class*="grid-cols-[30px_minmax"][class*="cursor-pointer"] {
+.rankings-redesign [class*="grid-cols-[24px_minmax"][class*="cursor-pointer"] {
   min-height: var(--row-h);
   padding-block: var(--sp-2);
 }
-.rankings-redesign [class*="grid-cols-[30px_minmax"] .gap-1\.5 {
+.rankings-redesign [class*="grid-cols-[24px_minmax"] .gap-1\.5 {
   gap: var(--sp-2);
 }
 .rankings-redesign .home-data-ad {
