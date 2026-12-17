@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { bundledSeasonSnapshot } from "./scripts/lib/bundled-season-snapshot.mjs";
 import seasonStatsSnapshot from "./src/data/season-stats-snapshot.json";
+import { CHARACTER_LAB_PATCH } from "./src/features/character/lib/characterAnalysisData";
 import { isPublicPatchVersion } from "./src/features/patches/lib/publicPatchVersion";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -10,6 +11,7 @@ const IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
 const SEASON_SNAPSHOT_DIR = "./public/data/season-stats";
 const bundled = bundledSeasonSnapshot(SEASON_SNAPSHOT_DIR, seasonStatsSnapshot);
 const ACTIVE_SEASON_SNAPSHOT_DIR = `${SEASON_SNAPSHOT_DIR}/${bundled.version}`;
+const CHARACTER_LAB_SHARDS = `./public/data/${CHARACTER_LAB_PATCH}/character-lab/*.json.gz`;
 const STAT_SNAPSHOT_FILES = [`${ACTIVE_SEASON_SNAPSHOT_DIR}/stats/*.json`];
 
 function parseCsvEnv(value: string | undefined): string[] {
@@ -51,7 +53,8 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingIncludes: {
     "/\\[locale\\]": STAT_SNAPSHOT_FILES,
-    "/character/\\[code\\]": STAT_SNAPSHOT_FILES,
+    "/character/\\[code\\]": [...STAT_SNAPSHOT_FILES, CHARACTER_LAB_SHARDS],
+    "/\\[locale\\]/character/\\[code\\]": [CHARACTER_LAB_SHARDS],
     "/performance-lab/home-filter": STAT_SNAPSHOT_FILES,
     "/api/{builds/traits,character,meta}/**": STAT_SNAPSHOT_FILES,
     "/api/og/synergy": [`${ACTIVE_SEASON_SNAPSHOT_DIR}/og.json.gz`],

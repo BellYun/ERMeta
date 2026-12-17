@@ -6,16 +6,16 @@ import {
   CHARACTER_LAB_PATCH,
   createCharacterPowerRankIndex,
   normalizeCharacterLabData,
+  type CharacterLabData,
+  type CharacterPowerRank,
 } from "./characterAnalysisData";
 
-// Read once per build worker. Only the requested character is serialized into RSC.
-let aggregates:
-  | {
-      lab: unknown;
-      resilience: unknown;
-      powerRanks: ReturnType<typeof createCharacterPowerRankIndex>;
-    }
-  | undefined;
+const MAX_CACHED_CHARACTERS = 16;
+const characters = new Map<number, CharacterLabData>();
+type PowerRanks = Map<string, CharacterPowerRank[]>;
+let shardPowerRanks: PowerRanks | undefined;
+let resilience: unknown;
+let fallback: { lab: unknown; powerRanks: PowerRanks } | undefined;
 
 function readAggregate(filePath: string): unknown {
   try {
@@ -25,13 +25,16 @@ function readAggregate(filePath: string): unknown {
   }
 }
 
+function readGzip(filePath: string): unknown {
+  return JSON.parse(gunzipSync(readFileSync(filePath)).toString("utf8"));
+}
+
 // Literal filenames keep Next.js tracing from scanning unrelated public/data JSON.
 function readCharacterLab(): unknown {
   try {
-    const compressed = readFileSync(
+    return readGzip(
       join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "character-lab.json.gz")
     );
-    return JSON.parse(gunzipSync(compressed).toString("utf8"));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
       return readAggregate(
@@ -42,22 +45,62 @@ function readCharacterLab(): unknown {
   }
 }
 
-export function getCharacterLabData(characterNum: number) {
-  if (!aggregates) {
-    const lab = readCharacterLab();
-    aggregates = {
-      lab,
-      resilience: readAggregate(
-        join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "team-resilience.json")
-      ),
-      powerRanks: createCharacterPowerRankIndex(lab),
-    };
+function readCharacterSource(characterNum: number) {
+  try {
+    if (!shardPowerRanks) {
+      const ranks: Record<string, CharacterPowerRank[]> = JSON.parse(
+        readFileSync(
+          join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "character-lab-power-ranks.json"),
+          "utf8"
+        )
+      );
+      shardPowerRanks = new Map(Object.entries(ranks));
+    }
+    const lab = readGzip(
+      join(
+        process.cwd(),
+        "public/data",
+        CHARACTER_LAB_PATCH,
+        "character-lab",
+        `${characterNum}.json.gz`
+      )
+    );
+    return { lab, powerRanks: shardPowerRanks };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  return normalizeCharacterLabData(
+
+  if (!fallback) {
+    const lab = readCharacterLab();
+    fallback = { lab, powerRanks: createCharacterPowerRankIndex(lab) };
+  }
+  return fallback;
+}
+
+export function getCharacterLabData(characterNum: number) {
+  const cached = characters.get(characterNum);
+  if (cached) {
+    characters.delete(characterNum);
+    characters.set(characterNum, cached);
+    return cached;
+  }
+
+  const { lab, powerRanks } = readCharacterSource(characterNum);
+  if (resilience === undefined) {
+    resilience = readAggregate(
+      join(process.cwd(), "public/data", CHARACTER_LAB_PATCH, "team-resilience.json")
+    );
+  }
+  const character = normalizeCharacterLabData(
     characterNum,
-    aggregates.lab,
-    aggregates.resilience,
+    lab,
+    resilience,
     CHARACTER_LAB_PATCH,
-    aggregates.powerRanks
+    powerRanks
   );
+  characters.set(characterNum, character);
+  if (characters.size > MAX_CACHED_CHARACTERS) {
+    characters.delete(characters.keys().next().value!);
+  }
+  return character;
 }
