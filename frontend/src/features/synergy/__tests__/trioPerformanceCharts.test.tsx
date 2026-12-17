@@ -105,14 +105,14 @@ describe("trio performance charts", () => {
       "상위 1%",
       "상위 50%",
       "하위 100%",
-      "10판+ 조합 72,494개 기준 · 12.1–12.7 세부 수집 57판",
+      "10판+ 조합 78,662개 기준 · 12.1–13.2 세부 수집 57판",
       "평균 총 팀 킬 6.7킬",
       "4일차+ 상위 57%",
-      "3일차 상위 91%",
-      "1일차: 상위 74% (#53,437 / 72,494 · 평균 3.0킬)",
-      "2일차: 상위 80% (#58,281 / 72,494 · 평균 1.8킬)",
-      "3일차: 상위 91% (#66,245 / 72,494 · 평균 0.9킬)",
-      "4일차+: 상위 57% (#41,313 / 72,494 · 평균 0.9킬)",
+      "3일차 상위 92%",
+      "1일차: 상위 74% (#58,582 / 78,662 · 평균 3.0킬)",
+      "2일차: 상위 81% (#63,708 / 78,662 · 평균 1.8킬)",
+      "3일차: 상위 92% (#72,020 / 78,662 · 평균 0.9킬)",
+      "4일차+: 상위 57% (#45,012 / 78,662 · 평균 0.9킬)",
     ]) {
       expect(html).toContain(label);
     }
@@ -120,7 +120,7 @@ describe("trio performance charts", () => {
     expect(html).toContain('preserveAspectRatio="none"');
     expect(html).toContain('vector-effect="non-scaling-stroke"');
     expect(html.match(/stroke-dasharray="4 4"/g)).toHaveLength(3);
-    expect(html.match(/12\.1–12\.7 세부 수집 57판/g)).toHaveLength(2);
+    expect(html.match(/12\.1–13\.2 세부 수집 57판/g)).toHaveLength(2);
     expect(html.match(/>BETA</g)).toHaveLength(2);
     expect(html).toContain("평균 #4.4등");
     expect(html).toContain("TOP 3 진입률 49.1%");
@@ -131,8 +131,8 @@ describe("trio performance charts", () => {
   });
 
   it.each([
-    { dayKills: [1, 1, 3, 2], peak: "3일차 상위 1%", rank: 190 },
-    { dayKills: [2.5, 2.0, 1.8, 1.8], peak: "4일차+ 상위 4%", rank: 3046 },
+    { dayKills: [1, 1, 3, 2], peak: "3일차 상위 1%", rank: 204 },
+    { dayKills: [2.5, 2.0, 1.8, 1.8], peak: "4일차+ 상위 4%", rank: 3319 },
   ])("labels the peak for $dayKills", ({ dayKills, peak, rank }) => {
     const html = render(<TrioPowerCurveChart dayKills={dayKills} />);
     expect(html).toContain(peak);
@@ -143,7 +143,7 @@ describe("trio performance charts", () => {
   it("plots the first rank above the last rank", () => {
     const html = render(<TrioPowerCurveChart dayKills={[20, 0, 0, 20]} />);
     expect(html).toMatch(/data-rank="1" data-peak="true"><circle [^>]*cy="28"/);
-    expect(html).toMatch(/data-rank="72494"><circle [^>]*cy="116"/);
+    expect(html).toMatch(/data-rank="78662"><circle [^>]*cy="116"/);
   });
 
   it("shows a single peak and omits the trough when all ranks tie", () => {
@@ -157,7 +157,7 @@ describe("trio performance charts", () => {
   it("ranks days with zero kills", () => {
     const html = render(<TrioPowerCurveChart dayKills={[0, 0, 0, 0]} />);
     expect(html).toContain("평균 총 팀 킬 0.0킬");
-    expect(html).toContain("4일차+: 상위 100% (#72,228 / 72,494 · 평균 0.0킬)");
+    expect(html).toContain("4일차+: 상위 100% (#78,384 / 78,662 · 평균 0.0킬)");
     expect(html).not.toMatch(/NaN|Infinity/);
   });
 
@@ -180,12 +180,12 @@ describe("trio performance charts", () => {
     expect(trioWeaponTupleToResult(matching[0]).averageRP).toBeCloseTo(3093.3 / 181 / 3);
   });
 
-  it("renders a collection notice for missing 12.1–12.7 details", () => {
+  it("renders a collection notice for missing 12.1–13.2 details", () => {
     const html = render(<TrioDetailCollectingNotice />);
 
-    expect(html).toContain("12.1–12.7 세부 데이터 수집 중");
+    expect(html).toContain("12.1–13.2 세부 데이터 수집 중");
     expect(html).toContain(
-      "일차별 팀 킬 파워그래프와 1~8등 등수 분포는 12.1–12.7 패치 경기가 누적되는 대로 자동 표시됩니다."
+      "일차별 팀 킬 파워그래프와 1~8등 등수 분포는 12.1–13.2 패치 경기가 누적되는 대로 자동 표시됩니다."
     );
   });
 });
@@ -229,7 +229,7 @@ describe("trio chart tooltips", () => {
 
     expect(tooltip()).toBeNull();
     moveMouse(first, "mouseover");
-    expect(tooltip()?.textContent).toBe("1일차: 상위 1% (#1 / 72,494 · 평균 20.0킬)");
+    expect(tooltip()?.textContent).toBe("1일차: 상위 1% (#1 / 78,662 · 평균 20.0킬)");
     expect(container.querySelector('line[stroke-dasharray="3 3"]')?.getAttribute("x1")).toBe("6%");
     expect(container.querySelector("circle[data-active]")?.getAttribute("r")).toBe("6.5");
 
@@ -238,7 +238,7 @@ describe("trio chart tooltips", () => {
     expect(container.querySelector('line[stroke-dasharray="3 3"], circle[data-active]')).toBeNull();
 
     moveMouse(last, "mouseover");
-    expect(tooltip()?.textContent).toBe("4일차+: 상위 1% (#1 / 72,494 · 평균 20.0킬)");
+    expect(tooltip()?.textContent).toBe("4일차+: 상위 1% (#1 / 78,662 · 평균 20.0킬)");
   });
 
   it("connects the focused day to its tooltip and clears the tooltip on blur", () => {

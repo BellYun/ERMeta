@@ -330,25 +330,25 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
     expect(readEquipmentPickRates("12.3", 999, 18).size).toBe(0);
   });
 
-  it("13.2 재키 양손검의 다이아+ 표본에서 다섯 특성 슬롯과 전술 스킬을 집계한다", () => {
-    // Three Diamond games and one Mithril game.
+  it("13.2 재키 양손검의 다이아+ 5,637판에서 다섯 특성 슬롯과 전술 스킬을 집계한다", () => {
+    // Diamond 3,539 + Meteorite 1,642 + Mithril 456, with each build weighted by games.
     const traits = readTraitPickRates("13.2", 1, 16);
     for (const [code, games] of [
-      [7000401, 4],
-      [7010901, 3],
-      [7011401, 3],
-      [7110101, 4],
-      [7110201, 3],
+      [7000401, 5475],
+      [7010901, 4987],
+      [7011401, 4553],
+      [7110101, 5208],
+      [7110201, 3018],
     ]) {
-      expect(traits.get(code)).toBeCloseTo(games / 4, 10);
+      expect(traits.get(code)).toBeCloseTo(games / 5637, 10);
     }
     expect(traits.has(7010701)).toBe(false);
     const tactical = readTacticalPickRates("13.2", 1, 16);
-    expect(tactical.get(30)).toBeCloseTo(3 / 4, 10);
-    expect(tactical.get(160)).toBeCloseTo(1 / 4, 10);
+    expect(tactical.get(30)).toBeCloseTo(5517 / 5637, 10);
+    expect(tactical.get(160)).toBeCloseTo(46 / 5637, 10);
     expect([...tactical.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10);
-    expect(readTraitPickRates("13.2", 27, 0).get(7010701)).toBeCloseTo(2 / 5, 10);
-    expect(readTacticalPickRates("13.2", 27, 0).get(160)).toBeCloseTo(2 / 5, 10);
+    expect(readTraitPickRates("13.2", 27, 0).get(7010701)).toBeCloseTo(126 / 7838, 10);
+    expect(readTacticalPickRates("13.2", 27, 0).get(160)).toBeCloseTo(1656 / 7838, 10);
     for (const read of [readTraitPickRates, readTacticalPickRates]) {
       expect(read("13.2", 1, 999).size).toBe(0);
       expect(read("13.2", 999, 16).size).toBe(0);
@@ -371,10 +371,10 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
     const wound = 1 + Math.log1p(0.1);
     // Repulsor changes one of three damage terms (0.6% → 0.5%).
     const repulsor = -(1 + Math.log1p(1 / 6 / 3));
-    expect(jackie.traitExposure).toBeCloseTo((3 / 4) * dog, 10);
-    expect(sissela.traitExposure).toBeCloseTo(wound, 10);
+    expect(jackie.traitExposure).toBeCloseTo((4553 / 5637) * dog, 10);
+    expect(sissela.traitExposure).toBeCloseTo((3 * dog + 4121 * wound) / 4198, 10);
     expect(profile(45, 4).features.traitExposure).toBe(0);
-    expect(profile(8, 22).features.tacticalExposure).toBeCloseTo((2 / 5) * repulsor, 10);
+    expect(profile(8, 22).features.tacticalExposure).toBeCloseTo((5842 / 6280) * repulsor, 10);
     // Across a gap all usage comes from the explicitly selected 12.7 build files.
     const earlier = dataset
       .inputs("13.3", "12.7")
@@ -403,8 +403,8 @@ describe("로컬 DIAMOND_PLUS 시계열", () => {
     };
     const twinbow = -(1 + Math.log1p(2 / 65));
     const ghost = Math.log1p(2 / 8) - Math.log1p((10 / 20 + 5 / 25) / 3);
-    expect(difference(8)).toBeCloseTo((3 / 4) * ghost, 10);
-    expect(difference(92)).toBeCloseTo((4 * twinbow + ghost) / 5, 10);
+    expect(difference(8)).toBeCloseTo((3727 / 5922) * ghost, 10);
+    expect(difference(92)).toBeCloseTo((14951 * twinbow + 20 * ghost) / 40623, 10);
   });
 
   it("12.7 공식 장비 변경과 수동 추가 항목은 명시한 기준 패치에서 한 번씩 반영한다", () => {
