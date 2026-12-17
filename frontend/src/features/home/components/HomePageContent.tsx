@@ -6,6 +6,7 @@ import {
   isHomeMetaTargetReady,
 } from "@/features/home/lib/homeMetaShared";
 import type { RankingResponse } from "@/features/rankings/lib/ranking";
+import type { SnapshotPointer } from "@/features/season-recap/lib/seasonSnapshot";
 import type { ActiveRouteLocale } from "@/i18n/routing";
 import { localizeRoutePath } from "@/shared/lib/seoLocales";
 import { HomeDashboardSections } from "./HomeDashboardSections";
@@ -16,6 +17,7 @@ interface HomePageContentProps {
   currentPatch: string;
   homeMetaStats: HomeMetaStats;
   rankingData: RankingResponse;
+  snapshotPointer: SnapshotPointer | null;
 }
 
 export async function HomePageContent({
@@ -24,6 +26,7 @@ export async function HomePageContent({
   currentPatch,
   homeMetaStats,
   rankingData,
+  snapshotPointer,
 }: HomePageContentProps) {
   const t = await getTranslations({ locale, namespace: "home" });
   const defaultPatch = patches[0] ?? "";
@@ -42,6 +45,8 @@ export async function HomePageContent({
     <div className="page-shell flex flex-col gap-2 sm:gap-2.5 max-w-[1400px] mx-auto w-full px-2 py-2 sm:px-4 sm:py-3 min-w-0">
       {showHomeStats ? (
         <HomeDashboardSections
+          key={snapshotPointer?.version ?? defaultPatch}
+          snapshotPointer={snapshotPointer}
           patches={patches}
           homeMetaStats={homeMetaStats}
           defaultPatch={defaultPatch}

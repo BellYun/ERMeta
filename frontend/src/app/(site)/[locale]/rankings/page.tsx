@@ -10,13 +10,13 @@ import {
   createEmptyHomeMetaStats,
 } from "@/features/home/lib/homeMetaShared";
 import { getPatches } from "@/features/patches/lib/getPatches";
+import { fetchRemoteSnapshotPointer } from "@/features/season-recap/lib/seasonSnapshot";
 import { LANGUAGE_BY_ROUTE_LOCALE, ROUTE_LOCALES, isRouteLocale } from "@/i18n/routing";
 import { buildLocalizedAlternates, localizeRoutePath } from "@/shared/lib/seoLocales";
 import { BASE_URL } from "@/shared/lib/siteMetadata";
 import { getMessage, loadIntlMessages, OG_LOCALE_BY_LANGUAGE } from "@/shared/lib/staticIntl";
 
-export const revalidate = false;
-export const dynamic = "force-static";
+export const revalidate = 10800;
 export const dynamicParams = false;
 
 interface LocalePageProps {
@@ -79,13 +79,14 @@ export default async function LocalizedRankingsPage({ params }: LocalePageProps)
 
   setRequestLocale(locale);
 
-  const availablePatches = await getPatches();
+  const pointer = await fetchRemoteSnapshotPointer();
+  const availablePatches = await getPatches(pointer);
   const currentPatch = availablePatches[0] ?? HOME_META_FALLBACK_PATCH;
   const patches = [currentPatch, ...availablePatches.filter((patch) => patch !== currentPatch)];
   let homeMetaStats = createEmptyHomeMetaStats(currentPatch);
 
   try {
-    homeMetaStats = await getCachedHomeMetaStats(currentPatch);
+    homeMetaStats = await getCachedHomeMetaStats(currentPatch, pointer);
   } catch {
     homeMetaStats = createEmptyHomeMetaStats(currentPatch);
   }
@@ -95,6 +96,7 @@ export default async function LocalizedRankingsPage({ params }: LocalePageProps)
   return (
     <HomePageContent
       locale={locale}
+      snapshotPointer={pointer}
       patches={patches}
       currentPatch={currentPatch}
       homeMetaStats={homeMetaStats}

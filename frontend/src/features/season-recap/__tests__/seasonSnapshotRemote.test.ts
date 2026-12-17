@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import manifest from "@/data/season-stats-snapshot.json";
+import { bundledSeasonSnapshot } from "../../../../scripts/lib/bundled-season-snapshot.mjs";
+
+function useBundledPatch() {
+  const { version, statsPatches } = bundledSeasonSnapshot("./public/data/season-stats", manifest);
+  vi.stubEnv("NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT", JSON.stringify({ version, statsPatches }));
+  return "12.6";
+}
 
 const base = "https://project.example/storage/v1/object/public/custom-bucket";
 const version = "abcdef0123456789";
@@ -86,8 +93,15 @@ describe("season snapshot pointer", () => {
   it("disables remote snapshots when NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL is set to off", async () => {
     vi.stubEnv("NEXT_PUBLIC_SEASON_SNAPSHOT_BASE_URL", "off");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.example");
-    const { hasRemoteSeasonSnapshot, fetchSeasonSnapshot } = await import("@/features/season-recap/lib/seasonSnapshot");
+    const {
+      hasRemoteSeasonSnapshot,
+      fetchRemoteSnapshotPointer,
+      seedRemoteSnapshotPointer,
+      fetchSeasonSnapshot,
+    } = await import("@/features/season-recap/lib/seasonSnapshot");
+    seedRemoteSnapshotPointer({ version, statsPatches: [patch] });
     expect(hasRemoteSeasonSnapshot).toBe(false);
+    expect(await fetchRemoteSnapshotPointer()).toBeNull();
     mockFetch.mockResolvedValueOnce(json(["local-only"]));
     expect(await fetchSeasonSnapshot(file)).toEqual(["local-only"]);
     expect(paths()).toEqual([local + file]);
@@ -99,6 +113,95 @@ describe("season snapshot pointer", () => {
     mockFetch.mockResolvedValueOnce(pointer()).mockResolvedValueOnce(json(["remote"]));
     expect(await fetchSeasonSnapshot(file)).toEqual(["remote"]);
     expect(paths()).toEqual([base + "/manifest.json", base + "/" + version + "/" + file]);
+  });
+
+  it("uses a server seed immediately and refreshes the manifest on the first lookup at expiry", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const {
+      fetchSeasonSnapshot,
+      fetchSnapshotStatRows,
+      seasonSnapshotCacheTtlMs,
+      seedRemoteSnapshotPointer,
+    } = await import("@/features/season-recap/lib/seasonSnapshot");
+    const start = Date.now();
+    const next = "0123456789abcdef";
+    seedRemoteSnapshotPointer({ version, statsPatches: [patch] });
+    mockFetch
+      .mockResolvedValueOnce(json([1]))
+      .mockResolvedValueOnce(json(["profile"]))
+      .mockResolvedValueOnce(pointer(next))
+      .mockResolvedValueOnce(json([2]));
+
+    expect(await fetchSnapshotStatRows(patch)).toEqual([1]);
+    vi.setSystemTime(start + seasonSnapshotCacheTtlMs - 1);
+    expect(await fetchSeasonSnapshot("character-stats/1.json")).toEqual(["profile"]);
+    expect(paths()).toEqual([
+      remote + version + "/" + file,
+      remote + version + "/character-stats/1.json",
+    ]);
+
+    vi.setSystemTime(start + seasonSnapshotCacheTtlMs);
+    seedRemoteSnapshotPointer({ version, statsPatches: [patch] });
+    expect(await fetchSnapshotStatRows(patch)).toEqual([2]);
+    expect(paths().slice(2)).toEqual([remote + "manifest.json", remote + next + "/" + file]);
+  });
+
+  it("ignores an invalid seed and resolves the pointer through the proxy", async () => {
+    const { fetchRemoteSnapshotPointer, seedRemoteSnapshotPointer } =
+      await import("@/features/season-recap/lib/seasonSnapshot");
+    seedRemoteSnapshotPointer({ version: "../x", statsPatches: [patch] });
+    mockFetch.mockResolvedValueOnce(pointer());
+    expect(await fetchRemoteSnapshotPointer()).toEqual({ version, statsPatches: [patch] });
+    expect(paths()).toEqual([remote + "manifest.json"]);
+  });
+
+  it.each([
+    [6249, false],
+    [6250, true],
+  ] as const)(
+    "applies the publication gate to %i remote games and reuses that version for rankings",
+    async (totalGames, ready) => {
+      vi.stubGlobal("window", undefined);
+      const { fetchRemoteSnapshotPointer } =
+        await import("@/features/season-recap/lib/seasonSnapshot");
+      const { getPatches } = await import("@/features/patches/lib/getPatches");
+      const { getCachedHomeMetaStats } = await import("@/features/home/lib/homeMetaServer");
+      const target = "12.7";
+      const compare = "12.6";
+      const row = { characterNum: 1, tier: "DIAMOND", totalGames, patchVersion: target };
+      mockFetch
+        .mockResolvedValueOnce(pointer(version, ["13.3", target, compare]))
+        .mockResolvedValueOnce(json([row]))
+        .mockResolvedValueOnce(json([{ ...row, patchVersion: compare }]));
+      const snapshot = await fetchRemoteSnapshotPointer();
+      expect(await getPatches(snapshot)).toEqual(ready ? [target, compare] : [compare]);
+      const stats = await getCachedHomeMetaStats(ready ? target : compare, snapshot);
+      expect(stats).toMatchObject({
+        patchVersion: ready ? target : compare,
+        previousPatch: ready ? compare : null,
+        collectedGames: totalGames,
+      });
+      expect(paths()).toEqual([
+        base + "/manifest.json",
+        base + "/" + version + "/stats/12.7.json",
+        base + "/" + version + "/stats/12.6.json",
+      ]);
+    }
+  );
+
+  it("reads bundled server rows from disk if a versioned remote file is unavailable", async () => {
+    vi.stubGlobal("window", undefined);
+    const patch = useBundledPatch();
+    const { readSnapshotStatRows } =
+      await import("@/features/season-recap/lib/server/seasonSnapshot");
+    const { getCachedHomeMetaStats } = await import("@/features/home/lib/homeMetaServer");
+    const { buildHomeMetaStats } = await import("@/features/home/lib/homeMetaSnapshot");
+    const bundled = buildHomeMetaStats(patch, null, await readSnapshotStatRows(patch), []);
+    expect(bundled.rows.length).toBeGreaterThan(0);
+    mockFetch.mockRejectedValueOnce(new TypeError("offline"));
+    const result = await getCachedHomeMetaStats(patch, { version, statsPatches: [patch] });
+    expect(result).toEqual(bundled);
+    expect(paths()).toEqual([`${base}/${version}/stats/${patch}.json`]);
   });
 
   it("shares the pointer, discovers new remote patches and loads a new version after expiry", async () => {
