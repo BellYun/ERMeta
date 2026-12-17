@@ -16,7 +16,7 @@ import {
   getCharacterAffinityTypeMembers,
   getCharacterRisingCompositions,
 } from "@/features/character/lib/characterAffinity";
-import { getCharacterLabData } from "@/features/character/lib/characterAnalysisServer";
+import { getInitialCharacterLabData } from "@/features/character/lib/characterAnalysisServer";
 import { buildFallbackMap, resolveCharacterName } from "@/features/character/lib/characterMap";
 import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/features/character/lib/characterTier";
 import { resolveWeaponName } from "@/features/character/lib/weaponMap";
@@ -246,7 +246,7 @@ export async function CharacterPageContent({
               initialPrevStats={initialPrevStats}
               initialMetaTiers={initialMetaTiers}
               code={code}
-              labData={getCharacterLabData(code)}
+              labData={getInitialCharacterLabData(code)}
               weaponTypeProfiles={weaponTypeProfiles}
               afterOverview={
                 canRenderAdSlot(ADSENSE_SLOTS.characterAnalysis) ? (

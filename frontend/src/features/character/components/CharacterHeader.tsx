@@ -7,7 +7,7 @@ import * as React from "react";
 import type { CharacterStatsResponse } from "@/app/api/character/stats/[characterCode]/route";
 import {
   buildFallbackMap,
-  getCharacterImageUrl,
+  getCharacterMiniWebpUrl,
   resolveCharacterName,
 } from "@/features/character/lib/characterMap";
 import {
@@ -105,7 +105,7 @@ export function CharacterHeader({
         <div className={styles.heroIdentity}>
           <div className={styles.heroPortrait}>
             <Image
-              src={getCharacterImageUrl(selectedCode)}
+              src={getCharacterMiniWebpUrl(selectedCode)}
               alt={characterName}
               fill
               className="object-cover"

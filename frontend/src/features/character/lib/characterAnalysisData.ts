@@ -112,6 +112,7 @@ export interface CharacterLabBuild {
     ranks?: CharacterPowerRank[];
   };
   compositions?: CharacterBuildComposition[];
+  compositionsDeferred?: boolean;
   counters: CharacterMatchup[];
   prey: CharacterMatchup[];
   resilience: CharacterResilience | null;

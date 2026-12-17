@@ -8,7 +8,7 @@ import * as React from "react";
 import characterBestWeapons from "@/../const/characterBestWeapons.json";
 import {
   buildFallbackMap,
-  getCharacterImageUrl,
+  getCharacterMiniWebpUrl,
   getCharacterName,
   resolveCharacterName,
 } from "@/features/character/lib/characterMap";
@@ -257,7 +257,7 @@ export function CharacterSearchCombobox({
               >
                 <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[var(--color-surface-2)]">
                   <Image
-                    src={getCharacterImageUrl(option.code)}
+                    src={getCharacterMiniWebpUrl(option.code)}
                     alt={getDisplayName(option.code)}
                     fill
                     className="object-cover"
