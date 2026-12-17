@@ -6,9 +6,11 @@ import {
   CHARACTER_LAB_PATCH,
   createCharacterPowerRankIndex,
   normalizeCharacterLabData,
+  selectCharacterLabBuild,
   type CharacterLabData,
   type CharacterPowerRank,
 } from "./characterAnalysisData";
+import { getRepresentativeWeaponCode } from "./weaponMap";
 
 const MAX_CACHED_CHARACTERS = 16;
 const characters = new Map<number, CharacterLabData>();
@@ -103,4 +105,17 @@ export function getCharacterLabData(characterNum: number) {
     characters.delete(characters.keys().next().value!);
   }
   return character;
+}
+
+export function getInitialCharacterLabData(code: number): CharacterLabData {
+  const lab = getCharacterLabData(code);
+  const initial = selectCharacterLabBuild(lab.builds, getRepresentativeWeaponCode(code), null);
+  return {
+    ...lab,
+    builds: lab.builds.map((build) =>
+      build !== initial && build.compositions?.length
+        ? { ...build, compositions: [], compositionsDeferred: true }
+        : build
+    ),
+  };
 }

@@ -90,6 +90,13 @@ describe("getCharacterLabData", () => {
     expect(readFileSync).not.toHaveBeenCalledWith(labPath, "utf8");
   });
 
+  it("returns an empty initial result when neither shards nor aggregates ship", async () => {
+    mockFiles({});
+    const { getInitialCharacterLabData } =
+      await import("@/features/character/lib/characterAnalysisServer");
+    expect(getInitialCharacterLabData(10)).toEqual({ patch: "13.2", builds: [] });
+  });
+
   it("retains shared files and the 16 most recently used character results", async () => {
     const files: Record<string, string | Buffer> = { [rankPath]: "{}", [teamPath]: "{}" };
     for (let code = 1; code <= 17; code++) files[shardPath(code)] = gzipSync("{}");

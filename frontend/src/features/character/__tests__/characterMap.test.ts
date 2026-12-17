@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { CHARACTER_CODES } from "@/features/character/components/constants";
@@ -15,6 +17,16 @@ import { L10N_CORE_SEEDS } from "@/generated/l10nCoreSeeds";
 import { getDefaultWeaponForCharacter } from "../../../../const/characterBestWeapons";
 
 describe("current character roster", () => {
+  it("ships a mini WebP for each playable character and falls back for unknown codes", () => {
+    for (const code of CHARACTER_CODES) {
+      const url = getCharacterMiniWebpUrl(code);
+      expect(url).toBe(`/characters/mini/${code}.webp`);
+      expect(existsSync(join(process.cwd(), "public", url)), url).toBe(true);
+    }
+    expect(getCharacterMiniWebpUrl(-1)).toBe(getCharacterImageUrl(-1));
+    expect(getCharacterMiniWebpUrl(-1)).toBe("/characters/placeholder.png");
+  });
+
   it("registers Lucia with her static name and portraits", () => {
     expect(getCharacterName(90)).toBe("루치아");
     expect(isKnownCharacterCode(90)).toBe(true);

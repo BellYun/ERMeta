@@ -240,8 +240,7 @@ export function getCharacterImageUrl(code: number): string {
 
 /** 48x48 WebP 최적화 이미지 (32~40px 표시용). 없으면 원본 Mini fallback. */
 export function getCharacterMiniWebpUrl(code: number): string {
-  if (CHARACTER_MINI_IMAGES[code]) return `/characters/mini/${code}.webp`;
-  return `/characters/placeholder.png`;
+  return CHARACTER_MINI_IMAGES[code] ? `/characters/mini/${code}.webp` : getCharacterImageUrl(code);
 }
 
 /** 브라우저에 직접 전달하는 48x48 WebP. immutable cache를 위해 URL에 버전을 포함한다. */

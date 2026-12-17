@@ -9,6 +9,7 @@ import characterBestWeapons from "@/../const/characterBestWeapons.json";
 import type { CharacterStatsResponse } from "@/app/api/character/stats/[characterCode]/route";
 import groupEnrichmentJson from "@/data/lab-12-1-group-enrichment.json";
 import { isVisibleStatsPatchVersion } from "@/data/patch-notes";
+import { useBuildCompositions } from "@/features/character/hooks/useBuildCompositions";
 import {
   replaceTierFilterQuery,
   useTierFilterQuery,
@@ -783,7 +784,9 @@ export function CharacterAnalysisClient({
   const setSelectedTrait = (trait: number) => {
     setTraitSelection({ scope: traitPresets.scope, trait });
   };
-  const selectedBuild = traitBuilds.find((build) => build.traitCode === selectedTrait) ?? null;
+  const selectedBuild = useBuildCompositions(
+    traitBuilds.find((build) => build.traitCode === selectedTrait) ?? null
+  );
   const weaponTacticalSkills =
     selectedBuild?.weaponTacticalSkills ??
     traitBuilds.find((build) => build.weaponTacticalSkills?.length)?.weaponTacticalSkills;
