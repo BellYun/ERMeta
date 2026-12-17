@@ -204,6 +204,23 @@ describe("season snapshot pointer", () => {
     expect(paths()).toEqual([`${base}/${version}/stats/${patch}.json`]);
   });
 
+  it("reads character stats from the supplied version and retries after a bundled fallback", async () => {
+    vi.stubGlobal("window", undefined);
+    const patch = useBundledPatch();
+    const { fetchCharacterStatsServer, getCachedCharacterStats } =
+      await import("@/features/character/lib/characterStats");
+    const snapshot = { version, statsPatches: [patch] };
+    const bundled = await fetchCharacterStatsServer(1, patch, "DIAMOND_PLUS");
+    mockFetch.mockRejectedValueOnce(new TypeError("offline"));
+    expect(await getCachedCharacterStats(1, patch, "DIAMOND_PLUS", snapshot)).toEqual(bundled);
+
+    mockFetch.mockResolvedValueOnce(json([{ characterNum: 1, tier: "DIAMOND", totalGames: 123 }]));
+    expect(await getCachedCharacterStats(1, patch, "DIAMOND_PLUS", snapshot)).toMatchObject({
+      totalGames: 123,
+    });
+    expect(paths()).toEqual(Array(2).fill(`${base}/${version}/stats/${patch}.json`));
+  });
+
   it("shares the pointer, discovers new remote patches and loads a new version after expiry", async () => {
     const { fetchSnapshotStatRows, fetchSeasonSnapshot } = await import("@/features/season-recap/lib/seasonSnapshot");
     vi.useFakeTimers({ toFake: ["Date"] });

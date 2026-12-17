@@ -321,7 +321,9 @@ export async function getSeasonRecapData(seasonNumber = 10): Promise<SeasonRecap
       .reverse();
     if (patches.length === 0) return emptySeasonRecapData();
 
-    const allRows: StatRow[] = (await Promise.all(patches.map(readSnapshotStatRows)))
+    const allRows: StatRow[] = (
+      await Promise.all(patches.map((patch) => readSnapshotStatRows(patch)))
+    )
       .flat()
       .filter((row) => DIAMOND_PLUS_TIERS.includes(row.tier))
       .map((row) => ({ ...row, bestWeapon: row.bestWeapon ?? 0 }));

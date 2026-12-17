@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { cache } from "react";
 import { CharacterPageContent } from "@/features/character/components/CharacterPageContent";
 import { CHARACTER_CODES } from "@/features/character/components/constants";
 import { buildFallbackMap, resolveCharacterName } from "@/features/character/lib/characterMap";
 import { getCachedCharacterStats } from "@/features/character/lib/characterStats";
 import { DEFAULT_CHARACTER_ANALYSIS_TIER } from "@/features/character/lib/characterTier";
 import { getPatches, selectCharacterPatches } from "@/features/patches/lib/getPatches";
+import {
+  fetchRemoteSnapshotPointer,
+  hasRemoteSeasonSnapshot,
+} from "@/features/season-recap/lib/seasonSnapshot";
 import { LANGUAGE_BY_ROUTE_LOCALE, ROUTE_LOCALES, isRouteLocale } from "@/i18n/routing";
 import { buildLocalizedAlternates, localizeRoutePath } from "@/shared/lib/seoLocales";
 import { loadL10nMap } from "@/shared/lib/serverL10n";
 import { BASE_URL } from "@/shared/lib/siteMetadata";
 import { getStaticTranslator, OG_LOCALE_BY_LANGUAGE } from "@/shared/lib/staticIntl";
 
-export const revalidate = false;
-export const dynamic = "force-static";
+export const revalidate = 10800;
 export const dynamicParams = false;
 
 interface Props {
@@ -27,6 +31,11 @@ export function generateStaticParams() {
   );
 }
 
+const getCharacterPageSnapshot = cache(async () => {
+  const pointer = hasRemoteSeasonSnapshot ? await fetchRemoteSnapshotPointer() : null;
+  return { pointer, patches: await getPatches(pointer) };
+});
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, code: rawCode } = await params;
 
@@ -37,7 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const code = parseInt(rawCode, 10);
   const translatorPromise = getStaticTranslator("characterMetadata", language);
-  const currentPatch = selectCharacterPatches(code, await getPatches())[0];
+  const { pointer, patches } = await getCharacterPageSnapshot();
+  const currentPatch = selectCharacterPatches(code, patches)[0];
   const name =
     !Number.isNaN(code) && CHARACTER_CODES.includes(code)
       ? resolveCharacterName(code, loadL10nMap(language), buildFallbackMap())
@@ -47,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const [t, stats] = await Promise.all([
       translatorPromise,
       currentPatch
-        ? getCachedCharacterStats(code, currentPatch, DEFAULT_CHARACTER_ANALYSIS_TIER)
+        ? getCachedCharacterStats(code, currentPatch, DEFAULT_CHARACTER_ANALYSIS_TIER, pointer)
         : null,
     ]);
     const title =
@@ -171,14 +181,15 @@ export default async function LocalizedCharacterPage({ params }: Props) {
   }
 
   // 최신 패치는 기준 표본을 채운 뒤 자동으로 맨 앞(기본 선택)에 온다.
-  const patches = selectCharacterPatches(code, await getPatches());
+  const { pointer, patches: availablePatches } = await getCharacterPageSnapshot();
+  const patches = selectCharacterPatches(code, availablePatches);
   const [currentPatch, previousPatch] = patches;
   const [initialStats, initialPrevStats] = await Promise.all([
     currentPatch
-      ? getCachedCharacterStats(code, currentPatch, DEFAULT_CHARACTER_ANALYSIS_TIER)
+      ? getCachedCharacterStats(code, currentPatch, DEFAULT_CHARACTER_ANALYSIS_TIER, pointer)
       : null,
     previousPatch
-      ? getCachedCharacterStats(code, previousPatch, DEFAULT_CHARACTER_ANALYSIS_TIER)
+      ? getCachedCharacterStats(code, previousPatch, DEFAULT_CHARACTER_ANALYSIS_TIER, pointer)
       : null,
   ]);
 
@@ -187,6 +198,7 @@ export default async function LocalizedCharacterPage({ params }: Props) {
       locale={locale}
       code={code}
       patches={patches}
+      snapshotPointer={pointer}
       initialStats={initialStats}
       initialPrevStats={initialPrevStats}
     />

@@ -15,6 +15,7 @@ assert(
   "Missing localized character routes"
 );
 for (const [route, config] of routes) {
-  assert.equal(config.initialRevalidateSeconds, false, `${route}: unexpected effective TTL`);
+  const expectedTtl = route.startsWith("/character/") ? false : 10800;
+  assert.equal(config.initialRevalidateSeconds, expectedTtl, `${route}: unexpected effective TTL`);
 }
-console.log(`Verified ${routes.length} character routes: no time-based regeneration.`);
+console.log(`Verified cache lifetimes for ${routes.length} character routes.`);
