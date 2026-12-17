@@ -42,6 +42,8 @@ import {
   fetchSnapshotStatRows,
   hasRemoteSeasonSnapshot,
   seasonSnapshot,
+  seedRemoteSnapshotPointer,
+  type SnapshotPointer,
 } from "@/features/season-recap/lib/seasonSnapshot";
 import { Link } from "@/i18n/navigation";
 import { analytics } from "@/shared/lib/analytics";
@@ -219,6 +221,7 @@ interface CharacterAnalysisClientProps {
   labData?: CharacterLabData;
   afterOverview?: React.ReactNode;
   initialPatches?: string[];
+  snapshotPointer?: SnapshotPointer | null;
   initialStats?: CharacterStatsResponse | null;
   initialPrevStats?: CharacterStatsResponse | null;
   initialMetaTiers?: Record<string, Tier>;
@@ -356,16 +359,31 @@ function saveTierPreference(tier: CharacterAnalysisTier) {
   window.dispatchEvent(new Event(TIER_PREFERENCE_EVENT));
 }
 
+function scheduleIdleHistoryFetch(load: () => void) {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(load, { timeout: 1500 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(load, 100);
+  return () => window.clearTimeout(id);
+}
+
 export function CharacterAnalysisClient({
   afterOverview,
   labData,
   initialPatches,
+  snapshotPointer,
   initialStats,
   initialPrevStats,
   initialMetaTiers = {},
   code,
   weaponTypeProfiles = {},
 }: CharacterAnalysisClientProps) {
+  // Seed before any child starts its build or stats request in a passive effect.
+  React.useLayoutEffect(() => {
+    if (snapshotPointer) seedRemoteSnapshotPointer(snapshotPointer);
+  }, [snapshotPointer]);
+
   const { l10n } = useL10n();
   const t = useTranslations("characterAnalysis");
   const characterHeaderT = useTranslations("characterHeader");
@@ -516,9 +534,16 @@ export function CharacterAnalysisClient({
     };
   }, [code, initialPrevStats, initialStats, patches, selectedTier]);
 
+  const previousHistoryTier = React.useRef(selectedTier);
+  const hasInitialHistory = Boolean(initialStats && initialPrevStats);
   React.useEffect(() => {
     if (!patches.length) return;
 
+    const deferHistory =
+      hasInitialHistory &&
+      selectedTier === DEFAULT_CHARACTER_ANALYSIS_TIER &&
+      previousHistoryTier.current === selectedTier;
+    previousHistoryTier.current = selectedTier;
     let cancelled = false;
 
     const fetchPatchHistory = async () => {
@@ -535,12 +560,14 @@ export function CharacterAnalysisClient({
       });
     };
 
-    void fetchPatchHistory();
+    const cancelIdle = deferHistory ? scheduleIdleHistoryFetch(fetchPatchHistory) : undefined;
+    if (!deferHistory) void fetchPatchHistory();
 
     return () => {
       cancelled = true;
+      cancelIdle?.();
     };
-  }, [code, patches, selectedTier]);
+  }, [code, patches, selectedTier, hasInitialHistory]);
 
   React.useEffect(() => {
     let cancelled = false;

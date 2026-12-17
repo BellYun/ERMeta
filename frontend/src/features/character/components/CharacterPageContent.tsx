@@ -23,6 +23,7 @@ import { resolveWeaponName } from "@/features/character/lib/weaponMap";
 import { buildHomeMetaView } from "@/features/home/lib/homeMetaShared";
 import { buildHomeMetaStats } from "@/features/home/lib/homeMetaSnapshot";
 import { computeCharacterMetaTiers } from "@/features/rankings/components/utils";
+import type { SnapshotPointer } from "@/features/season-recap/lib/seasonSnapshot";
 import { readSnapshotStatRows } from "@/features/season-recap/lib/server/seasonSnapshot";
 import { LANGUAGE_BY_ROUTE_LOCALE, type RouteLocale } from "@/i18n/routing";
 import { localizeRoutePath } from "@/shared/lib/seoLocales";
@@ -35,6 +36,7 @@ interface CharacterPageContentProps {
   locale: RouteLocale;
   code: number;
   patches: string[];
+  snapshotPointer?: SnapshotPointer | null;
   initialStats: CharacterStatsResponse | null;
   initialPrevStats: CharacterStatsResponse | null;
 }
@@ -150,6 +152,7 @@ export async function CharacterPageContent({
   locale,
   code,
   patches,
+  snapshotPointer,
   initialStats,
   initialPrevStats,
 }: CharacterPageContentProps) {
@@ -160,7 +163,7 @@ export async function CharacterPageContent({
       if (!currentPatch) return {};
 
       try {
-        const rows = await readSnapshotStatRows(currentPatch);
+        const rows = await readSnapshotStatRows(currentPatch, snapshotPointer);
         const metaStats = buildHomeMetaStats(currentPatch, null, rows, []);
         const rankings = buildHomeMetaView(metaStats, DEFAULT_CHARACTER_ANALYSIS_TIER).rankingData
           .rankings;
@@ -238,6 +241,7 @@ export async function CharacterPageContent({
             <CharacterAnalysisClient
               key={code}
               initialPatches={patches}
+              snapshotPointer={snapshotPointer}
               initialStats={initialStats}
               initialPrevStats={initialPrevStats}
               initialMetaTiers={initialMetaTiers}

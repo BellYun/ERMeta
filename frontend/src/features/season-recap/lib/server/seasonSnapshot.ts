@@ -8,6 +8,7 @@ import {
   fetchSnapshotStatRows,
   hasRemoteSeasonSnapshot,
   seasonSnapshot,
+  type SnapshotPointer,
   type SnapshotStatRow,
 } from "@/features/season-recap/lib/seasonSnapshot";
 
@@ -21,11 +22,19 @@ export async function readOgSeasonSnapshot<T>(): Promise<T> {
 
 const patchRequests = new Map<string, Promise<SnapshotStatRow[]>>();
 
-export function readSnapshotStatRows(patch: string): Promise<SnapshotStatRow[]> {
+export function readSnapshotStatRows(
+  patch: string,
+  pointer: SnapshotPointer | null = null
+): Promise<SnapshotStatRow[]> {
+  if (pointer) return fetchSnapshotStatRows(patch, pointer, readBundledStatRows);
   if (!seasonSnapshot.statsPatches.includes(patch)) return Promise.resolve([]);
   if (!bundledSeasonSnapshot.statsPatches.includes(patch)) {
     return hasRemoteSeasonSnapshot ? fetchSnapshotStatRows(patch) : Promise.resolve([]);
   }
+  return readBundledStatRows(patch);
+}
+
+function readBundledStatRows(patch: string): Promise<SnapshotStatRow[]> {
   const cached = patchRequests.get(patch);
   if (cached) return cached;
 

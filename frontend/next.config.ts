@@ -54,7 +54,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/\\[locale\\]": STAT_SNAPSHOT_FILES,
     "/character/\\[code\\]": [...STAT_SNAPSHOT_FILES, CHARACTER_LAB_SHARDS],
-    "/\\[locale\\]/character/\\[code\\]": [CHARACTER_LAB_SHARDS],
+    "/\\[locale\\]/character/\\[code\\]": [...STAT_SNAPSHOT_FILES, CHARACTER_LAB_SHARDS],
     "/\\[locale\\]/rankings": STAT_SNAPSHOT_FILES,
     "/performance-lab/home-filter": STAT_SNAPSHOT_FILES,
     "/api/{builds/traits,character,meta}/**": STAT_SNAPSHOT_FILES,

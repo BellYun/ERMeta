@@ -6,7 +6,7 @@ import {
   selectCharacterStatRows,
   type CharacterStatsResponse,
 } from "@/features/character/lib/characterStatsShared";
-import { seasonSnapshot } from "@/features/season-recap/lib/seasonSnapshot";
+import { seasonSnapshot, type SnapshotPointer } from "@/features/season-recap/lib/seasonSnapshot";
 import { readSnapshotStatRows } from "@/features/season-recap/lib/server/seasonSnapshot";
 
 export type {
@@ -14,8 +14,12 @@ export type {
   WeaponStatItem,
 } from "@/features/character/lib/characterStatsShared";
 
-async function fetchCharacterStatRowsServer(patchVersion: string, tier: string) {
-  return selectCharacterStatRows(await readSnapshotStatRows(patchVersion), tier);
+async function fetchCharacterStatRowsServer(
+  patchVersion: string,
+  tier: string,
+  pointer?: SnapshotPointer | null
+) {
+  return selectCharacterStatRows(await readSnapshotStatRows(patchVersion, pointer), tier);
 }
 
 export async function fetchCharacterStatsServer(
@@ -44,10 +48,13 @@ async function getCachedCharacterStatRows(patchVersion: string, tier: string) {
 export async function getCachedCharacterStats(
   characterCode: number,
   patchVersion: string,
-  tier: string
+  tier: string,
+  pointer?: SnapshotPointer | null
 ): Promise<CharacterStatsResponse | null> {
   try {
-    const allRows = await getCachedCharacterStatRows(patchVersion, tier);
+    const allRows = pointer
+      ? await fetchCharacterStatRowsServer(patchVersion, tier, pointer)
+      : await getCachedCharacterStatRows(patchVersion, tier);
     return buildCharacterStatsResponse(allRows, characterCode, patchVersion, tier);
   } catch {
     return null;
