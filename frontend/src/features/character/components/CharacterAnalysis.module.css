@@ -1554,7 +1554,7 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.compositionAnalysis:not(:has(> section)) {
+.compositionAnalysis:has(> .compositionScope:only-child) {
   display: none;
 }
 .referenceSection {

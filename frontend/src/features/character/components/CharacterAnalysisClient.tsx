@@ -1,10 +1,9 @@
 "use client";
 
-import { BarChart2, BarChart3, ChevronDown, FileText, Loader2, Users } from "lucide-react";
+import { BarChart2, BarChart3, ChevronDown, FileText, Users } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import * as React from "react";
-import { Suspense } from "react";
 import characterBestWeapons from "@/../const/characterBestWeapons.json";
 import type { CharacterStatsResponse } from "@/app/api/character/stats/[characterCode]/route";
 import groupEnrichmentJson from "@/data/lab-12-1-group-enrichment.json";
@@ -58,10 +57,10 @@ import { BuildPresetTabs, getVisibleTraitPresets, useTraitPresetStats } from "./
 import { BuildRecommendationSummary } from "./BuildRecommendationSummary";
 import styles from "./CharacterAnalysis.module.css";
 import { CharacterHeader } from "./CharacterHeader";
+import { DeferredViewportSection } from "./DeferredViewportSection";
 import { GroupAdvantageVisualizer } from "./GroupAdvantageVisualizer";
 import { PatchNotesDisclosure } from "./PatchNotesDisclosure";
 import type { RecommendationStatus } from "./PreGameSkillMatrix";
-import { RoleComboRpPanel } from "./RoleComboRpPanel";
 import { fetchStats, fetchStatsHistory, mergeSuccessfulPatchStats } from "./utils";
 
 const CHARACTER_WEAPONS = characterBestWeapons as Record<
@@ -72,7 +71,9 @@ const CHARACTER_WEAPONS = characterBestWeapons as Record<
 const latestStatsSnapshotPatch =
   seasonSnapshot.statsPatches.find(isVisibleStatsPatchVersion) ?? MAX_PUBLIC_PATCH_VERSION;
 
-// 탭 콘텐츠: lazy import (코드 스플릿)
+const RoleComboRpPanel = React.lazy(() =>
+  import("./RoleComboRpPanel").then((m) => ({ default: m.RoleComboRpPanel }))
+);
 const PatchComparisonTab = React.lazy(() =>
   import("./PatchComparisonTab").then((m) => ({ default: m.PatchComparisonTab }))
 );
@@ -84,14 +85,6 @@ const CharacterDetailedAnalyzer = React.lazy(() =>
     default: m.CharacterDetailedAnalyzer,
   }))
 );
-
-function TabFallback() {
-  return (
-    <div className="flex min-h-80 items-center justify-center py-16" role="status">
-      <Loader2 className="h-6 w-6 text-[var(--color-muted-foreground)]" />
-    </div>
-  );
-}
 
 interface CharacterWeaponMember {
   profileKey: string;
@@ -156,7 +149,7 @@ function CharacterWeaponPortrait({
   );
 }
 
-function PartnerTypePopover({
+export function PartnerTypePopover({
   partner,
   membersLabel,
   profileUnit,
@@ -169,50 +162,104 @@ function PartnerTypePopover({
 }) {
   const label = formatPartnerTypeLabel(partner.role, partner.fitRole);
 
+  const [mode, setMode] = React.useState<"preview" | "pinned" | null>(null);
+  const open = mode !== null;
+  const rootRef = React.useRef<HTMLSpanElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const contentId = React.useId();
+  const preview = () => setMode((current) => current ?? "preview");
+
+  React.useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setMode(null);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (rootRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
+      setMode(null);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
   if (partner.members.length === 0) {
     return <span className={styles.roleCapsule}>{label}</span>;
   }
 
   return (
-    <span className="group/partner relative inline-block">
+    <span
+      ref={rootRef}
+      className="relative inline-block"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") preview();
+      }}
+      onPointerLeave={(event) => {
+        if (
+          event.pointerType === "mouse" &&
+          !event.currentTarget.contains(document.activeElement)
+        ) {
+          setMode((current) => (current === "preview" ? null : current));
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setMode(null);
+      }}
+    >
       <button
         type="button"
+        ref={triggerRef}
         className={styles.roleCapsule}
+        aria-expanded={open}
+        aria-controls={contentId}
+        onFocus={preview}
+        onClick={() => setMode((current) => (current === "pinned" ? null : "pinned"))}
         aria-label={`${label}, ${membersLabel} ${partner.members.length}${profileUnit}`}
       >
         {label}
       </button>
       <span
-        role="tooltip"
+        id={contentId}
+        role="group"
+        aria-label={label}
+        hidden={!open}
         className={cn(
-          "pointer-events-auto invisible fixed inset-x-4 top-1/2 z-[1000] w-auto -translate-y-1/2 rounded-md border border-[var(--color-border-light)] bg-[var(--color-surface)] p-3 opacity-0 shadow-xl transition group-hover/partner:visible group-hover/partner:opacity-100 group-focus-within/partner:visible group-focus-within/partner:opacity-100 sm:absolute sm:inset-x-auto sm:top-[calc(100%+0.5rem)] sm:w-[min(22rem,calc(100vw-3rem))] sm:translate-y-1 sm:before:absolute sm:before:-top-2 sm:before:left-0 sm:before:h-2 sm:before:w-full sm:before:content-[''] sm:group-hover/partner:translate-y-0 sm:group-focus-within/partner:translate-y-0",
+          "fixed inset-x-4 top-1/2 z-[1000] w-auto -translate-y-1/2 rounded-md border border-[var(--color-border-light)] bg-[var(--color-surface)] p-3 shadow-xl sm:absolute sm:inset-x-auto sm:top-[calc(100%+0.5rem)] sm:w-[min(22rem,calc(100vw-3rem))] sm:translate-y-0 sm:before:absolute sm:before:-top-2 sm:before:left-0 sm:before:h-2 sm:before:w-full sm:before:content-['']",
           align === "right" ? "sm:left-auto sm:right-0" : "sm:left-0 sm:right-auto"
         )}
       >
-        <strong className="block text-sm text-[var(--color-foreground)]">{label}</strong>
-        <span className="mt-2 block text-[10px] font-semibold text-[var(--color-muted-foreground)]">
-          {membersLabel} · {partner.members.length}
-          {profileUnit}
-        </span>
-        <span className="mt-1.5 grid grid-cols-2 gap-1.5">
-          {partner.members.map((member) => (
-            <Link
-              key={member.profileKey}
-              href={getCharacterWeaponHref(member)}
-              className="flex min-w-0 items-center gap-2 rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] p-1.5 text-[var(--color-foreground)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-            >
-              <CharacterWeaponPortrait member={member} />
-              <span className="min-w-0">
-                <strong className="block truncate text-[11px] font-semibold">
-                  {member.characterName}
-                </strong>
-                <span className="mt-0.5 block truncate text-[10px] text-[var(--color-muted-foreground)]">
-                  {member.weaponName}
-                </span>
-              </span>
-            </Link>
-          ))}
-        </span>
+        {open && (
+          <>
+            <strong className="block text-sm text-[var(--color-foreground)]">{label}</strong>
+            <span className="mt-2 block text-[10px] font-semibold text-[var(--color-muted-foreground)]">
+              {membersLabel} · {partner.members.length}
+              {profileUnit}
+            </span>
+            <span className="mt-1.5 grid grid-cols-2 gap-1.5">
+              {partner.members.map((member) => (
+                <Link
+                  key={member.profileKey}
+                  href={getCharacterWeaponHref(member)}
+                  className="flex min-w-0 items-center gap-2 rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] p-1.5 text-[var(--color-foreground)] transition-colors hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                >
+                  <CharacterWeaponPortrait member={member} />
+                  <span className="min-w-0">
+                    <strong className="block truncate text-[11px] font-semibold">
+                      {member.characterName}
+                    </strong>
+                    <span className="mt-0.5 block truncate text-[10px] text-[var(--color-muted-foreground)]">
+                      {member.weaponName}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </span>
+          </>
+        )}
       </span>
     </span>
   );
@@ -1087,7 +1134,11 @@ export function CharacterAnalysisClient({
           </section>
         ) : null}
 
-        <RoleComboRpPanel characterCode={code} selectedWeapon={selectedWeapon} />
+        {selectedWeapon != null && (
+          <DeferredViewportSection>
+            <RoleComboRpPanel characterCode={code} selectedWeapon={selectedWeapon} />
+          </DeferredViewportSection>
+        )}
         <p className={styles.compositionScope}>{rebuildT("synergyScope")}</p>
       </div>
       <div className={styles.twoColumns}>
@@ -1099,7 +1150,7 @@ export function CharacterAnalysisClient({
             </h2>
           </header>
           <div ref={comparisonRef}>
-            <Suspense fallback={<TabFallback />}>
+            <DeferredViewportSection>
               <PatchComparisonTab
                 patchVersions={comparisonPatches}
                 chartData={chartData}
@@ -1107,7 +1158,7 @@ export function CharacterAnalysisClient({
                 loading={loading}
                 selectedCode={code}
               />
-            </Suspense>
+            </DeferredViewportSection>
           </div>
         </section>
         <section className={styles.section} data-analysis-section="patch-history">
@@ -1121,9 +1172,9 @@ export function CharacterAnalysisClient({
             key={`${code}:${MAX_PUBLIC_PATCH_VERSION}`}
             comparisonRef={comparisonRef}
           >
-            <Suspense fallback={<TabFallback />}>
+            <DeferredViewportSection>
               <PatchLogTab currentPatch={MAX_PUBLIC_PATCH_VERSION} selectedCode={code} />
-            </Suspense>
+            </DeferredViewportSection>
           </PatchNotesDisclosure>
         </section>
       </div>
@@ -1143,7 +1194,7 @@ export function CharacterAnalysisClient({
             {rebuildT(traitPresets.status === "loading" ? "summary.loading" : "noBuild")}
           </p>
         ) : (
-          <Suspense fallback={<TabFallback />}>
+          <DeferredViewportSection>
             <CharacterDetailedAnalyzer
               key={`${code}:${currentPatch}:${selectedTier}:${selectedWeapon}:${selectedTrait}`}
               characterCode={code}
@@ -1154,7 +1205,7 @@ export function CharacterAnalysisClient({
               coreTacticalSkills={selectedBuild?.tacticalSkills}
               weaponTacticalSkills={weaponTacticalSkills}
             />
-          </Suspense>
+          </DeferredViewportSection>
         )}
       </section>
     </div>
