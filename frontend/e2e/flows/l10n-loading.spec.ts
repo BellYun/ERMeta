@@ -31,6 +31,15 @@ test("character detail loads only the dictionary chunks used by its builds", asy
   await expect
     .poll(() => l10nRequests.slice().sort())
     .toEqual([
+      expect.stringMatching(/^\/l10n\/chunks\/Korean\/item-names\.[a-f0-9]{12}\.json$/),
+      expect.stringMatching(/^\/l10n\/chunks\/Korean\/skill-names\.[a-f0-9]{12}\.json$/),
+    ]);
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+  await expect
+    .poll(() => l10nRequests.slice().sort())
+    .toEqual([
       expect.stringMatching(/^\/l10n\/chunks\/Korean\/game-descriptions\.[a-f0-9]{12}\.json$/),
       expect.stringMatching(/^\/l10n\/chunks\/Korean\/item-names\.[a-f0-9]{12}\.json$/),
       expect.stringMatching(/^\/l10n\/chunks\/Korean\/skill-names\.[a-f0-9]{12}\.json$/),
