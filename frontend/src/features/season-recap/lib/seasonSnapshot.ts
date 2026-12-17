@@ -14,9 +14,11 @@ export interface SnapshotStatRow {
   patchVersion: string;
 }
 
-type Pointer = Pick<typeof manifest, "version" | "statsPatches">;
+export type SnapshotPointer = Pick<typeof manifest, "version" | "statsPatches">;
 const bundledPointer = process.env.NEXT_PUBLIC_BUNDLED_SEASON_SNAPSHOT;
-export const bundledSeasonSnapshot: Pointer = bundledPointer ? JSON.parse(bundledPointer) : manifest;
+export const bundledSeasonSnapshot: SnapshotPointer = bundledPointer
+  ? JSON.parse(bundledPointer)
+  : manifest;
 
 export function seasonSnapshotPath(file: string): string {
   return "/data/season-stats/" + bundledSeasonSnapshot.version + "/" + file;
@@ -63,12 +65,26 @@ async function fetchRemoteJson<T>(file: string, signal?: AbortSignal): Promise<T
   }
 }
 
-let pointerCache: { expires: number; request: Promise<Pointer | null> } | undefined;
+let pointerCache: { expires: number; request: Promise<SnapshotPointer | null> } | undefined;
 
-function remotePointer(): Promise<Pointer | null> {
+export function seedRemoteSnapshotPointer(pointer: SnapshotPointer): void {
+  // An ISR page can be older than a pointer the browser has already looked up.
+  if (!hasRemoteSeasonSnapshot || pointerCache || !isSnapshotPointer(pointer)) return;
+  pointerCache = {
+    request: Promise.resolve(pointer),
+    expires: Date.now() + seasonSnapshotCacheTtlMs,
+  };
+}
+
+export function fetchRemoteSnapshotPointer(): Promise<SnapshotPointer | null> {
+  if (!hasRemoteSeasonSnapshot) return Promise.resolve(null);
   if (!pointerCache || Date.now() >= pointerCache.expires) {
-    const request = fetchRemoteJson<Pointer>("manifest.json")
-      .then((value) => (isSnapshotPointer(value) ? value : null))
+    const request = fetchRemoteJson<SnapshotPointer>("manifest.json")
+      .then((value) =>
+        value && isSnapshotPointer(value)
+          ? { version: value.version, statsPatches: value.statsPatches }
+          : null
+      )
       .catch(() => null);
     pointerCache = { request, expires: Date.now() + seasonSnapshotCacheTtlMs };
   }
@@ -81,7 +97,7 @@ export async function fetchSeasonSnapshot<T>(
 ): Promise<T | null> {
   if (hasRemoteSeasonSnapshot) {
     signal?.throwIfAborted();
-    const pointer = await remotePointer();
+    const pointer = await fetchRemoteSnapshotPointer();
     signal?.throwIfAborted();
     if (pointer) {
       const data = await fetchRemoteJson<T>(pointer.version + "/" + file, signal).catch(() => null);
@@ -116,9 +132,13 @@ function cachedRows(
   return request;
 }
 
-export async function fetchSnapshotStatRows(patch: string): Promise<SnapshotStatRow[]> {
+export async function fetchSnapshotStatRows(
+  patch: string,
+  snapshot?: SnapshotPointer | null,
+  readLocalRows?: (patch: string) => Promise<SnapshotStatRow[]>
+): Promise<SnapshotStatRow[]> {
   const file = "stats/" + patch + ".json";
-  const pointer = hasRemoteSeasonSnapshot ? await remotePointer() : null;
+  const pointer = snapshot === undefined ? await fetchRemoteSnapshotPointer() : snapshot;
   if (pointer?.statsPatches.includes(patch)) {
     if (remoteRows?.version !== pointer.version) {
       remoteRows = { version: pointer.version, requests: new Map() };
@@ -132,5 +152,6 @@ export async function fetchSnapshotStatRows(patch: string): Promise<SnapshotStat
     }
   }
   if (!bundledSeasonSnapshot.statsPatches.includes(patch)) return [];
+  if (readLocalRows) return readLocalRows(patch);
   return cachedRows(localRows, patch, () => fetchStaticJson(seasonSnapshotPath(file)));
 }

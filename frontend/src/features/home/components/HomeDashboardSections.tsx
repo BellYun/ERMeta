@@ -21,7 +21,8 @@ import { loadHomeMetaSnapshot } from "@/features/home/lib/homeMetaSnapshot";
 import { RankingsHeader } from "@/features/rankings/components/RankingsHeader";
 import { TierRankingTable } from "@/features/rankings/components/TierRankingTable";
 import {
-  hasRemoteSeasonSnapshot,
+  seedRemoteSnapshotPointer,
+  type SnapshotPointer,
   seasonSnapshotCacheTtlMs,
 } from "@/features/season-recap/lib/seasonSnapshot";
 
@@ -30,6 +31,7 @@ interface HomeDashboardSectionsProps {
   homeMetaStats: HomeMetaStats;
   defaultPatch: string;
   rankingOnly?: boolean;
+  snapshotPointer?: SnapshotPointer | null;
 }
 
 const DeferredHoneyPicksSection = React.memo(HoneyPicksSection);
@@ -39,6 +41,7 @@ function HomeDashboardSectionsBody({
   homeMetaStats,
   defaultPatch,
   rankingOnly = false,
+  snapshotPointer,
 }: Omit<HomeDashboardSectionsProps, "patches">) {
   const t = useTranslations("home");
   const format = useFormatter();
@@ -48,11 +51,14 @@ function HomeDashboardSectionsBody({
   const [statsByPatch, setStatsByPatch] = React.useState<Record<string, HomeMetaStats>>(() => ({
     [homeMetaStats.patchVersion]: homeMetaStats,
   }));
-  const expiresByPatch = React.useRef<Record<string, number>>({
-    [homeMetaStats.patchVersion]: hasRemoteSeasonSnapshot ? 0 : Infinity,
-  });
+  const expiresByPatch = React.useRef<Record<string, number>>({});
   const [statsError, setStatsError] = React.useState<string | null>(null);
   const selectedStats = statsByPatch[selectedPatch];
+
+  React.useEffect(() => {
+    if (snapshotPointer) seedRemoteSnapshotPointer(snapshotPointer);
+    expiresByPatch.current[homeMetaStats.patchVersion] = Date.now() + seasonSnapshotCacheTtlMs;
+  }, [snapshotPointer, homeMetaStats]);
 
   React.useEffect(() => {
     setStatsError(null);
@@ -257,6 +263,7 @@ export function HomeDashboardSections(props: HomeDashboardSectionsProps) {
         homeMetaStats={props.homeMetaStats}
         defaultPatch={props.defaultPatch}
         rankingOnly={props.rankingOnly}
+        snapshotPointer={props.snapshotPointer}
       />
     </FilterProvider>
   );

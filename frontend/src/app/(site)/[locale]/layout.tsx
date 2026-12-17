@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { getAllPatchVersions } from "@/data/patch-notes";
 import { AICoachWidget } from "@/features/ai-coach/components/AICoachWidget";
 import { getPatchAnalysisVersions } from "@/features/patches/lib/patchAnalysis";
+import { hasRemoteSeasonSnapshot } from "@/features/season-recap/lib/seasonSnapshot";
 import {
   LANGUAGE_BY_ROUTE_LOCALE,
   ROUTE_LOCALES,
@@ -66,6 +67,14 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   return (
     <html lang={htmlLang} className={geistSans.variable} suppressHydrationWarning>
       <head>
+        {hasRemoteSeasonSnapshot && (
+          <link
+            rel="preload"
+            href="/api/season-snapshot/manifest.json"
+            as="fetch"
+            crossOrigin="anonymous"
+          />
+        )}
         <FontStylesheetLinks />
         <ThemeInitScript />
       </head>

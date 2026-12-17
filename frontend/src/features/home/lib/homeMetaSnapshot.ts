@@ -7,16 +7,20 @@ import {
   type HomeMetaStats,
 } from "@/features/home/lib/homeMetaShared";
 import {
+  fetchRemoteSnapshotPointer,
   fetchSnapshotStatRows,
   seasonSnapshot,
+  type SnapshotPointer,
   type SnapshotStatRow,
 } from "@/features/season-recap/lib/seasonSnapshot";
 
 export async function loadHomeMetaSnapshot(
   patchVersion: string,
-  loadRows: (patch: string) => Promise<SnapshotStatRow[]> = fetchSnapshotStatRows
+  snapshot?: SnapshotPointer | null,
+  readLocalRows?: (patch: string) => Promise<SnapshotStatRow[]>
 ): Promise<HomeMetaStats> {
-  const versions = seasonSnapshot.statsPatches;
+  const pointer = snapshot === undefined ? await fetchRemoteSnapshotPointer() : snapshot;
+  const versions = pointer?.statsPatches ?? seasonSnapshot.statsPatches;
   const index = versions.indexOf(patchVersion);
   const previousPatch =
     patchVersion === HOME_META_TARGET_PATCH
@@ -26,8 +30,10 @@ export async function loadHomeMetaSnapshot(
           null)
         : null;
   const [current, previous] = await Promise.all([
-    loadRows(patchVersion),
-    previousPatch ? loadRows(previousPatch) : Promise.resolve([]),
+    fetchSnapshotStatRows(patchVersion, pointer, readLocalRows),
+    previousPatch
+      ? fetchSnapshotStatRows(previousPatch, pointer, readLocalRows)
+      : Promise.resolve([]),
   ]);
   return buildHomeMetaStats(patchVersion, previousPatch, current, previous);
 }
